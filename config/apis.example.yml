@@ -1,0 +1,22 @@
+schema_version: "1.0"
+collision_policy: reject
+apis:
+  - id: uaapi
+    owner: Interested-Deving-1896/unified-agnostic-api
+    role: foundation
+    contract_version: "1"
+    enabled: true
+    order: 10
+    routes_file: config/routes.yml
+    adapter_root: .
+    capabilities: [filesystem, github, browser, os, ai]
+  - id: consumer-api
+    owner: example/consumer
+    role: domain
+    contract_version: "1"
+    enabled: false
+    order: 20
+    routes_file: integrations/consumer/routes.yml
+    adapter_root: integrations/consumer
+    route_prefix: /api/consumer
+    capabilities: [consumer-domain]
