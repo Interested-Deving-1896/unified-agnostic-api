@@ -163,6 +163,25 @@ For adapter inputs, request/response helpers, route registration, and local test
 The [CI workflow](.github/workflows/ci.yml) runs ShellCheck when shell-related files change, validates route configuration when config or workflow files change, and runs adapter smoke tests. The [Server Integration Test](.github/workflows/server-test.yml) workflow runs on a weekly schedule or manual dispatch; it starts the default HTTP backend and checks key endpoints.
 <!-- AI:end:ci -->
 
+## Multi-API composition
+
+UAAPI owns the provider-neutral [Multi-API composition contract](docs/api-composition.md),
+including its [versioned registry schema](config/api-registry.schema.json),
+deterministic plan-only composer and conformance tests. Consumers such as
+[Fork-Sync-All](https://github.com/Interested-Deving-1896/fork-sync-all) retain
+ownership of their domain routes, adapters, authorization policy and deployment
+configuration while consuming a pinned UAAPI revision.
+
+The intended composition is UAAPI foundation + consumer-owned API domains +
+explicitly enabled extensions. It is not an unrestricted file mirror: reusable
+UAAPI changes flow downstream through reviewable consumer PRs, and reusable
+consumer changes are proposed upstream when they belong in the generic contract.
+Conflicts stop for review; consumer secrets, workflows and local policy are never
+copied as part of the shared API runtime.
+
+The composer validates manifests and emits a route plan only. It does not run
+adapters, start services, dispatch workflows or mutate provider resources.
+
 ## Mirror chain
 
 <!-- AI:start:mirror-chain -->
