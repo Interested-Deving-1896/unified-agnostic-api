@@ -82,6 +82,8 @@ def _expand_allowlist(root: Path, includes: list[str], excludes: list[str]) -> l
                 cursor = cursor / part
                 if cursor.is_symlink():
                     raise ExportError(f"symlink is not allowed in API export: {relative}")
+            if candidate.is_dir():
+                continue
             resolved = candidate.resolve(strict=True)
             if root not in resolved.parents or not resolved.is_file():
                 raise ExportError(f"included path is not a regular file inside repository: {relative}")
