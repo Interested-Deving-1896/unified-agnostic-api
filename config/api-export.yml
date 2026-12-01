@@ -1,0 +1,29 @@
+schema_version: "1.0"
+api_id: uaapi
+api_version: "1.0.0"
+source_repository: https://github.com/Interested-Deving-1896/unified-agnostic-api
+routes_file: config/routes.yml
+include:
+  - config/api-export.yml
+  - config/routes.yml
+  - config/toggles.yml
+  - config/hooks.json
+  - adapters/**/*.sh
+  - adapters/**/manifest.yml
+  - lib/**/*.sh
+  - server/**/*.sh
+  - docs/adapter-authoring.md
+  - README.md
+exclude:
+  - "**/.env"
+  - "**/.env.*"
+  - "**/*credentials*"
+  - "**/*secret*"
+  - "**/*private-key*"
+  - "**/id_rsa"
+  - "**/id_ed25519"
+  - "**/.git/**"
+  - "**/__pycache__/**"
+  - "**/*.pyc"
+  - "**/node_modules/**"
+  - "**/.pytest_cache/**"

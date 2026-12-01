@@ -1,0 +1,29 @@
+name: Validate API-only namespace export
+
+on:
+  pull_request:
+    paths:
+      - 'config/api-export.yml'
+      - 'scripts/export-api-namespace.py'
+      - 'tests/test_api_namespace_export.py'
+      - '.github/workflows/api-namespace-export.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install validator dependency
+        run: python -m pip install pyyaml pytest
+      - name: Run API-only export tests
+        run: python -m pytest -q tests/test_api_namespace_export.py
+      - name: Validate plan-only export against this commit
+        run: python scripts/export-api-namespace.py --source-revision "$GITHUB_SHA"
