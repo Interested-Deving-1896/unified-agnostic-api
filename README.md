@@ -168,7 +168,7 @@ The [CI workflow](.github/workflows/ci.yml) runs ShellCheck when shell-related f
 UAAPI owns the provider-neutral [Multi-API composition contract](docs/api-composition.md),
 including its [versioned registry schema](config/api-registry.schema.json),
 deterministic plan-only composer and conformance tests. Consumers such as
-[Fork-Sync-All](https://github.com/Interested-Deving-1896/fork-sync-all) retain
+[FSA-API](https://github.com/Interested-Deving-1896/fork-sync-all/tree/main/fsa-api) in [Fork-Sync-All](https://github.com/Interested-Deving-1896/fork-sync-all) retain
 ownership of their domain routes, adapters, authorization policy and deployment
 configuration while consuming a pinned UAAPI revision.
 
