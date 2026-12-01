@@ -116,3 +116,24 @@ def test_export_rejects_destination_inside_source(tmp_path):
     plan = MODULE.build_plan(root, manifest, SHA)
     with pytest.raises(MODULE.ExportError, match="outside"):
         MODULE.write_export(plan, root, root / "out")
+
+
+def test_root_secret_path_is_excluded_even_with_broad_glob(tmp_path):
+    root, manifest = fixture_repo(tmp_path)
+    (root / ".env").write_text("PASSWORD=do-not-export", encoding="utf-8")
+    doc = yaml.safe_load(manifest.read_text())
+    doc["include"] = ["**/*"]
+    manifest.write_text(yaml.safe_dump(doc), encoding="utf-8")
+    plan = MODULE.build_plan(root, manifest, SHA)
+    assert all(item["path"] != ".env" for item in plan["files"])
+
+
+def test_export_rechecks_source_after_plan(tmp_path):
+    root, manifest = fixture_repo(tmp_path)
+    plan = MODULE.build_plan(root, manifest, SHA)
+    target = root / "adapters" / "meta" / "health.sh"
+    target.write_text("#!/bin/sh\\nprintf changed\\n", encoding="utf-8")
+    output = tmp_path.parent / (tmp_path.name + "-stale-staging")
+    with pytest.raises(MODULE.ExportError, match="source changed after planning"):
+        MODULE.write_export(plan, root, output)
+    assert not output.exists()
