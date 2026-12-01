@@ -58,7 +58,12 @@ def _is_secret_path(path: PurePosixPath, patterns: list[str]) -> bool:
         "**/.git/**", "**/__pycache__/**", "**/*.pyc",
         "**/node_modules/**", "**/.pytest_cache/**",
     )
-    return any(fnmatch.fnmatch(rendered, p.lower()) for p in (*defaults, *patterns))
+    all_patterns = (*defaults, *patterns)
+    return any(
+        fnmatch.fnmatchcase(rendered, pattern.lower())
+        or (pattern.startswith("**/") and fnmatch.fnmatchcase(rendered, pattern[3:].lower()))
+        for pattern in all_patterns
+    )
 
 
 def _expand_allowlist(root: Path, includes: list[str], excludes: list[str]) -> list[tuple[str, Path]]:
@@ -189,9 +194,17 @@ def write_export(plan: dict, repo_root: Path, output: Path) -> None:
     try:
         for entry in plan["files"]:
             source = root / entry["path"]
+            cursor = root
+            for part in _safe_relative(entry["path"], "export path").parts:
+                cursor = cursor / part
+                if cursor.is_symlink():
+                    raise ExportError(f"symlink appeared after planning: {entry['path']}")
+            resolved = source.resolve(strict=True)
+            if root not in resolved.parents or not resolved.is_file():
+                raise ExportError(f"export path escaped repository after planning: {entry['path']}")
             target = destination / entry["path"]
             target.parent.mkdir(parents=True, exist_ok=True)
-            data = source.read_bytes()
+            data = resolved.read_bytes()
             if hashlib.sha256(data).hexdigest() != entry["sha256"]:
                 raise ExportError(f"source changed after planning: {entry['path']}")
             target.write_bytes(data)
