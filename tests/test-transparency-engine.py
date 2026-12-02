@@ -16,8 +16,8 @@ def event(disclosure="public"):
         "event_id": "run:123",
         "occurred_at": "2026-12-02T16:00:00Z",
         "event_type": "workflow.completed",
-        "actor": {"type": "automation", "ref": "internal-actor-42", "public_ref": "automation-bot"},
-        "scope": {"type": "repository", "ref": "owner/project"},
+        "actor": {"type": "automation", "ref": "internal-actor-42", "public_ref": "automation-bot", "email": "private@example.invalid"},
+        "scope": {"type": "repository", "ref": "owner/project", "private_note": "do-not-disclose"},
         "outcome": "success",
         "source_ref": "https://github.com/owner/project/actions/runs/123",
         "disclosure": disclosure,
@@ -35,7 +35,7 @@ class TransparencyEngineTests(unittest.TestCase):
         self.assertNotIn("internal-actor-42", json.dumps(result["public_projection"]))
         self.assertEqual(result["public_projection"]["actor_public_ref"], "automation-bot")
         self.assertTrue(verify_record_digest(result))
-        self.assertEqual(result["withheld_input_fields"], ["secret_payload", "token"])
+        self.assertEqual(result["withheld_input_fields"], ["actor.email", "scope.private_note", "secret_payload", "token"])
 
     def test_restricted_records_have_no_public_projection(self):
         result = normalize_transparency_event(event("restricted"))
