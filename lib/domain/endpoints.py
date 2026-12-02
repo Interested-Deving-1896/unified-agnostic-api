@@ -5,8 +5,8 @@ import re
 from typing import Any
 
 IDENT = re.compile(r"^[a-z][a-z0-9-]{1,62}$")
-VERSION = re.compile(r"^[0-9]+\\.[0-9]+\\.[0-9]+$")
-PARAM = re.compile(r"^\\{[a-z][a-z0-9_]{0,62}\\}$")
+VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+PARAM = re.compile(r"^\{[a-z][a-z0-9_]{0,62}\}$")
 METHODS = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 STATES = {"draft", "active", "deprecated", "disabled"}
 EXPOSURES = {"internal", "partner", "public"}
@@ -21,13 +21,8 @@ def validate_endpoint(endpoint: dict[str, Any]) -> dict[str, Any]:
     missing = FIELDS - set(endpoint)
     if unknown or missing:
         raise ValueError(f"endpoint fields invalid; unknown={sorted(unknown)}, missing={sorted(missing)}")
-    endpoint_id = endpoint["endpoint_id"]
-    version = endpoint["version"]
-    method = endpoint["method"]
-    path = endpoint["path"]
-    state = endpoint["state"]
-    exposure = endpoint["exposure"]
-    auth = endpoint["auth"]
+    endpoint_id, version, method = endpoint["endpoint_id"], endpoint["version"], endpoint["method"]
+    path, state, exposure, auth = endpoint["path"], endpoint["state"], endpoint["exposure"], endpoint["auth"]
     if not isinstance(endpoint_id, str) or not IDENT.fullmatch(endpoint_id):
         raise ValueError("endpoint_id must be a stable lowercase identifier")
     if not isinstance(version, str) or not VERSION.fullmatch(version):
@@ -38,8 +33,7 @@ def validate_endpoint(endpoint: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("path must be an absolute local route path")
     if any(token in path for token in ("?", "#", "\\", "%", "//")):
         raise ValueError("path must not contain query, fragment, encoding, backslash, or duplicate separators")
-    segments = path.split("/")[1:]
-    for segment in segments:
+    for segment in path.split("/")[1:]:
         if not segment or segment in {".", ".."}:
             raise ValueError("path contains an empty or traversal segment")
         if "{" in segment or "}" in segment:
@@ -82,6 +76,6 @@ if __name__ == "__main__":
     import json, sys
     try:
         print(json.dumps(normalize_endpoint_catalog(json.load(sys.stdin)), sort_keys=True, indent=2))
-    except (ValueError, TypeError, Exception) as exc:
+    except (ValueError, TypeError, json.JSONDecodeError) as exc:
         print(json.dumps({"ok": False, "error": str(exc)}))
         raise SystemExit(2)
