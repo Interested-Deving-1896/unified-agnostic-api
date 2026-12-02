@@ -89,6 +89,8 @@ jobs:
         run: bash tests/test-server-containment.sh
       - name: Test domain-engine contract invariants
         run: python3 tests/test-domain-engine-contract.py
+      - name: Test provider-neutral quota normalizer
+        run: python3 tests/test-quota-normalizer.py
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
