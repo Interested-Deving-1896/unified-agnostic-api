@@ -55,12 +55,25 @@ services = [
     },
 ]
 
+# This is an offline audit snapshot, not a live fetch. Explicitly represent
+# unavailable revision/time metadata instead of fabricating freshness.
+for service in services:
+    service["provenance"] = {
+        "source_repository": service["repository"],
+        "source_url": "https://github.com/" + service["repository"],
+        "source_revision": None,
+        "revision_state": "not-pinned",
+        "retrieval_mode": "offline-audit-snapshot",
+        "retrieved_at": None,
+    }
+
 print(json.dumps({
     "engine": "ageless",
-    "contract_version": "0.1.0",
+    "contract_version": "0.2.0",
     "mode": "read-only",
     "age_data_available": False,
     "age_verification_api": "not-implemented",
+    "provenance_state": "offline-audit-snapshot-unpinned",
     "services": services,
 }, sort_keys=True))
 PYEOF
