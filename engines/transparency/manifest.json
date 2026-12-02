@@ -30,7 +30,7 @@
       "approval_required": false,
       "description": "Verify the SHA-256 digest of a normalized record.",
       "input_schema": "contracts/transparency-record.schema.json",
-      "output_schema": "contracts/transparency-record.schema.json",
+      "output_schema": "contracts/transparency-verification.schema.json",
       "evidence": ["offline-unit-tests"]
     }
   ]
