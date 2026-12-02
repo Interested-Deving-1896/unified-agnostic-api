@@ -49,6 +49,11 @@ class TransparencyEngineTests(unittest.TestCase):
         altered["outcome"] = "failed"
         self.assertFalse(verify_record_digest(altered))
 
+    def test_digest_verification_detects_public_projection_tampering(self):
+        result = normalize_transparency_event(event())
+        result["public_projection"]["outcome"] = "forged"
+        self.assertFalse(verify_record_digest(result))
+
     def test_previous_digest_must_be_sha256(self):
         value = event()
         value["previous_digest"] = "not-a-digest"
