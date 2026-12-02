@@ -24,6 +24,11 @@ routes:
     script: adapters/meta/list-adapters.sh
     method: GET
 
+  # ── Ageless Linux ecosystem adapter (read-only discovery) ──────────────────
+  - path: /api/ageless/capabilities
+    script: adapters/ageless/capabilities.sh
+    method: GET
+
   # ── Filesystem adapter ─────────────────────────────────────────────────────
   - path: /api/filesystem/ls
     script: adapters/filesystem/ls.sh
