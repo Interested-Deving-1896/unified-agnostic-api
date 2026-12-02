@@ -11,6 +11,7 @@
     "event_type": {"type": "string"},
     "actor_type": {"type": "string"},
     "actor_ref": {"type": ["string", "null"]},
+    "actor_public_ref": {"type": ["string", "null"]},
     "scope": {"type": "object", "required": ["type", "ref"], "properties": {"type": {"type": "string"}, "ref": {"type": "string"}}},
     "outcome": {"type": "string"},
     "source_ref": {"type": ["string", "null"]},
