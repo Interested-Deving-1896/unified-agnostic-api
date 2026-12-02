@@ -1,5 +1,6 @@
 {
-  "$schema": "../../contracts/domain-engine.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "../../contracts/domain-engine.schema.json",
   "engine_id": "quota-observation",
   "domain": "quota",
   "version": "1.0.0",
