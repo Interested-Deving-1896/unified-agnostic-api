@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline tests for the provider-neutral quota observation normalizer."""
+import json
 import pathlib
 import sys
 import unittest
@@ -37,6 +38,24 @@ class QuotaNormalizerTests(unittest.TestCase):
     def test_invalid_threshold_is_rejected(self):
         with self.assertRaises(ValueError):
             normalize_quota_observation({"buckets": {}}, low_threshold=-1)
+
+    def test_extreme_reset_timestamp_does_not_crash(self):
+        result = normalize_quota_observation(
+            {"buckets": {"core": {"remaining": 5, "limit": 10, "reset": 10**100}}}, now_epoch=1
+        )
+        self.assertIsNone(result["buckets"]["core"]["reset_at"])
+        self.assertEqual(result["buckets"]["core"]["seconds_until_reset"], 10**100 - 1)
+
+    def test_engine_manifest_and_schemas_are_consistent(self):
+        manifest = json.loads((ROOT / "engines/quota/manifest.json").read_text())
+        input_schema = json.loads((ROOT / manifest["operations"][0]["input_schema"]).read_text())
+        output_schema = json.loads((ROOT / manifest["operations"][0]["output_schema"]).read_text())
+        self.assertEqual(manifest["engine_id"], "quota-observation")
+        self.assertEqual(manifest["operations"][0]["access"], "read-only")
+        self.assertFalse(manifest["operations"][0]["side_effects"])
+        self.assertFalse(manifest["operations"][0]["approval_required"])
+        self.assertIn("oneOf", input_schema)
+        self.assertEqual(output_schema["properties"]["schema_version"]["const"], "1.0.0")
 
     def test_boolean_is_not_accepted_as_numeric_quota(self):
         result = normalize_quota_observation(
