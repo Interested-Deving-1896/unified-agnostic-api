@@ -78,3 +78,6 @@ The route-backed FSA quota adapter (`fsa-api/core/adapters/quota/status.sh`) cur
 | Regression coverage | `tests/test-quota-normalizer.py` | Offline tests wired into CI |
 
 The normalizer is intentionally not yet bound to FSA's live quota route. That adapter integration requires parity fixtures against captured, sanitized provider responses and must preserve FSA's current quota policy. The helper reports observations; it does not fetch credentials, apply rate-limit policy, or trigger retries.
+
+
+The quota slice also has a versioned engine declaration at `engines/quota/manifest.json`, an input contract at `contracts/quota-observation.schema.json`, and an output contract at `contracts/quota-normalized.schema.json`. The manifest declares one read-only operation and links both schemas. Tests verify those references and exercise invalid numeric data and extreme reset timestamps. This remains a standalone UAAPI capability; FSA's production quota route has not yet been switched.
