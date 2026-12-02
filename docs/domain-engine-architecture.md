@@ -81,3 +81,14 @@ UAAPI's current route manifest documents that HTTP method enforcement and bearer
 - Existing FSA behavior remains unchanged until parity and end-to-end checks pass.
 - No protected credentials, FSA account registrations or canonical authority move into UAAPI core.
 - No mutation-capable route is activated without verified authentication, authorization and explicit consumer approval.
+
+
+## Current implementation checkpoint
+
+A path-level disposition checkpoint is maintained in [domain-engine-port-matrix.md](domain-engine-port-matrix.md). It documents the route-backed FSA adapter families, generic UAA helpers already present, and the FSA/BDFS/provider-owned boundaries. It explicitly does not claim that every standalone FSA engine, script, workflow or registry has been inventoried.
+
+UAAPI now defines `contracts/domain-engine.schema.json` as the provider-neutral declaration format for engine identity, lifecycle, authority, provenance and operation safety. CI runs `tests/test-domain-engine-contract.py` to verify the core safety invariants:
+- read-only and plan-only operations cannot declare side effects or require approval;
+- mutating operations must declare side effects and require approval.
+
+This contract is descriptive and testable; it is not an authorization system, runtime registry, route activation, or permission to execute operations. Existing UAA capability registration remains the registry baseline pending a dedicated compatibility review.
