@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uaapi.openos.dev/contracts/transparency-record.schema.json",
+  "title": "Normalized transparency record",
+  "type": "object",
+  "required": ["schema_version", "event_id", "occurred_at", "event_type", "actor_type", "scope", "outcome", "disclosure", "record_digest", "digest_algorithm", "publicly_disclosable", "public_projection"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "event_id": {"type": "string"},
+    "occurred_at": {"type": "string"},
+    "event_type": {"type": "string"},
+    "actor_type": {"type": "string"},
+    "actor_ref": {"type": ["string", "null"]},
+    "scope": {"type": "object", "required": ["type", "ref"], "properties": {"type": {"type": "string"}, "ref": {"type": "string"}}},
+    "outcome": {"type": "string"},
+    "source_ref": {"type": ["string", "null"]},
+    "disclosure": {"enum": ["public", "restricted", "confidential", "secret"]},
+    "previous_digest": {"type": ["string", "null"]},
+    "record_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "digest_algorithm": {"const": "sha256"},
+    "publicly_disclosable": {"type": "boolean"},
+    "public_projection": {"type": ["object", "null"]},
+    "withheld_input_fields": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}
