@@ -37,6 +37,15 @@ class TransparencyEngineTests(unittest.TestCase):
         self.assertTrue(verify_record_digest(result))
         self.assertEqual(result["withheld_input_fields"], ["actor.email", "scope.private_note", "secret_payload", "token"])
 
+    def test_public_projection_omits_actor_without_explicit_public_alias(self):
+        value = event()
+        del value["actor"]["public_ref"]
+        result = normalize_transparency_event(value)
+        self.assertTrue(result["publicly_disclosable"])
+        self.assertNotIn("actor_public_ref", result["public_projection"])
+        self.assertNotIn("internal-actor-42", json.dumps(result["public_projection"]))
+        self.assertTrue(verify_record_digest(result))
+
     def test_restricted_records_have_no_public_projection(self):
         result = normalize_transparency_event(event("restricted"))
         self.assertFalse(result["publicly_disclosable"])
