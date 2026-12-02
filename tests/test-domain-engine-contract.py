@@ -34,7 +34,7 @@ fixture = {
     ],
 }
 assert re.fullmatch(r"[a-z][a-z0-9-]{1,62}", fixture["engine_id"])
-assert re.fullmatch(r"[0-9]+\\.[0-9]+\\.[0-9]+", fixture["version"])
+assert re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", fixture["version"])
 assert all(valid_operation(op) for op in fixture["operations"])
 
 for access, side_effects, approval in [
