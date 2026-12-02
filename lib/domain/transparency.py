@@ -17,7 +17,7 @@ DISCLOSURE = {"public", "restricted", "confidential", "secret"}
 EVENT_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 DIGEST = re.compile(r"^[a-f0-9]{64}$")
 PUBLIC_FIELDS = (
-    "event_id", "occurred_at", "event_type", "actor_type", "actor_ref",
+    "event_id", "occurred_at", "event_type", "actor_type", "actor_public_ref",
     "scope", "outcome", "source_ref",
 )
 SAFE_TEXT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._:/@+-]{0,255}$")
@@ -73,6 +73,7 @@ def normalize_transparency_event(event: dict[str, Any]) -> dict[str, Any]:
         "event_type": event_type,
         "actor_type": actor_type,
         "actor_ref": actor_ref,
+        "actor_public_ref": _safe_text(actor.get("public_ref"), "actor.public_ref"),
         "scope": {"type": scope_type, "ref": scope_ref},
         "outcome": outcome,
         "source_ref": source_ref,
