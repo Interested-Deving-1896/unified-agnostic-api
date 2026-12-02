@@ -16,7 +16,7 @@ def event(disclosure="public"):
         "event_id": "run:123",
         "occurred_at": "2026-12-02T16:00:00Z",
         "event_type": "workflow.completed",
-        "actor": {"type": "automation", "ref": "github-actions"},
+        "actor": {"type": "automation", "ref": "internal-actor-42", "public_ref": "automation-bot"},
         "scope": {"type": "repository", "ref": "owner/project"},
         "outcome": "success",
         "source_ref": "https://github.com/owner/project/actions/runs/123",
@@ -32,6 +32,8 @@ class TransparencyEngineTests(unittest.TestCase):
         self.assertTrue(result["publicly_disclosable"])
         self.assertNotIn("secret_payload", json.dumps(result["public_projection"]))
         self.assertNotIn("token", json.dumps(result["public_projection"]))
+        self.assertNotIn("internal-actor-42", json.dumps(result["public_projection"]))
+        self.assertEqual(result["public_projection"]["actor_public_ref"], "automation-bot")
         self.assertTrue(verify_record_digest(result))
         self.assertEqual(result["withheld_input_fields"], ["secret_payload", "token"])
 
