@@ -81,3 +81,19 @@ The normalizer is intentionally not yet bound to FSA's live quota route. That ad
 
 
 The quota slice also has a versioned engine declaration at `engines/quota/manifest.json`, an input contract at `contracts/quota-observation.schema.json`, and an output contract at `contracts/quota-normalized.schema.json`. The manifest declares one read-only operation and links both schemas. Tests verify those references and exercise invalid numeric data and extreme reset timestamps. This remains a standalone UAAPI capability; FSA's production quota route has not yet been switched.
+
+
+## Implemented read-only domain slice: auditable public transparency
+
+The Auditable Open Public Transparency Engine defines a provider-neutral event record and a deliberately narrow public projection. It accepts caller-supplied metadata only; it does not collect events, publish reports, store records, sign attestations, or authorize disclosure.
+
+| Capability | UAAPI implementation | Safety / status |
+|---|---|---|
+| Normalize attributable events | `lib/domain/transparency.py` | Offline deterministic validation; no provider/network access |
+| Disclosure classification | `public`, `restricted`, `confidential`, `secret` | Public projection exists only for an explicit `public` classification |
+| Public projection | Explicit allowlist of event, actor-type/reference, scope, outcome, and source-reference metadata | Arbitrary input fields are withheld and never copied into the public projection |
+| Tamper evidence | Canonical JSON SHA-256 record digest and optional previous-digest link | Detects record changes; not a digital signature, trusted timestamp, immutable storage, or proof of actor identity |
+| Verification | `verify-record-digest` | Offline read-only digest verification |
+| Contracts and regression coverage | `engines/transparency/manifest.json`, two JSON Schemas, `tests/test-transparency-engine.py` | CI-wired; provider and publication integrations not implemented |
+
+FSA remains responsible for authoritative event collection, identity resolution, approval, retention, publication destinations, and audit access policy. Public reports must be generated from the explicit projection only; private evidence must not be made public by default. The FSA adapter integration is a separate consumer-side slice and must not enable public publishing or mutation routes.
