@@ -87,6 +87,8 @@ jobs:
         run: find . -name '*.sh' -exec chmod +x {} \;
       - name: Test server containment boundary
         run: bash tests/test-server-containment.sh
+      - name: Test endpoint and authorization engines
+        run: python3 tests/test-endpoint-authorization-engines.py
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
