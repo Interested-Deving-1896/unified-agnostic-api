@@ -53,11 +53,11 @@ class AuthorizationTests(unittest.TestCase):
    self.assertEqual(manifest["lifecycle"],"preview")
    self.assertTrue(all(op["access"]=="read-only" and not op["side_effects"] for op in manifest["operations"]))
 
-    def test_contract_schemas_parse_and_are_strict(self):
-        for name in ("endpoint-catalog.schema.json", "authorization-request.schema.json", "authorization-decision.schema.json"):
-            schema = json.loads((ROOT / "contracts" / name).read_text())
-            self.assertFalse(schema.get("additionalProperties", True))
-        endpoint_schema = json.loads((ROOT / "contracts/endpoint-catalog.schema.json").read_text())
-        self.assertIn("allOf", endpoint_schema["$defs"]["endpoint"])
+ def test_contract_schemas_parse_and_are_strict(self):
+  for name in ("endpoint-catalog.schema.json", "authorization-request.schema.json", "authorization-decision.schema.json"):
+   schema = json.loads((ROOT / "contracts" / name).read_text())
+   self.assertFalse(schema.get("additionalProperties", True))
+  endpoint_schema = json.loads((ROOT / "contracts/endpoint-catalog.schema.json").read_text())
+  self.assertIn("allOf", endpoint_schema["$defs"]["endpoint"])
 
 if __name__ == "__main__": unittest.main()
