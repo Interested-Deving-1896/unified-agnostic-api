@@ -1,6 +1,6 @@
 name: ageless
 description: Read-only capability inventory for the Ageless Linux public sites, documentation, core project and store references
-version: 0.1.0
+version: 0.2.0
 upstream:
   - Interested-Deving-1896/agelesslinux.org
   - Interested-Deving-1896/agelesslinux.github.io
