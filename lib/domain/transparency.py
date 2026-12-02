@@ -80,6 +80,10 @@ def normalize_transparency_event(event: dict[str, Any]) -> dict[str, Any]:
         "disclosure": disclosure,
         "previous_digest": previous_digest,
     }
+    supplied = set(event)
+    permitted = {"event_id", "occurred_at", "event_type", "actor", "scope",
+                 "outcome", "source_ref", "disclosure", "previous_digest"}
+    record["withheld_input_fields"] = sorted(supplied - permitted)
     digest = _canonical_digest(record)
     record["record_digest"] = digest
     record["digest_algorithm"] = "sha256"
@@ -93,10 +97,6 @@ def normalize_transparency_event(event: dict[str, Any]) -> dict[str, Any]:
         record["public_projection"]["digest_algorithm"] = "sha256"
     else:
         record["public_projection"] = None
-    supplied = set(event)
-    permitted = {"event_id", "occurred_at", "event_type", "actor", "scope",
-                 "outcome", "source_ref", "disclosure", "previous_digest"}
-    record["withheld_input_fields"] = sorted(supplied - permitted)
     return record
 
 
@@ -122,14 +122,16 @@ def verify_record_digest(record: dict[str, Any]) -> bool:
         return False
     payload = {key: value for key, value in record.items()
                if key not in {"record_digest", "digest_algorithm",
-                              "publicly_disclosable", "public_projection",
-                              "withheld_input_fields"}}
+                              "publicly_disclosable", "public_projection"}}
     digest_valid = _canonical_digest(payload) == expected
     disclosure = record.get("disclosure")
-    projection_valid = (
-        record.get("publicly_disclosable") == (disclosure == "public")
-        and record.get("public_projection") == _expected_public_projection(record)
-    )
+    try:
+        projection_valid = (
+            record.get("publicly_disclosable") == (disclosure == "public")
+            and record.get("public_projection") == _expected_public_projection(record)
+        )
+    except (KeyError, TypeError):
+        return False
     return digest_valid and projection_valid
 
 
