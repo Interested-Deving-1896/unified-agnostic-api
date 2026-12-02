@@ -100,6 +100,19 @@ def normalize_transparency_event(event: dict[str, Any]) -> dict[str, Any]:
     return record
 
 
+def _expected_public_projection(record: dict[str, Any]) -> dict[str, Any] | None:
+    if record.get("disclosure") != "public":
+        return None
+    projection = {
+        key: record[key] for key in PUBLIC_FIELDS
+        if record.get(key) is not None
+    }
+    projection["scope"] = record["scope"]
+    projection["record_digest"] = record["record_digest"]
+    projection["digest_algorithm"] = "sha256"
+    return projection
+
+
 def verify_record_digest(record: dict[str, Any]) -> bool:
     """Verify the digest over the normalized record fields, not its public projection."""
     if not isinstance(record, dict) or record.get("digest_algorithm") != "sha256":
@@ -111,7 +124,13 @@ def verify_record_digest(record: dict[str, Any]) -> bool:
                if key not in {"record_digest", "digest_algorithm",
                               "publicly_disclosable", "public_projection",
                               "withheld_input_fields"}}
-    return _canonical_digest(payload) == expected
+    digest_valid = _canonical_digest(payload) == expected
+    disclosure = record.get("disclosure")
+    projection_valid = (
+        record.get("publicly_disclosable") == (disclosure == "public")
+        and record.get("public_projection") == _expected_public_projection(record)
+    )
+    return digest_valid and projection_valid
 
 
 def main() -> int:
