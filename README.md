@@ -227,3 +227,8 @@ No `accessibility-report.json` or dedicated `check-accessibility` workflow is cu
 <!-- AI:start:license -->
 No LICENSE file was detected in the repository when this README was generated. Add a license file and update this section to state the project's license.
 <!-- AI:end:license -->
+
+
+## Endpoint Registry and Explicit Authorization Engines
+
+UAAPI provides offline, provider-neutral validation for versioned endpoint descriptors and deterministic, deny-by-default authorization policy evaluation. Active endpoint descriptors require authentication and an explicit policy reference. Discovery and exposure metadata never authorize invocation. The authorization evaluator accepts only identity assertions already verified by a trusted boundary; it is not an authenticator or HTTP enforcement middleware. No route registration, dispatch, token issuance, credential storage, or network access is enabled. See [engine contracts and security boundaries](docs/endpoint-and-authorization-engines.md).
