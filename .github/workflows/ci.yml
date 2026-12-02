@@ -110,6 +110,8 @@ jobs:
           out=$(bash adapters/meta/list-adapters.sh)
           echo "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['adapters'])>0, 'no adapters'"
           echo "list-adapters: ok"
+      - name: Test Ageless capability adapter
+        run: bash tests/test-ageless-adapter.sh
 
   ci-required:
     name: CI Required
