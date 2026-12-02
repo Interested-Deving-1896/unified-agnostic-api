@@ -9,7 +9,7 @@
     "event_id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
     "occurred_at": {"type": "string", "minLength": 1, "maxLength": 256},
     "event_type": {"type": "string", "minLength": 1, "maxLength": 256},
-    "actor": {"type": "object", "required": ["type"], "properties": {"type": {"type": "string"}, "ref": {"type": ["string", "null"]}}, "additionalProperties": true},
+    "actor": {"type": "object", "required": ["type"], "properties": {"type": {"type": "string"}, "ref": {"type": ["string", "null"]}, "public_ref": {"type": ["string", "null"]}}, "additionalProperties": true},
     "scope": {"type": "object", "required": ["type", "ref"], "properties": {"type": {"type": "string"}, "ref": {"type": "string"}}, "additionalProperties": true},
     "outcome": {"type": "string", "minLength": 1, "maxLength": 256},
     "source_ref": {"type": ["string", "null"]},
