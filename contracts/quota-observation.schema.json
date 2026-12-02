@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/unified-agnostic-api/blob/main/contracts/quota-observation.schema.json",
+  "title": "UAAPI Quota Observation",
+  "description": "Provider-supplied quota data accepted by the read-only quota observation normalizer.",
+  "type": "object",
+  "properties": {
+    "provider": { "type": "string" },
+    "resources": { "$ref": "#/$defs/buckets" },
+    "buckets": { "$ref": "#/$defs/buckets" }
+  },
+  "oneOf": [
+    { "required": ["resources"] },
+    { "required": ["buckets"] }
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "quotaValue": {
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        { "type": "string", "pattern": "^[0-9]+$" }
+      ]
+    },
+    "bucket": {
+      "type": "object",
+      "properties": {
+        "remaining": { "$ref": "#/$defs/quotaValue" },
+        "limit": { "$ref": "#/$defs/quotaValue" },
+        "reset": { "$ref": "#/$defs/quotaValue" },
+        "reset_at": { "$ref": "#/$defs/quotaValue" },
+        "reset_epoch": { "$ref": "#/$defs/quotaValue" }
+      },
+      "additionalProperties": true
+    },
+    "buckets": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/bucket" }
+    }
+  }
+}
