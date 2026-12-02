@@ -60,8 +60,11 @@ def normalize_quota_observation(
         limit = _non_negative_int(raw.get("limit"))
         reset = _non_negative_int(raw.get("reset_epoch", raw.get("reset_at", raw.get("reset"))))
         used = max(0, limit - remaining) if limit is not None and remaining is not None else None
-        pct = round(remaining / limit * 100) if limit and remaining is not None else None
-        reset_at = datetime.fromtimestamp(reset, timezone.utc).isoformat().replace("+00:00", "Z") if reset is not None else None
+        pct = min(100, round(remaining / limit * 100)) if limit and remaining is not None else None
+        try:
+            reset_at = datetime.fromtimestamp(reset, timezone.utc).isoformat().replace("+00:00", "Z") if reset is not None else None
+        except (OverflowError, OSError, ValueError):
+            reset_at = None
         seconds = max(0, reset - now) if reset is not None else None
         if remaining is None or limit is None:
             health = "unknown"
