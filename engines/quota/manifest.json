@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "../../contracts/domain-engine.schema.json",
+  "engine_id": "quota-observation",
+  "domain": "quota",
+  "version": "1.0.0",
+  "lifecycle": "preview",
+  "authority": "provider-neutral",
+  "description": "Normalizes provider-supplied quota observations without fetching data or enforcing caller policy.",
+  "provenance": {
+    "source": "FSA fsa-api/core/adapters/quota/status.sh",
+    "revision": null,
+    "retrieved_at": null
+  },
+  "operations": [
+    {
+      "operation_id": "normalize-observation",
+      "access": "read-only",
+      "side_effects": false,
+      "approval_required": false,
+      "description": "Convert a provider-supplied quota observation into the UAAPI normalized quota model.",
+      "input_schema": "contracts/quota-observation.schema.json",
+      "output_schema": "contracts/quota-normalized.schema.json",
+      "evidence": ["offline-unit-tests", "provider-fixture-parity-pending"]
+    }
+  ]
+}

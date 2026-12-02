@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/unified-agnostic-api/blob/main/contracts/quota-normalized.schema.json",
+  "title": "UAAPI Normalized Quota Observation",
+  "type": "object",
+  "required": ["schema_version", "provider", "buckets", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "provider": { "type": ["string", "null"] },
+    "buckets": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["remaining", "limit", "used", "percent_remaining", "reset_at", "seconds_until_reset", "health"],
+        "additionalProperties": false,
+        "properties": {
+          "remaining": { "type": ["integer", "null"], "minimum": 0 },
+          "limit": { "type": ["integer", "null"], "minimum": 0 },
+          "used": { "type": ["integer", "null"], "minimum": 0 },
+          "percent_remaining": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+          "reset_at": { "type": ["string", "null"], "format": "date-time" },
+          "seconds_until_reset": { "type": ["integer", "null"], "minimum": 0 },
+          "health": { "enum": ["healthy", "low", "exhausted", "unknown"] }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["remaining", "limit", "health"],
+      "additionalProperties": false,
+      "properties": {
+        "remaining": { "type": ["integer", "null"], "minimum": 0 },
+        "limit": { "type": ["integer", "null"], "minimum": 0 },
+        "health": { "enum": ["healthy", "low", "exhausted", "unknown"] }
+      }
+    }
+  }
+}
