@@ -63,3 +63,18 @@ This checkpoint does not yet classify every standalone engine outside the route-
 - FSA remains canonical authority and consumes pinned UAAPI revisions through reviewable sync PRs.
 - Read-only/offline contract tests precede provider adapters; dry-run and evidence precede any controlled mutation.
 - No implicit write-back, no direct writes to protected branches, no credential migration, and no production activation from this workstream.
+
+
+## Implemented read-only domain slice: quota observations
+
+The route-backed FSA quota adapter (`fsa-api/core/adapters/quota/status.sh`) currently fetches GitHub's `/rate_limit` response and performs provider-specific formatting. The first reusable implementation slice now lives in UAAPI:
+
+| Source capability | UAAPI implementation | Safety / status |
+|---|---|---|
+| Normalize provider quota buckets | `lib/domain/quota.py` | Implemented; pure offline transformation, no network or credentials |
+| Normalize remaining/limit/used/percentage/reset metadata | `normalize_quota_observation()` | Invalid or missing numeric values remain unknown; booleans are rejected as numbers |
+| Classify quota health | `healthy`, `low`, `exhausted`, `unknown` | Deterministic threshold; does not authorize or block operations |
+| Provider input compatibility | GitHub-style `resources` and generic `buckets` maps | Adapter-supplied observation only; no provider API client |
+| Regression coverage | `tests/test-quota-normalizer.py` | Offline tests wired into CI |
+
+The normalizer is intentionally not yet bound to FSA's live quota route. That adapter integration requires parity fixtures against captured, sanitized provider responses and must preserve FSA's current quota policy. The helper reports observations; it does not fetch credentials, apply rate-limit policy, or trigger retries.
