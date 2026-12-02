@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uaapi.openos.dev/contracts/transparency-verification.schema.json",
+  "title": "Transparency record digest verification result",
+  "type": "object",
+  "required": ["ok", "verified"],
+  "properties": {
+    "ok": {"type": "boolean"},
+    "verified": {"type": "boolean"}
+  },
+  "additionalProperties": false
+}
