@@ -19,7 +19,7 @@
       "approval_required": false,
       "description": "Convert a provider-supplied quota observation into the UAAPI normalized quota model.",
       "input_schema": "contracts/quota-observation.schema.json",
-      "output_schema": "contracts/quota-observation.schema.json",
+      "output_schema": "contracts/quota-normalized.schema.json",
       "evidence": ["offline-unit-tests", "provider-fixture-parity-pending"]
     }
   ]
