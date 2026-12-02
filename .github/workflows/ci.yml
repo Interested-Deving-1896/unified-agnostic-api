@@ -91,6 +91,8 @@ jobs:
         run: python3 tests/test-domain-engine-contract.py
       - name: Test provider-neutral quota normalizer
         run: python3 tests/test-quota-normalizer.py
+      - name: Test auditable public transparency engine
+        run: python3 tests/test-transparency-engine.py
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
