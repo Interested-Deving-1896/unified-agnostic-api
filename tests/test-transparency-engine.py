@@ -54,6 +54,11 @@ class TransparencyEngineTests(unittest.TestCase):
         result["public_projection"]["outcome"] = "forged"
         self.assertFalse(verify_record_digest(result))
 
+    def test_withheld_field_manifest_is_digest_protected(self):
+        result = normalize_transparency_event(event())
+        result["withheld_input_fields"] = []
+        self.assertFalse(verify_record_digest(result))
+
     def test_previous_digest_must_be_sha256(self):
         value = event()
         value["previous_digest"] = "not-a-digest"
