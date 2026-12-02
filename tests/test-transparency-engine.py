@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Offline tests for the Auditable Open Public Transparency Engine."""
+import copy
+import json
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "lib" / "domain"))
+from transparency import normalize_transparency_event, verify_record_digest
+
+
+def event(disclosure="public"):
+    return {
+        "event_id": "run:123",
+        "occurred_at": "2026-12-02T16:00:00Z",
+        "event_type": "workflow.completed",
+        "actor": {"type": "automation", "ref": "github-actions"},
+        "scope": {"type": "repository", "ref": "owner/project"},
+        "outcome": "success",
+        "source_ref": "https://github.com/owner/project/actions/runs/123",
+        "disclosure": disclosure,
+        "secret_payload": "must-not-appear",
+        "token": "never-serialize",
+    }
+
+
+class TransparencyEngineTests(unittest.TestCase):
+    def test_public_projection_is_allowlisted_and_digest_verifies(self):
+        result = normalize_transparency_event(event())
+        self.assertTrue(result["publicly_disclosable"])
+        self.assertNotIn("secret_payload", json.dumps(result["public_projection"]))
+        self.assertNotIn("token", json.dumps(result["public_projection"]))
+        self.assertTrue(verify_record_digest(result))
+        self.assertEqual(result["withheld_input_fields"], ["secret_payload", "token"])
+
+    def test_restricted_records_have_no_public_projection(self):
+        result = normalize_transparency_event(event("restricted"))
+        self.assertFalse(result["publicly_disclosable"])
+        self.assertIsNone(result["public_projection"])
+        self.assertTrue(verify_record_digest(result))
+
+    def test_digest_detects_tampering(self):
+        result = normalize_transparency_event(event())
+        altered = copy.deepcopy(result)
+        altered["outcome"] = "failed"
+        self.assertFalse(verify_record_digest(altered))
+
+    def test_previous_digest_must_be_sha256(self):
+        value = event()
+        value["previous_digest"] = "not-a-digest"
+        with self.assertRaises(ValueError):
+            normalize_transparency_event(value)
+
+    def test_missing_disclosure_fails_closed(self):
+        value = event()
+        del value["disclosure"]
+        with self.assertRaises(ValueError):
+            normalize_transparency_event(value)
+
+    def test_unrecognized_disclosure_fails_closed(self):
+        with self.assertRaises(ValueError):
+            normalize_transparency_event(event("publish-everything"))
+
+    def test_manifest_is_read_only_and_schema_references_exist(self):
+        manifest = json.loads((ROOT / "engines/transparency/manifest.json").read_text())
+        self.assertEqual(manifest["engine_id"], "auditable-open-public-transparency")
+        for operation in manifest["operations"]:
+            self.assertEqual(operation["access"], "read-only")
+            self.assertFalse(operation["side_effects"])
+            self.assertFalse(operation["approval_required"])
+            self.assertTrue((ROOT / operation["input_schema"]).is_file())
+            self.assertTrue((ROOT / operation["output_schema"]).is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
