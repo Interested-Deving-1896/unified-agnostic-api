@@ -12,7 +12,7 @@ The reference implementation uses the pinned WebAuthn 3.0.1 relying-party librar
 2. Registration options require a discoverable/resident credential and authenticator user verification. Attestation conveyance is none by default to avoid collecting unnecessary device-identifying attestation.
 3. Registration completion atomically consumes the challenge and verifies challenge, origin, RP ID, user presence, user verification, and the returned credential. The tenant-scoped host store receives only credential ID, public key, opaque user handle, sign count, and non-secret device/backup/transport metadata.
 4. Authentication options require user verification. They support discoverable (usernameless) credentials or a principal-scoped allow-list.
-5. Authentication completion consumes the challenge exactly once, checks session/tenant/principal/RP binding, verifies the assertion signature and WebAuthn flags, and compare-and-swaps the sign counter. It emits an in-process identity assertion with mfa_verified=true plus structured evidence.
+5. Authentication completion consumes the challenge exactly once, checks session/tenant/principal/RP binding, verifies the assertion signature and WebAuthn flags, and compare-and-swaps the sign counter. It emits an in-process identity assertion with the authenticated tenant, principal, and authentication method, plus mfa_verified=true and structured evidence. Authorization requests must carry the same tenant, and the evaluator rejects a tenant mismatch.
 
 ## Security invariants
 
@@ -44,3 +44,9 @@ No HTTP routes are registered by this engine. Before production activation the c
 ## Lifecycle
 
 This release is preview. The operations are not wired to UAAPI routes or FSA handlers and do not alter any existing endpoint or authentication defaults.
+
+## Cross-stack trust boundary
+
+The passkey result is a trusted in-process handoff from this verifier to its host integration, not a client-submittable identity document. Never accept an identity_assertion, mfa_verified, role, scope, tenant, or assurance value supplied in an HTTP body, query parameter, browser storage, or arbitrary header as proof of authentication. The host must bind the result to the server-owned live session and derive authorization attributes from its trusted identity and policy stores. The authorization evaluator now requires an explicit tenant on both the request and verified identity and denies mismatches; it still does not perform cryptographic token verification or route enforcement.
+
+FSA should consume the result only inside the trusted server process, bind it to the UAAPI session, and keep forge-token lifecycles in FSA's credential broker boundary. BDFS may consume a separately authenticated principal as supporting evidence, but privileged local operations must still pass OS peer-credential, ownership, capability, and policy checks. A passkey assertion never grants root or filesystem privileges by itself.
