@@ -102,19 +102,13 @@ ambiguous, unavailable, or inconsistent evidence is unknown or denied.
 
 ## Current implementation status
 
-- FSA has an open GitHub Token Engine contract PR and a separate offline
-  credential audit PR. Raw-token rotation is held behind a fail-closed workflow
-  and standalone script guard on those feature branches; it is not yet on main.
-- UAAPI's passkey and explicit authorization engines remain preview. The
-  passkey assertion now carries tenant identity and authentication method;
-  authorization now requires and matches the tenant on request and identity.
-  UAAPI CI now declares only contents:read. These changes do not yet wire
-  production route middleware, a token/JWT verifier, durable production stores,
-  account recovery, or session issuance.
-- BDFS has a draft PR that blocks its raw-token rotation workflow and script,
-  adds offline regression tests, and documents the local trust boundary.
-  Full daemon, CLI, setup, storage, image/package, and workflow audits remain.
+- **FSA provider credential lifecycle:** FSA has a GitHub Token Engine contract PR and a separate offline credential audit PR. Raw-token rotation is blocked by fail-closed workflow/script guards on feature branches; no live credential has been rotated. The root setup/mirror slice now separates administrative `SYNC_TOKEN` from a distinct, least-privilege `MIRROR_TOKEN`, removes token values from Python argv, removes plaintext Git credential-store use, and adds offline tests. Existing OSP mirror secrets are not yet inventoried or rewritten.
+- **FSA UAA HTTP boundary:** the UAA hardening PR makes missing authentication fail closed, keeps only `/health` and `/api/adapters` as discovery routes, and withholds all protected routes from all HTTP backends until verified pre-handler middleware exists. A shared curl wrapper moves sensitive headers to short-lived mode-0600 files; selected AI/GitHub adapters no longer pass credential values through Python argv. This is targeted coverage, not a complete FSA consumer audit.
+- **UAAPI authentication/authorization:** the passkey and explicit authorization engines remain preview. Passkey results carry the authenticated tenant and authentication method; authorization requires the same tenant on both request and verified identity and denies mismatches. UAAPI CI explicitly grants only `contents: read`. No production route middleware, general JWT/OIDC signature verifier, opaque-token introspection, durable production stores/session issuer, or account-recovery lifecycle is yet wired.
+- **BDFS credential lifecycle:** the raw-token rotation workflow and standalone script are disabled on a draft feature branch. No live PAT, Actions secret, GitLab variable, private key, or session was accessed.
+- **BDFS local authority:** the daemon socket feature branch checks kernel `SO_PEERCRED` before command dispatch, requires peer UID to equal daemon effective UID, and sets socket mode `0600`. The kernel `/dev/bdfs_ctl` miscdevice is already declared mode `0600`. No group delegation is implied, no daemon has been installed/restarted, and every ioctl/command/job still needs a broader policy audit.
 
+All security changes described above are open feature branches; none of these changes is assumed to be on the default branch until its PR is reviewed and merged. CI success on a branch is not proof of production deployment, complete coverage, or independent security certification.
 ## Delivery phases
 
 1. Read-only source and consumer inventory, credential reference schema,
