@@ -234,7 +234,8 @@ def finish_authentication(*, config: PasskeyConfig, ceremony_store: CeremonyStor
         raise ValueError("passkey credential changed concurrently; retry authentication")
     ref = hashlib.sha256(verified.credential_id).hexdigest()[:24]
     return {"ok": True, "identity_assertion": {"authenticated": True, "assurance": "verified",
-        "principal": principal, "scopes": [], "roles": [], "mfa_verified": True},
+        "tenant_id": tenant_id, "principal": principal, "scopes": [], "roles": [],
+        "mfa_verified": True, "authentication_method": "webauthn-passkey"},
         "mfa_evidence": {"method": "webauthn-passkey", "assurance": "phishing-resistant-mfa",
         "factors": ["credential-possession", "authenticator-user-verification"], "user_present": True,
         "user_verified": True, "rp_id": config.rp_id, "origin": config.origin, "credential_ref": ref,
