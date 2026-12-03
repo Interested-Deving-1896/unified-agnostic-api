@@ -10,7 +10,7 @@ ENDPOINT = {"endpoint_id":"workflow-read","version":"1.0.0","method":"GET","path
 POLICY = {"policy_id":"workflow-read-policy","version":"1.0.0","default_effect":"deny","rules":[
  {"effect":"allow","subject":"ci-bot","action":"workflow:read","resource":"repo/workflows","required_scopes":["workflow:read"],"required_roles":["reader"],"mfa_required":False,"approval_required":False}
 ]}
-REQUEST = {"identity":{"authenticated":True,"assurance":"verified","principal":"ci-bot","scopes":["workflow:read"],"roles":["reader"],"mfa_verified":False},"action":"workflow:read","resource":"repo/workflows","approval_granted":False}
+REQUEST = {"tenant_id":"tenant-a","identity":{"authenticated":True,"assurance":"verified","tenant_id":"tenant-a","principal":"ci-bot","scopes":["workflow:read"],"roles":["reader"],"mfa_verified":False},"action":"workflow:read","resource":"repo/workflows","approval_granted":False}
 
 class EndpointTests(unittest.TestCase):
  def test_valid_active_endpoint_requires_policy(self):
@@ -37,6 +37,12 @@ class AuthorizationTests(unittest.TestCase):
  def test_explicit_deny_overrides_allow(self):
   deny={"effect":"deny","subject":"ci-bot","action":"workflow:read","resource":"repo/workflows","required_scopes":[],"required_roles":[],"mfa_required":False,"approval_required":False}
   self.assertEqual(evaluate_authorization({**POLICY,"rules":[POLICY["rules"][0],deny]},REQUEST)["reason"],"explicit_deny")
+ def test_cross_tenant_identity_is_denied(self):
+  value={**REQUEST,"tenant_id":"tenant-b"}
+  self.assertEqual(evaluate_authorization(POLICY,value)["reason"],"tenant_mismatch")
+ def test_missing_tenant_binding_is_rejected(self):
+  value={k:v for k,v in REQUEST.items() if k!="tenant_id"}
+  with self.assertRaises(ValueError): evaluate_authorization(POLICY,value)
  def test_unverified_identity_is_denied(self):
   value={**REQUEST,"identity":{**REQUEST["identity"],"assurance":"unverified"}}
   self.assertEqual(evaluate_authorization(POLICY,value)["reason"],"identity_not_verified")
