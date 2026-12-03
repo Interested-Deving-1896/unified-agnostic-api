@@ -139,6 +139,8 @@ class PasskeyEngineTests(unittest.TestCase):
             tenant_id="tenant-a", ceremony_id=start["ceremony_id"], session_binding="trusted-session",
             credential={"id":cid,"response":{"userHandle":b64(self.handle)}}, now=1001)
         self.assertTrue(out["identity_assertion"]["mfa_verified"])
+        self.assertEqual(out["identity_assertion"]["tenant_id"], "tenant-a")
+        self.assertEqual(out["identity_assertion"]["authentication_method"], "webauthn-passkey")
         self.assertEqual(out["mfa_evidence"]["assurance"], "phishing-resistant-mfa")
         self.assertEqual(self.credentials.get_by_credential_id("tenant-a", cid)["sign_count"], 5)
         self.assertTrue(self.lib.auth.call_args.kwargs["require_user_verification"])
