@@ -31,15 +31,18 @@ def evaluate_authorization(policy: dict[str, Any], request: dict[str, Any]) -> d
         raise ValueError("rules must be an array")
     if not isinstance(request, dict):
         raise ValueError("request must be an object")
-    required = {"identity", "action", "resource", "approval_granted"}
+    required = {"tenant_id", "identity", "action", "resource", "approval_granted"}
     if set(request) != required:
         raise ValueError("request must contain exactly identity, action, resource, approval_granted")
     identity = request["identity"]
     if not isinstance(identity, dict):
         raise ValueError("identity must be an object")
-    identity_fields = {"authenticated", "assurance", "principal", "scopes", "roles", "mfa_verified"}
+    identity_fields = {"authenticated", "assurance", "tenant_id", "principal", "scopes", "roles", "mfa_verified"}
     if set(identity) != identity_fields:
         raise ValueError("identity assertion fields are incomplete or unknown")
+    tenant_id = request["tenant_id"]
+    if not isinstance(tenant_id, str) or not tenant_id.strip():
+        raise ValueError("request.tenant_id is required")
     action, resource = request["action"], request["resource"]
     if not isinstance(action, str) or not action or not isinstance(resource, str) or not resource:
         raise ValueError("action and resource are required")
@@ -47,6 +50,8 @@ def evaluate_authorization(policy: dict[str, Any], request: dict[str, Any]) -> d
         raise ValueError("approval_granted must be boolean")
     if identity["authenticated"] is not True or identity["assurance"] != "verified":
         return {"allowed": False, "reason": "identity_not_verified", "policy_id": policy["policy_id"]}
+    if identity["tenant_id"] != tenant_id:
+        return {"allowed": False, "reason": "tenant_mismatch", "policy_id": policy["policy_id"]}
     principal = identity["principal"]
     if not isinstance(principal, str) or not principal:
         return {"allowed": False, "reason": "principal_missing", "policy_id": policy["policy_id"]}
