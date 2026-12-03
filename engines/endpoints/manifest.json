@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "../../contracts/domain-engine.schema.json",
+  "engine_id": "endpoint-registry",
+  "domain": "endpoints",
+  "version": "1.0.0",
+  "lifecycle": "preview",
+  "authority": "provider-neutral",
+  "description": "Validates and normalizes endpoint descriptors without registering, exposing, or dispatching routes.",
+  "operations": [
+    {"operation_id": "validate-catalog", "access": "read-only", "side_effects": false, "approval_required": false, "input_schema": "contracts/endpoint-catalog.schema.json", "output_schema": "contracts/endpoint-catalog.schema.json", "evidence": ["offline-unit-tests"]}
+  ]
+}

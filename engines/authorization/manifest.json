@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "../../contracts/domain-engine.schema.json",
+  "engine_id": "explicit-authorization-controls",
+  "domain": "security",
+  "version": "1.0.0",
+  "lifecycle": "preview",
+  "authority": "provider-neutral",
+  "description": "Evaluates explicit authorization policies against already-verified identity assertions; deny by default.",
+  "operations": [
+    {"operation_id": "evaluate-access", "access": "read-only", "side_effects": false, "approval_required": false, "input_schema": "contracts/authorization-request.schema.json", "output_schema": "contracts/authorization-decision.schema.json", "evidence": ["offline-unit-tests"]}
+  ]
+}

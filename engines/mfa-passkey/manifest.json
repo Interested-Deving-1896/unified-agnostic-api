@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "../../contracts/domain-engine.schema.json",
+  "engine_id": "agnostic-mfa-passkey-authentication",
+  "domain": "security",
+  "version": "1.0.0",
+  "lifecycle": "preview",
+  "authority": "provider-neutral",
+  "description": "Provider-neutral WebAuthn/FIDO2 passkey enrollment and phishing-resistant multi-factor assertion verification. Host applications supply trusted session binding, durable tenant-scoped credential storage, and atomic single-use challenge storage.",
+  "provenance": {
+    "source": "W3C WebAuthn; duo-labs/py_webauthn v3.0.1; Yubico FIDO2 interoperability; GitHub and Auth0 MFA patterns",
+    "revision": "duo-labs/py_webauthn@v3.0.1",
+    "retrieved_at": "2026-12-02T00:00:00Z"
+  },
+  "operations": [
+    {
+      "operation_id": "begin-registration",
+      "access": "authenticated-mutate",
+      "side_effects": true,
+      "approval_required": false,
+      "description": "Create a short-lived, session-bound passkey registration challenge after trusted existing-factor reauthentication within five minutes.",
+      "input_schema": "contracts/passkey-ceremony.schema.json",
+      "output_schema": "contracts/passkey-ceremony.schema.json",
+      "evidence": [
+        "offline-unit-tests",
+        "webauthn-library-smoke-test"
+      ]
+    },
+    {
+      "operation_id": "finish-registration",
+      "access": "authenticated-mutate",
+      "side_effects": true,
+      "approval_required": false,
+      "description": "Verify and persist a public-key credential after strict WebAuthn challenge, origin, RP ID, user-presence and user-verification checks.",
+      "input_schema": "contracts/passkey-registration-response.schema.json",
+      "output_schema": "contracts/passkey-registration-result.schema.json",
+      "evidence": [
+        "offline-unit-tests",
+        "webauthn-library-smoke-test"
+      ]
+    },
+    {
+      "operation_id": "begin-authentication",
+      "access": "authenticated-mutate",
+      "side_effects": true,
+      "approval_required": false,
+      "description": "Create a short-lived single-use passkey authentication challenge with required user verification.",
+      "input_schema": "contracts/passkey-ceremony.schema.json",
+      "output_schema": "contracts/passkey-ceremony.schema.json",
+      "evidence": [
+        "offline-unit-tests",
+        "webauthn-library-smoke-test"
+      ]
+    },
+    {
+      "operation_id": "finish-authentication",
+      "access": "authenticated-mutate",
+      "side_effects": true,
+      "approval_required": false,
+      "description": "Verify the WebAuthn assertion, tenant/principal binding, RP ID, origin, user verification and atomic credential counter update; emit an in-process MFA identity assertion and evidence.",
+      "input_schema": "contracts/passkey-authentication-response.schema.json",
+      "output_schema": "contracts/passkey-authentication-evidence.schema.json",
+      "evidence": [
+        "offline-unit-tests",
+        "webauthn-library-smoke-test"
+      ]
+    }
+  ],
+  "security": {
+    "require_user_verification": true,
+    "require_user_presence": true,
+    "discoverable_credentials": true,
+    "attestation": "none",
+    "challenge_single_use": true,
+    "challenge_session_bound": true,
+    "tenant_scoped_credentials": true,
+    "credential_private_keys_stored": false,
+    "token_issuance": false,
+    "route_middleware_wired": false,
+    "production_activation": false
+  }
+}

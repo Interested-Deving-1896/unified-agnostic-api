@@ -227,3 +227,15 @@ No `accessibility-report.json` or dedicated `check-accessibility` workflow is cu
 <!-- AI:start:license -->
 No LICENSE file was detected in the repository when this README was generated. Add a license file and update this section to state the project's license.
 <!-- AI:end:license -->
+
+
+## Endpoint Registry and Explicit Authorization Engines
+
+UAAPI provides offline, provider-neutral validation for versioned endpoint descriptors and deterministic, deny-by-default authorization policy evaluation. Active endpoint descriptors require authentication and an explicit policy reference. Discovery and exposure metadata never authorize invocation. The authorization evaluator accepts only identity assertions already verified by a trusted boundary; it is not an authenticator or HTTP enforcement middleware. No route registration, dispatch, token issuance, credential storage, or network access is enabled. See [engine contracts and security boundaries](docs/endpoint-and-authorization-engines.md).
+
+ 
+## Agnostic Multi-factor Passkey Authentication Engine
+
+UAAPI provides a provider-neutral WebAuthn/FIDO2 passkey engine using the pinned relying-party verifier in requirements-webauthn.txt. It requires authenticator user verification for passkey enrollment and sign-in, a discoverable credential option, strict RP ID/origin/challenge verification, one-time session-bound challenges, tenant-isolated public-key credential storage, and atomic sign-counter updates. Existing-factor reauthentication must be established by the trusted host within five minutes before enrolment.
+
+The engine does not store private keys, passwords, recovery codes, or bearer tokens; it does not expose routes or install authentication middleware. The host supplies a durable tenant-scoped credential store, an atomic challenge store, trusted session binding, identity/role/scope resolution, recovery/revocation, and audit handling. It emits an in-process identity assertion and MFA evidence only after successful signature and user-verification checks. See [the implementation and security boundary](docs/passkey-authentication-engine.md).
