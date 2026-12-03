@@ -5,21 +5,65 @@
   "description": "Provider-neutral declaration of a domain engine and its operation safety boundaries. This is a contract schema, not a runtime registry.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["engine_id", "domain", "version", "lifecycle", "authority", "operations"],
+  "required": [
+    "engine_id",
+    "domain",
+    "version",
+    "lifecycle",
+    "authority",
+    "operations"
+  ],
   "properties": {
-    "engine_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,62}$" },
-    "domain": { "type": "string", "minLength": 1 },
-    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
-    "lifecycle": { "enum": ["experimental", "preview", "stable", "deprecated"] },
-    "authority": { "enum": ["provider-neutral", "consumer-owned", "external-provider"] },
-    "description": { "type": "string" },
+    "engine_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,62}$"
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "lifecycle": {
+      "enum": [
+        "experimental",
+        "preview",
+        "stable",
+        "deprecated"
+      ]
+    },
+    "authority": {
+      "enum": [
+        "provider-neutral",
+        "consumer-owned",
+        "external-provider"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
     "provenance": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "source": { "type": "string" },
-        "revision": { "type": ["string", "null"] },
-        "retrieved_at": { "type": ["string", "null"], "format": "date-time" }
+        "source": {
+          "type": "string"
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retrieved_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
       }
     },
     "operations": {
@@ -28,29 +72,136 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["operation_id", "access", "side_effects", "approval_required"],
+        "required": [
+          "operation_id",
+          "access",
+          "side_effects",
+          "approval_required"
+        ],
         "properties": {
-          "operation_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,62}$" },
-          "access": { "enum": ["read-only", "plan-only", "mutate"] },
-          "side_effects": { "type": "boolean" },
-          "approval_required": { "type": "boolean" },
-          "description": { "type": "string" },
-          "input_schema": { "type": "string" },
-          "output_schema": { "type": "string" },
-          "evidence": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+          "operation_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,62}$"
+          },
+          "access": {
+            "enum": [
+              "read-only",
+              "plan-only",
+              "mutate",
+              "authenticated-mutate"
+            ]
+          },
+          "side_effects": {
+            "type": "boolean"
+          },
+          "approval_required": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "input_schema": {
+            "type": "string"
+          },
+          "output_schema": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
         },
         "allOf": [
           {
-            "if": { "properties": { "access": { "const": "read-only" } }, "required": ["access"] },
-            "then": { "properties": { "side_effects": { "const": false }, "approval_required": { "const": false } } }
+            "if": {
+              "properties": {
+                "access": {
+                  "const": "read-only"
+                }
+              },
+              "required": [
+                "access"
+              ]
+            },
+            "then": {
+              "properties": {
+                "side_effects": {
+                  "const": false
+                },
+                "approval_required": {
+                  "const": false
+                }
+              }
+            }
           },
           {
-            "if": { "properties": { "access": { "const": "plan-only" } }, "required": ["access"] },
-            "then": { "properties": { "side_effects": { "const": false }, "approval_required": { "const": false } } }
+            "if": {
+              "properties": {
+                "access": {
+                  "const": "plan-only"
+                }
+              },
+              "required": [
+                "access"
+              ]
+            },
+            "then": {
+              "properties": {
+                "side_effects": {
+                  "const": false
+                },
+                "approval_required": {
+                  "const": false
+                }
+              }
+            }
           },
           {
-            "if": { "properties": { "access": { "const": "mutate" } }, "required": ["access"] },
-            "then": { "properties": { "side_effects": { "const": true }, "approval_required": { "const": true } } }
+            "if": {
+              "properties": {
+                "access": {
+                  "const": "mutate"
+                }
+              },
+              "required": [
+                "access"
+              ]
+            },
+            "then": {
+              "properties": {
+                "side_effects": {
+                  "const": true
+                },
+                "approval_required": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "access": {
+                  "const": "authenticated-mutate"
+                }
+              },
+              "required": [
+                "access"
+              ]
+            },
+            "then": {
+              "properties": {
+                "side_effects": {
+                  "const": true
+                },
+                "approval_required": {
+                  "const": false
+                }
+              }
+            }
           }
         ]
       }

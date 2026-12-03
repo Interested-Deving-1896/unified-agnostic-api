@@ -87,6 +87,10 @@ jobs:
         run: find . -name '*.sh' -exec chmod +x {} \;
       - name: Test server containment boundary
         run: bash tests/test-server-containment.sh
+      - name: Install pinned WebAuthn verifier
+        run: python3 -m pip install --disable-pip-version-check -r requirements-webauthn.txt
+      - name: Test passkey MFA engine
+        run: python3 tests/test-mfa-passkey-engine.py
       - name: Test endpoint and authorization engines
         run: python3 tests/test-endpoint-authorization-engines.py
       - name: Test health adapter
