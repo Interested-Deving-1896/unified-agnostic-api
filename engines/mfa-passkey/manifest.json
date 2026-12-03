@@ -32,7 +32,7 @@
       "side_effects": true,
       "approval_required": false,
       "description": "Verify and persist a public-key credential after strict WebAuthn challenge, origin, RP ID, user-presence and user-verification checks.",
-      "input_schema": "contracts/passkey-credential-record.schema.json",
+      "input_schema": "contracts/passkey-registration-response.schema.json",
       "output_schema": "contracts/passkey-registration-result.schema.json",
       "evidence": [
         "offline-unit-tests",
@@ -58,7 +58,7 @@
       "side_effects": true,
       "approval_required": false,
       "description": "Verify the WebAuthn assertion, tenant/principal binding, RP ID, origin, user verification and atomic credential counter update; emit an in-process MFA identity assertion and evidence.",
-      "input_schema": "contracts/passkey-ceremony.schema.json",
+      "input_schema": "contracts/passkey-authentication-response.schema.json",
       "output_schema": "contracts/passkey-authentication-evidence.schema.json",
       "evidence": [
         "offline-unit-tests",

@@ -182,7 +182,7 @@ class PasskeyEngineTests(unittest.TestCase):
         self.assertEqual(manifest["engine_id"], "agnostic-mfa-passkey-authentication")
         self.assertEqual(manifest["lifecycle"], "preview")
         for name in ("passkey-ceremony.schema.json","passkey-registration-result.schema.json",
-            "passkey-authentication-evidence.schema.json","passkey-credential-record.schema.json"):
+            "passkey-authentication-evidence.schema.json","passkey-credential-record.schema.json",\n            "passkey-registration-response.schema.json","passkey-authentication-response.schema.json"):
             schema = json.loads((ROOT/"contracts"/name).read_text())
             self.assertFalse(schema.get("additionalProperties", True))
 
