@@ -20,11 +20,11 @@ run_guard() {
     bash "$ROOT/server/route-dispatch.sh" "$TARGET" true POST
 }
 
-out="$(run_guard -u UAA_AUTH -u HTTP_AUTHORIZATION REQUEST_METHOD=POST 2>/dev/null || true)"
+out="$(run_guard REQUEST_METHOD=POST 2>/dev/null || true)"
 grep -q 'Status: 503' <<<"$out"
 [[ ! -e "$MARKER" ]]
 
-out="$(run_guard UAA_AUTH=correct-token -u HTTP_AUTHORIZATION REQUEST_METHOD=POST 2>/dev/null || true)"
+out="$(env -u HTTP_AUTHORIZATION REPO_ROOT="$ROOT" UAA_TEST_MARKER="$MARKER" UAA_BACKEND=cgi UAA_AUTH=correct-token REQUEST_METHOD=POST bash "$ROOT/server/route-dispatch.sh" "$TARGET" true POST 2>/dev/null || true)"
 grep -q 'Status: 401' <<<"$out"
 out="$(run_guard UAA_AUTH=correct-token HTTP_AUTHORIZATION='Basic wrong' REQUEST_METHOD=POST 2>/dev/null || true)"
 grep -q 'Status: 401' <<<"$out"
