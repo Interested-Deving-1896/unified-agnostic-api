@@ -1,0 +1,12 @@
+name: quantum
+description: Provider-neutral, offline-only quantum capability and planning adapter
+version: 0.1.0
+upstream:
+  - Qiskit/qiskit
+  - quantumlib/Cirq
+  - PennyLaneAI/pennylane
+  - qiboteam/qibo
+  - Qiskit/qiskit-aer
+  - qulacs/qulacs
+  - QuEST-Kit/QuEST
+env: {}
