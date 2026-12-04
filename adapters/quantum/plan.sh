@@ -49,9 +49,10 @@ fi
 
 status=planned
 [[ "$errors" == "[]" ]] || status=blocked
-jq -cn --arg status "$status" --arg id "$backend_id" --arg kind "$backend_kind" --arg fmt "$format" --arg hash "$hash" --argjson errors "$errors" --argjson missing "$missing" '{
+plan="$(jq -cn --arg status "$status" --arg id "$backend_id" --arg kind "$backend_kind" --arg fmt "$format" --arg hash "$hash" --argjson errors "$errors" --argjson missing "$missing" '{
   schema_version:"1.0", engine:"aqce", status:$status, execution:"none",
   source_mutation:"none", backend:{id:$id,kind:$kind},
   circuit:{format:$fmt,sha256:$hash}, missing_capabilities:$missing,
   errors:$errors, authorization:"not_requested", result:null
-}' | respond_json 200
+}')"
+respond_json 200 "$plan"
