@@ -134,3 +134,13 @@ routes:
     script: adapters/ai/bom-scan.sh
     method: POST
     auth: true
+
+  
+  # ── Quantum compute adapter: offline planning only ─────────────────────────
+  - path: /api/quantum/capabilities
+    script: adapters/quantum/capabilities.sh
+    method: GET
+
+  - path: /api/quantum/plan
+    script: adapters/quantum/plan.sh
+    method: POST
