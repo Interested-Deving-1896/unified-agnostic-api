@@ -1,12 +1,5 @@
 #!/usr/bin/env bash
-# lib/adapter.sh — adapter lifecycle helpers
-#
-# Source this at the top of every adapter script. Provides:
-#   - Standard env setup (REPO_ROOT, adapter name)
-#   - Input parsing (query params, request body, path vars)
-#   - Capability declaration (adapter_provides)
-#   - Health check support
-
+# lib/adapter.sh — adapter lifecycle helpers.
 [[ -n "${_UAA_ADAPTER_LOADED:-}" ]] && return 0
 _UAA_ADAPTER_LOADED=1
 
@@ -19,33 +12,57 @@ source "$REPO_ROOT/lib/log.sh"
 source "$REPO_ROOT/lib/shared.sh"
 source "$REPO_ROOT/lib/http.sh"
 
-# ── Input helpers ─────────────────────────────────────────────────────────────
-
-# query_param KEY [DEFAULT]
-# Reads from shell2http's $v_KEY env var (set automatically by shell2http
-# from ?key=value query params), falling back to DEFAULT.
+# query_param KEY [DEFAULT]. Supports shell2http form vars, CGI QUERY_STRING,
+# and webhook's serialized entire-query environment.
 query_param() {
-  local key="$1" default="${2:-}"
-  local var="v_${key}"
-  echo "${!var:-$default}"
+  local key="$1" default="${2:-}" var="v_$1" value=""
+  if [[ -n "${!var+x}" ]]; then
+    value="${!var}"
+  elif [[ -n "${UAA_QUERY_JSON:-}" ]]; then
+    value="$(python3 - "$key" <<'PY'
+import json, os, sys
+try:
+    data = json.loads(os.environ.get("UAA_QUERY_JSON", "{}"))
+    value = data.get(sys.argv[1], "")
+    if isinstance(value, list):
+        value = value[0] if value else ""
+    print(value if isinstance(value, (str, int, float)) else "")
+except (ValueError, TypeError):
+    raise SystemExit(2)
+PY
+)" || return 2
+  elif [[ -n "${QUERY_STRING:-}" ]]; then
+    value="$(python3 - "$key" <<'PY'
+import os, sys
+from urllib.parse import parse_qs
+values = parse_qs(os.environ.get("QUERY_STRING", ""), keep_blank_values=True).get(sys.argv[1], [])
+print(values[0] if values else "")
+PY
+)"
+  else
+    value="$default"
+  fi
+  [[ -n "$value" ]] || value="$default"
+  printf '%s\n' "$value"
 }
 
-# request_body — read the full request body from stdin
+# request_body — consume the request body. CGI/shell2http provide stdin;
+# webhook safely passes the body in a per-request temporary file.
 request_body() {
-  cat -
+  if [[ -n "${UAA_REQUEST_BODY_FILE:-}" && -f "$UAA_REQUEST_BODY_FILE" ]]; then
+    cat -- "$UAA_REQUEST_BODY_FILE"
+  else
+    cat -
+  fi
 }
 
-# path_var INDEX — extract a path segment from $REQUEST_URI
-# e.g. for /filesystem/ls/tmp, path_var 2 → "ls"
 path_var() {
   local idx="$1"
   echo "${REQUEST_URI:-}" | tr '/' '\n' | sed -n "$((idx+1))p"
 }
 
-# require_param KEY — exit 400 if query param is empty
 require_param() {
-  local key="$1"
-  local val
+  local key="$1" val
   val="$(query_param "$key")"
   if [[ -z "$val" ]]; then
     respond_error 400 "missing required parameter: $key"
@@ -54,13 +71,8 @@ require_param() {
   echo "$val"
 }
 
-# ── Capability declaration ────────────────────────────────────────────────────
-
-# adapter_provides — print adapter metadata as JSON (used by /api/adapters endpoint)
 adapter_provides() {
-  local name="${1:-$ADAPTER_NAME}"
-  local description="${2:-}"
-  local version="${3:-0.1.0}"
+  local name="${1:-$ADAPTER_NAME}" description="${2:-}" version="${3:-0.1.0}"
   cat << EOF
 {
   "adapter": "$name",
@@ -71,12 +83,8 @@ adapter_provides() {
 EOF
 }
 
-# ── Health check ──────────────────────────────────────────────────────────────
-
-# adapter_health OK|FAIL [MESSAGE]
 adapter_health() {
-  local status="${1:-OK}" msg="${2:-}"
-  local ok="true"
+  local status="${1:-OK}" msg="${2:-}" ok="true"
   [[ "$status" != "OK" ]] && ok="false"
   respond_json 200 "{\"healthy\":$ok,\"adapter\":\"$ADAPTER_NAME\",\"message\":$(python3 -c "import json,sys; print(json.dumps(sys.argv[1]))" "$msg")}"
 }

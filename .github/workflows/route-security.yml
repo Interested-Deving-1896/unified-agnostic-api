@@ -1,0 +1,50 @@
+name: Route Security
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'config/**'
+      - 'lib/**'
+      - 'scripts/uaa_route_policy.py'
+      - 'server/**'
+      - 'tests/**'
+      - '.github/workflows/route-security.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'config/**'
+      - 'lib/**'
+      - 'scripts/uaa_route_policy.py'
+      - 'server/**'
+      - 'tests/**'
+      - '.github/workflows/route-security.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: route-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  route-security:
+    name: Route authentication, method and containment tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck python3-yaml
+      - name: Validate route policy module
+        run: python3 -m py_compile scripts/uaa_route_policy.py
+      - name: ShellCheck route security scripts
+        run: |
+          shellcheck --severity=warning lib/http.sh lib/adapter.sh lib/routes.sh \
+            server/route-dispatch.sh server/deploy-cgi.sh server/start.sh \
+            tests/test-route-enforcement.sh tests/test-server-containment.sh
+      - name: Test authentication and method enforcement
+        run: bash -x tests/test-route-enforcement.sh
+      - name: Test guarded CGI deployment and loopback containment
+        run: bash tests/test-server-containment.sh
