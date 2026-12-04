@@ -16,7 +16,7 @@ respond_json 200 '{"ok":true}'
 SH
 
 run_guard() {
-  env REPO_ROOT="$ROOT" UAA_TEST_MARKER="$MARKER" UAA_BACKEND=cgi "$@" \
+  env -u UAA_AUTH -u HTTP_AUTHORIZATION REPO_ROOT="$ROOT" UAA_TEST_MARKER="$MARKER" UAA_BACKEND=cgi "$@" \
     bash "$ROOT/server/route-dispatch.sh" "$TARGET" true POST
 }
 
