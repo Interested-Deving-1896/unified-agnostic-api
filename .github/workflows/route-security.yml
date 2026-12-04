@@ -45,6 +45,6 @@ jobs:
             server/route-dispatch.sh server/deploy-cgi.sh server/start.sh \
             tests/test-route-enforcement.sh tests/test-server-containment.sh
       - name: Test authentication and method enforcement
-        run: bash tests/test-route-enforcement.sh
+        run: bash -x tests/test-route-enforcement.sh
       - name: Test guarded CGI deployment and loopback containment
         run: bash tests/test-server-containment.sh
