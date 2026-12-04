@@ -15,22 +15,32 @@ if ! printf '%s' "$body" | jq -e 'type == "object"' >/dev/null 2>&1; then
   respond_error 400 "request body must be a JSON object"
   exit 0
 fi
+if ! printf '%s' "$body" | jq -e '.schema_version == "1.0" and (.circuit | type == "object") and (.backend | type == "object") and (.backend.capabilities | type == "array" and all(.[]; type == "string"))' >/dev/null 2>&1; then
+  respond_error 400 "request does not match AQCE schema version 1.0"
+  exit 0
+fi
 
 format="$(printf '%s' "$body" | jq -r '.circuit.format // empty')"
 source_text="$(printf '%s' "$body" | jq -r '.circuit.source // empty')"
 backend_id="$(printf '%s' "$body" | jq -r '.backend.id // empty')"
 backend_kind="$(printf '%s' "$body" | jq -r '.backend.kind // empty')"
-capabilities="$(printf '%s' "$body" | jq -c '.backend.capabilities // []')"
+capabilities="$(printf '%s' "$body" | jq -c '.backend.capabilities')"
 
 if [[ -z "$format" || -z "$source_text" || -z "$backend_id" ]]; then
   respond_error 400 "circuit format, circuit source, and backend id are required"
   exit 0
 fi
 
+required="$format"
 case "$format" in
-  openqasm2|openqasm3) required="$format" ;;
-  *) required="$format" ;;
+  openqasm2|openqasm3|qiskit|cirq|pennylane|qibo|qubo) ;;
+  *) respond_error 400 "unsupported circuit format"; exit 0 ;;
 esac
+
+if ! printf '%s' "$body" | jq -e '(.shots == null or (.shots | type == "number" and floor == . and . >= 1)) and (.seed == null or (.seed | type == "number" and floor == . and . >= 0)) and (.cost_limit == null or (.cost_limit | type == "number" and . >= 0))' >/dev/null 2>&1; then
+  respond_error 400 "shots, seed, or cost_limit has an invalid value"
+  exit 0
+fi
 
 hash="$(printf '%s' "$source_text" | sha256sum | awk '{print $1}')"
 missing="$(jq -cn --arg required "$required" --argjson caps "$capabilities" 'if ($caps | index($required)) == null then [$required] else [] end')"
