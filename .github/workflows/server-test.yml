@@ -1,6 +1,8 @@
 name: Server Integration Test
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       backend:
