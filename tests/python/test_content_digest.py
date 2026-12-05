@@ -87,6 +87,22 @@ class ContentDigestTests(unittest.TestCase):
         record = digest_manifest([{"path": "x"}], subject="manifest/root")
         self.assertEqual(record["canonicalization"], JSON_CANONICALIZATION)
 
+    def test_canonical_json_rejects_floats(self):
+        with self.assertRaises(DigestError):
+            canonical_manifest_bytes([{"path": "x", "value": 1.5}])
+
+    def test_canonical_json_rejects_unsafe_integers(self):
+        with self.assertRaises(DigestError):
+            canonical_manifest_bytes([{"path": "x", "value": 9007199254740992}])
+
+    def test_canonical_json_requires_ascii_object_keys(self):
+        with self.assertRaises(DigestError):
+            canonical_manifest_bytes([{"path": "x", "métadonnée": "value"}])
+
+    def test_canonical_json_rejects_non_json_containers(self):
+        with self.assertRaises(DigestError):
+            canonical_manifest_bytes([{"path": "x", "value": (1, 2)}])
+
     def test_malformed_record_metadata_fails_closed(self):
         record = digest_bytes(b"x", scope="blob", subject="x")
         malformed_scope = {**record, "scope": []}
