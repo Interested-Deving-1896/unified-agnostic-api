@@ -81,6 +81,19 @@ class ContentDigestTests(unittest.TestCase):
         record = digest_manifest([{"path": "x"}], subject="manifest/root")
         self.assertEqual(record["canonicalization"], JSON_CANONICALIZATION)
 
+    def test_malformed_record_metadata_fails_closed(self):
+        record = digest_bytes(b"x", scope="blob", subject="x")
+        malformed_scope = {**record, "scope": []}
+        extra_field = {**record, "unexpected": "value"}
+        self.assertFalse(verify_digest_record(
+            malformed_scope, record["value"], scope="blob", subject="x",
+            canonicalization=RAW_CANONICALIZATION,
+        ))
+        self.assertFalse(verify_digest_record(
+            extra_field, record["value"], scope="blob", subject="x",
+            canonicalization=RAW_CANONICALIZATION,
+        ))
+
 
 if __name__ == "__main__":
     unittest.main()
