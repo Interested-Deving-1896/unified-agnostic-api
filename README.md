@@ -8,7 +8,7 @@ A modular, Bash-based API that exposes filesystem, GitHub, browser, operating-sy
 
 - **One adapter interface:** group related operations behind predictable CLI commands and HTTP routes.
 - **Multiple integration areas:** filesystem operations, GitHub repository and release management, browser automation, OS utilities, and AI helpers.
-- **Flexible HTTP serving:** configure the server to use shell2http, webhook, or CGI.
+- **Flexible HTTP serving:** configure the server to use shell2http, its TLS-enabled `shell2https` profile, webhook, or CGI.
 - **Declarative routing:** define endpoint paths, methods, scripts, and optional bearer-token authentication in config/routes.yml.
 - **Local-first CLI:** run adapter scripts directly without starting an HTTP server, or proxy commands to a running instance.
 - **Extensible design:** add an adapter script and register its route to expose new functionality.
@@ -24,7 +24,7 @@ CLI (cli/uaa.sh) ───────────────► adapter script
                                     │
 config/routes.yml ─────────────────┤
                                     ▼
-                         shell2http | webhook | CGI
+                         shell2http / shell2https | webhook | CGI
                                     │
                                     ▼
                               adapter scripts
@@ -46,7 +46,7 @@ git clone https://github.com/Interested-Deving-1896/unified-agnostic-api.git
 cd unified-agnostic-api
 ~~~
 
-The CLI can be run directly with Bash; you do not need to install a global command to try it. **Python 3 and PyYAML are required to start the HTTP server**, because route manifests are merged and filtered by the Python route loader. Some adapters also require tools such as `curl`, `jq`, or `git`, and integrations may require provider credentials; install only the dependencies for the features you use. For the HTTP server, the default backend is `shell2http`; install it using the instructions in [msoap/shell2http](https://github.com/msoap/shell2http). The alternative `webhook` backend requires [adnanh/webhook](https://github.com/adnanh/webhook). CGI mode requires a compatible web server configured to execute the deployed CGI scripts.
+The CLI can be run directly with Bash; you do not need to install a global command to try it. **Python 3 and PyYAML are required to start the HTTP server**, because route manifests are merged and filtered by the Python route loader. Some adapters also require tools such as `curl`, `jq`, or `git`, and integrations may require provider credentials; install only the dependencies for the features you use. For the HTTP server, the default backend is `shell2http`; install it using the instructions in [msoap/shell2http](https://github.com/msoap/shell2http). The `shell2https` profile uses the same upstream `shell2http` executable with its native `-cert` and `-key` options; it is a UAAPI backend profile, not a separate upstream binary. The alternative `webhook` backend requires [adnanh/webhook](https://github.com/adnanh/webhook). CGI mode requires a compatible web server configured to execute the deployed CGI scripts and its own trusted TLS termination.
 
 ## Usage
 
@@ -78,6 +78,10 @@ Choose a different port or backend with flags:
 bash server/start.sh --port 9090
 bash server/start.sh --backend cgi
 bash server/start.sh --backend webhook
+UAA_TLS_CERT_FILE=/run/uaa/tls/fullchain.pem \\
+UAA_TLS_KEY_FILE=/run/uaa/tls/private-key.pem \\
+UAA_TLS_SERVER_NAME=localhost \\
+bash server/start.sh --backend shell2https
 ~~~
 
 Check the health endpoint and list registered adapters:
@@ -86,6 +90,8 @@ Check the health endpoint and list registered adapters:
 curl http://localhost:8080/health
 curl http://localhost:8080/api/adapters
 curl 'http://localhost:8080/api/filesystem/ls?path=/tmp'
+# For shell2https, use the trusted CA/certificate and HTTPS URL:
+curl --cacert /run/uaa/tls/ca.pem https://localhost:8080/health
 ~~~
 
 If the server is configured on a different host or port, replace `localhost:8080` accordingly. The CLI can also proxy supported commands to a running instance:
@@ -117,7 +123,10 @@ The server and adapters are configured through environment variables and YAML fi
 |---|---|---|
 | `UAA_PORT` | `8080` | Port the server listens on |
 | `UAA_HOST` | `0.0.0.0` | Interface/address the server binds to |
-| `UAA_BACKEND` | `shell2http` | HTTP backend: `shell2http`, `cgi`, or `webhook` |
+| `UAA_BACKEND` | `shell2http` | Backend: `shell2http`, `shell2https`, `cgi`, or `webhook` |
+| `UAA_TLS_CERT_FILE` | unset | PEM certificate chain path; required by `shell2https` |
+| `UAA_TLS_KEY_FILE` | unset | PEM private-key path; required by `shell2https`; owner-only file permissions required |
+| `UAA_TLS_SERVER_NAME` | `UAA_HOST` | DNS name or IP address that must match the certificate SAN |
 | `UAA_LOG` | `info` | Log level: `debug`, `info`, or `warn` |
 | `UAA_AUTH` | unset | Optional bearer token used by protected routes |
 | `UAA_TOGGLES_FILE` | `config/toggles.yml` | Optional path to the feature-toggle configuration file |
@@ -134,9 +143,10 @@ Or use flags for common server options:
 
 ~~~bash
 bash server/start.sh --port 9090 --host 127.0.0.1 --backend shell2http
+UAA_TLS_CERT_FILE=/run/uaa/tls/fullchain.pem UAA_TLS_KEY_FILE=/run/uaa/tls/private-key.pem bash server/start.sh --backend shell2https
 ~~~
 
-When using protected routes, configure `UAA_AUTH` in the server environment and send the matching value as an `Authorization: Bearer …` header. Keep the token private; do not commit secrets to the repository or place them in public logs. Authentication behavior is defined by each route and adapter, so review `config/routes.yml` before exposing the service.
+When using routes marked `auth: true`, note that route-level enforcement is not yet consistently implemented and verified across all backends. `UAA_AUTH` alone does not establish that every route is protected. HTTPS encrypts transport; it does not provide route authentication or the FSA Global Authorization Gate's mutation authorization. Keep the loopback-only bind restriction until those separate controls have passed their own tests. Never commit TLS private keys or tokens; mount them at runtime with restrictive permissions. The `shell2https` profile fails closed if the certificate/key pair is absent, unreadable, invalid, expired, not yet valid, mismatched, or does not identify the configured listener name/IP. It never falls back to plaintext. Webhook and CGI require separately configured, trusted TLS termination; selecting `shell2https` does not secure those backends.
 
 ### Route manifest
 
@@ -149,7 +159,7 @@ Edit [config/routes.yml](config/routes.yml) to add or change HTTP endpoints. Eac
   auth: false
 ~~~
 
-Paths are served by the selected backend, and scripts are resolved relative to the repository root. To add another route manifest without editing the default file, pass one or more `--routes` options:
+Paths are served by the selected backend, and scripts are resolved relative to the repository root. `shell2https` is available only for the shell2http-backed server and uses upstream shell2http's native TLS flags; webhook and CGI TLS are configured independently. To add another route manifest without editing the default file, pass one or more `--routes` options:
 
 ~~~bash
 bash server/start.sh --routes config/routes.yml --routes extra/routes.yml
