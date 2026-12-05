@@ -108,10 +108,10 @@ case "$UAA_BACKEND" in
     if [[ "$UAA_BACKEND" == "shell2https" ]]; then
       validate_shell2https_tls || exit 1
       info "TLS enabled; using upstream shell2http HTTPS flags"
-      exec shell2http -host "$UAA_HOST" -port "$UAA_PORT" -log \
+      exec shell2http -host "$UAA_HOST" -port "$UAA_PORT" \
         "-cert=$UAA_TLS_CERT_FILE" "-key=$UAA_TLS_KEY_FILE" "${ROUTE_ARGS[@]}"
     fi
-    exec shell2http -host "$UAA_HOST" -port "$UAA_PORT" -log "${ROUTE_ARGS[@]}"
+    exec shell2http -host "$UAA_HOST" -port "$UAA_PORT" "${ROUTE_ARGS[@]}"
     ;;
 
   cgi)
