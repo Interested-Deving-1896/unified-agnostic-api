@@ -12,7 +12,10 @@
 # Environment:
 #   UAA_PORT     — listen port (default: 8080)
 #   UAA_HOST     — listen host (default: 127.0.0.1; loopback only)
-#   UAA_BACKEND  — http backend: shell2http | cgi | webhook (default: shell2http)
+#   UAA_BACKEND  — backend: shell2http | shell2https | cgi | webhook (default: shell2http)
+#   UAA_TLS_CERT_FILE — certificate PEM path (required by shell2https)
+#   UAA_TLS_KEY_FILE  — private-key PEM path (required by shell2https)
+#   UAA_TLS_SERVER_NAME — certificate SAN identity (default: UAA_HOST)
 #   UAA_LOG      — log level: debug | info | warn (default: info)
 #   UAA_AUTH     — bearer token; route-level HTTP enforcement is not yet verified
 #   UAA_TOGGLES  — path to toggles.yml (default: config/toggles.yml)
@@ -25,6 +28,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$REPO_ROOT/lib/log.sh"
 source "$REPO_ROOT/lib/shared.sh"
 source "$REPO_ROOT/lib/routes.sh"
+source "$SCRIPT_DIR/tls.sh"
 
 UAA_PORT="${UAA_PORT:-8080}"
 UAA_HOST="${UAA_HOST:-127.0.0.1}"
@@ -94,13 +98,19 @@ info "  toggles  : $UAA_TOGGLES"
 
 # ── Backend dispatch ──────────────────────────────────────────────────────────
 case "$UAA_BACKEND" in
-  shell2http)
+  shell2http|shell2https)
     if ! command -v shell2http &>/dev/null; then
       error "shell2http not found. Install: go install github.com/msoap/shell2http@latest"
       exit 1
     fi
     mapfile -t ROUTE_ARGS < <(routes_to_shell2http_args "$MERGED_ROUTES")
     info "registering ${#ROUTE_ARGS[@]} route arg(s)"
+    if [[ "$UAA_BACKEND" == "shell2https" ]]; then
+      validate_shell2https_tls || exit 1
+      info "TLS enabled; using upstream shell2http HTTPS flags"
+      exec shell2http -host "$UAA_HOST" -port "$UAA_PORT" -log \
+        "-cert=$UAA_TLS_CERT_FILE" "-key=$UAA_TLS_KEY_FILE" "${ROUTE_ARGS[@]}"
+    fi
     exec shell2http -host "$UAA_HOST" -port "$UAA_PORT" -log "${ROUTE_ARGS[@]}"
     ;;
 
@@ -123,7 +133,7 @@ case "$UAA_BACKEND" in
     ;;
 
   *)
-    error "unknown backend: $UAA_BACKEND (valid: shell2http | cgi | webhook)"
+    error "unknown backend: $UAA_BACKEND (valid: shell2http | shell2https | cgi | webhook)"
     exit 1
     ;;
 esac
