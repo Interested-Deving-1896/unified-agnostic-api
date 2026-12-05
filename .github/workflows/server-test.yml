@@ -72,3 +72,52 @@ jobs:
       - name: Stop server
         if: always()
         run: kill "$SERVER_PID" 2>/dev/null || true
+  tls-integration:
+    name: shell2https TLS integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install upstream shell2http
+        run: |
+          curl -sfL https://github.com/msoap/shell2http/releases/latest/download/shell2http_linux_amd64.tar.gz | tar -xz -C /usr/local/bin shell2http
+          chmod +x /usr/local/bin/shell2http
+
+      - name: Generate disposable CI certificate
+        run: |
+          mkdir -p "$RUNNER_TEMP/uaa-tls"
+          chmod 700 "$RUNNER_TEMP/uaa-tls"
+          openssl req -x509 -newkey rsa:2048 -nodes \
+            -keyout "$RUNNER_TEMP/uaa-tls/key.pem" \
+            -out "$RUNNER_TEMP/uaa-tls/cert.pem" \
+            -days 1 -subj "/CN=localhost" \
+            -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+          chmod 600 "$RUNNER_TEMP/uaa-tls/key.pem"
+
+      - name: Start TLS server
+        env:
+          UAA_HOST: 127.0.0.1
+          UAA_PORT: 18081
+          UAA_TLS_CERT_FILE: ${{ runner.temp }}/uaa-tls/cert.pem
+          UAA_TLS_KEY_FILE: ${{ runner.temp }}/uaa-tls/key.pem
+          UAA_TLS_SERVER_NAME: localhost
+        run: |
+          ./server/start.sh --backend shell2https --port 18081 &
+          echo "SERVER_PID=$!" >> "$GITHUB_ENV"
+          for i in $(seq 1 20); do
+            curl --silent --show-error --fail --cacert "$RUNNER_TEMP/uaa-tls/cert.pem" https://localhost:18081/health && exit 0 || sleep 1
+          done
+          echo "TLS server did not become ready" >&2
+          exit 1
+
+      - name: Verify HTTPS endpoint and reject plaintext
+        run: |
+          curl --fail --cacert "$RUNNER_TEMP/uaa-tls/cert.pem" https://localhost:18081/health | python3 -c "import json,sys; assert json.load(sys.stdin).get(\"status\") == \"ok\""
+          if curl --silent --show-error --max-time 3 http://127.0.0.1:18081/health >/dev/null 2>&1; then
+            echo "plaintext HTTP unexpectedly succeeded on shell2https" >&2
+            exit 1
+          fi
+
+      - name: Stop TLS server
+        if: always()
+        run: kill "$SERVER_PID" 2>/dev/null || true
