@@ -87,6 +87,8 @@ jobs:
         run: find . -name '*.sh' -exec chmod +x {} \;
       - name: Test server containment boundary
         run: bash tests/test-server-containment.sh
+      - name: Test shell2https TLS validation and no-fallback behavior
+        run: bash tests/test-shell2https-tls.sh
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
