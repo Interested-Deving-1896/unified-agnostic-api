@@ -16,7 +16,9 @@ on:
     paths:
       - 'schemas/git-repo-*.schema.json'
       - 'lib/git_repo_adhoc.py'
+      - 'lib/git_repo_inventory.py'
       - 'tests/test_git_repo_adhoc.py'
+      - 'tests/test_git_repo_inventory.py'
       - 'docs/git-repo-adhoc-hub.md'
       - '.github/workflows/git-repo-adhoc.yml'
 
