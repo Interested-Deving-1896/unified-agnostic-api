@@ -15,8 +15,11 @@ scope is one of `file`, `blob`, `chunk`, `tree`, `manifest`, `archive`,
 - Raw file/blob/chunk/artifact bytes use `raw-bytes-v1` and are streamed in
   bounded chunks (1 MiB by default).
 - Structured manifests use `json-c14n-v1`: UTF-8 JSON, Unicode preserved,
-  object keys sorted, compact separators, no trailing newline, and non-finite
-  numbers rejected. Entries are sorted by unique normalized relative POSIX
+  ASCII object keys sorted, compact separators, no trailing newline, and
+  floating-point values, non-finite numbers, non-ASCII object keys, unsafe
+  integers (outside the interoperable IEEE-754 safe range), and non-JSON
+  container types rejected. Unicode string values are preserved as UTF-8.
+  Entries are sorted by unique normalized relative POSIX
   path. Absolute paths, traversal segments, empty segments, dot segments,
   backslashes, and NULs are rejected.
 - Callers explicitly choose which metadata fields enter a manifest. Host-local
