@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from lib.content_digest import (
     ALGORITHM, JSON_CANONICALIZATION, RAW_CANONICALIZATION, DigestError,
-    canonical_manifest_bytes, digest_bytes, digest_file, digest_manifest,
+    canonical_manifest_bytes, digest_bytes, digest_file, digest_json, digest_manifest,
     make_digest_record, sha256_stream, verify_digest_record,
 )
 
@@ -76,6 +76,12 @@ class ContentDigestTests(unittest.TestCase):
     def test_digest_value_must_be_lowercase_hex(self):
         with self.assertRaises(DigestError):
             make_digest_record("A" * 64, scope="file", subject="x", canonicalization=RAW_CANONICALIZATION)
+
+    def test_canonical_json_digest_is_order_independent(self):
+        first = digest_json({"b": 2, "a": 1}, scope="manifest", subject="refs/repo")
+        second = digest_json({"a": 1, "b": 2}, scope="manifest", subject="refs/repo")
+        self.assertEqual(first, second)
+        self.assertEqual(first["canonicalization"], JSON_CANONICALIZATION)
 
     def test_manifest_declares_json_canonicalization(self):
         record = digest_manifest([{"path": "x"}], subject="manifest/root")
