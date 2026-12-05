@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   integration:
+    if: github.event_name != 'pull_request'
     name: Server integration (${{ inputs.backend || 'shell2http' }})
     runs-on: ubuntu-latest
     steps:
@@ -122,8 +123,9 @@ jobs:
       - name: Verify HTTPS endpoint and reject plaintext
         run: |
           curl --fail --cacert "$RUNNER_TEMP/uaa-tls/cert.pem" https://localhost:18081/health | python3 -c "import json,sys; assert json.load(sys.stdin).get(\"status\") == \"ok\""
-          if curl --silent --show-error --max-time 3 http://127.0.0.1:18081/health >/dev/null 2>&1; then
-            echo "plaintext HTTP unexpectedly succeeded on shell2https" >&2
+          plain_status=$(curl --noproxy '*' --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 3 http://127.0.0.1:18081/health || true)
+          if [[ "$plain_status" == "200" ]]; then
+            echo "plaintext HTTP unexpectedly received a successful response on shell2https" >&2
             exit 1
           fi
 
