@@ -31,7 +31,7 @@ class DigestError(ValueError):
 
 
 def _require_scope(scope: str) -> None:
-    if scope not in SCOPES:
+    if not isinstance(scope, str) or scope not in SCOPES:
         raise DigestError(f"unsupported digest scope: {scope!r}")
 
 
@@ -167,7 +167,7 @@ def digest_file(
     with file_path.open("rb") as stream:
         digest, size = sha256_stream(stream, chunk_size)
     return make_digest_record(
-        digest, scope=scope, subject=subject or file_path.as_posix(),
+        digest, scope=scope, subject=file_path.as_posix() if subject is None else subject,
         canonicalization=RAW_CANONICALIZATION, size_bytes=size,
     )
 
@@ -187,6 +187,11 @@ def verify_digest_record(
     """Verify exact typed metadata and value; malformed/legacy records fail closed."""
     if not isinstance(record, dict):
         return False
+    required = {"schema_version", "algorithm", "encoding", "scope",
+                "canonicalization", "subject", "value"}
+    allowed = required | {"size_bytes"}
+    if not required.issubset(record) or not set(record).issubset(allowed):
+        return False
     try:
         expected = make_digest_record(
             record.get("value"), scope=scope, subject=subject,
@@ -194,8 +199,6 @@ def verify_digest_record(
         )
     except DigestError:
         return False
-    required = ("schema_version", "algorithm", "encoding", "scope",
-                "canonicalization", "subject", "value")
     if any(record.get(key) != expected.get(key) for key in required):
         return False
     if "size_bytes" in record and record.get("size_bytes") != expected.get("size_bytes"):
