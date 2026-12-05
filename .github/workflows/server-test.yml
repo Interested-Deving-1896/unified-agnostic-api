@@ -25,11 +25,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Install shell2http
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+
+      - name: Install upstream shell2http
         run: |
-          curl -sfL https://github.com/msoap/shell2http/releases/latest/download/shell2http_linux_amd64.tar.gz \
-            | tar -xz -C /usr/local/bin shell2http
-          chmod +x /usr/local/bin/shell2http
+          go install github.com/msoap/shell2http@latest
+          sudo install "$(go env GOPATH)/bin/shell2http" /usr/local/bin/shell2http
 
       - name: Make scripts executable
         run: find . -name '*.sh' -exec chmod +x {} \;
@@ -80,10 +83,14 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+
       - name: Install upstream shell2http
         run: |
-          curl -sfL https://github.com/msoap/shell2http/releases/latest/download/shell2http_linux_amd64.tar.gz | tar -xz -C /usr/local/bin shell2http
-          chmod +x /usr/local/bin/shell2http
+          go install github.com/msoap/shell2http@latest
+          sudo install "$(go env GOPATH)/bin/shell2http" /usr/local/bin/shell2http
 
       - name: Generate disposable CI certificate
         run: |
