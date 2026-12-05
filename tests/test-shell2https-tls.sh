@@ -59,7 +59,12 @@ fi
 echo "private-key permissions enforced: ok"
 
 # The launcher must fail before starting a server when TLS material is absent.
-if UAA_BACKEND=shell2https UAA_TLS_CERT_FILE= UAA_TLS_KEY_FILE= \
+mkdir -p "$TMP/bin"
+printf '#!/usr/bin/env bash\\nexit 0\\n' > "$TMP/bin/shell2http"
+chmod 700 "$TMP/bin/shell2http"
+
+# The stub ensures the launcher reaches the TLS guard without starting a server.
+if PATH="$TMP/bin:$PATH" UAA_BACKEND=shell2https UAA_TLS_CERT_FILE= UAA_TLS_KEY_FILE= \
   bash "$ROOT/server/start.sh" --backend shell2https >/dev/null 2>&1; then
   echo "shell2https unexpectedly started without TLS material" >&2
   exit 1
