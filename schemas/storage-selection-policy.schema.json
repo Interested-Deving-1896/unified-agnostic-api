@@ -89,7 +89,7 @@
           "profile_ref",
           "storage_class",
           "minimum_headroom_bytes",
-          "eligible_states"
+          "eligible_evidence_states"
         ],
         "properties": {
           "rank": {
