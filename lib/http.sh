@@ -77,7 +77,7 @@ auth_check() {
     exit 0
   fi
 
-  if [[ "$provided" == Bearer\\ * ]]; then
+  if [[ "$provided" == "Bearer "* ]]; then
     provided="${provided#Bearer }"
   fi
 
