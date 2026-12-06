@@ -211,3 +211,48 @@ artifact digest, provenance and SBOM.
 
 This review did not compile the project, run `build.sh`, execute a generated
 binary or script, install files, or download dependencies.
+
+
+## Independent adapter readiness gate
+
+The version 1.0 contract is intentionally not a build API. A future revision
+must not add an operational build operation merely because a compiler is
+available. Adapter work is a separately reviewed phase and must satisfy all
+of the following before an implementation can be considered for enablement:
+
+1. **Input identity:** bind the request to a content digest and an immutable
+   source snapshot; reject ambiguous paths, symlinks escaping the declared
+   input root, path traversal, duplicate outputs and non-regular input files.
+2. **Toolchain identity:** record compiler, linker, SDK, dependencies, versions,
+   source revisions and exact effective flags. Resolve tools from a pinned,
+   allowlisted toolchain rather than caller-provided command strings.
+3. **Build isolation:** use a disposable workspace with an enforced filesystem
+   boundary, non-privileged identity, resource/time/output limits and network
+   disabled by default. A configuration flag alone is not proof of isolation;
+   the selected backend must provide enforceable controls and test evidence.
+4. **Transparent output:** produce a conventional wrapper/package only.
+   Do not add shellcode, payload conversion, stealth, evasion, persistence,
+   anti-debugging, anti-analysis, in-memory loaders, polymorphic mutation or
+   obfuscation features.
+5. **Runtime declaration:** report the required shell interpreter, runtime
+   utilities, shared libraries, target ABI/architecture and any environment
+   assumptions. Never label a dynamically dependent wrapper as self-contained.
+6. **Evidence:** emit the artifact SHA-256, normalized build inputs, toolchain
+   identity, reproducibility result, provenance and SBOM. Missing evidence is
+   a failed readiness condition, not a warning that can be silently ignored.
+7. **No side effects:** building must not execute the input script or output
+   artifact. Installation, publication, upload and deployment remain separate
+   capabilities requiring independent authorization and explicit user intent.
+8. **Conformance:** add negative tests for hostile paths/names, symlink escape,
+   malformed metadata, unsupported interpreters/targets, resource exhaustion,
+   attempted network access and policy bypass. Test the isolation boundary,
+   not only request validation.
+
+The contract's future result vocabulary should distinguish validation failure,
+unsupported target, policy denial, toolchain unavailable, isolation failure,
+build failure and evidence-generation failure. Do not collapse these into a
+generic success/failure flag. Any schema addition requires versioned
+compatibility tests and synchronized UAAPI/FSA schema copies.
+
+Until those gates are met and separately authorized, the supported operations
+remain inspect, validate and plan; there is no builder or executable artifact workflow.
