@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 run_auth() {
-  env -u UAA_AUTH -u HTTP_AUTHORIZATION -u HTTP_X_API_KEY bash -c '
+  env UAA_HTTP_SERVER=1 -u UAA_AUTH -u HTTP_AUTHORIZATION -u HTTP_X_API_KEY bash -c '
     source lib/http.sh
     auth_check
   '
@@ -18,14 +18,14 @@ data = json.loads(sys.argv[1])
 assert data.get("error") == "authentication is not configured", data
 PY
 
-wrong_output="$(UAA_AUTH='test-secret' HTTP_AUTHORIZATION='Bearer wrong' bash -c 'source lib/http.sh; auth_check')"
+wrong_output="$(UAA_HTTP_SERVER=1 UAA_AUTH='test-secret' HTTP_AUTHORIZATION='Bearer wrong' bash -c 'source lib/http.sh; auth_check')"
 python3 - "$wrong_output" <<'PY'
 import json, sys
 data = json.loads(sys.argv[1])
 assert data.get("error") == "unauthorized", data
 PY
 
-UAA_AUTH='test-secret' HTTP_AUTHORIZATION='Bearer test-secret' bash -c '
+UAA_HTTP_SERVER=1 UAA_AUTH='test-secret' HTTP_AUTHORIZATION='Bearer test-secret' bash -c '
   source lib/http.sh
   auth_check
 '
