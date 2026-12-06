@@ -2,7 +2,7 @@ import json
 import pathlib
 import unittest
 
-from lib.agnostic_shell_binary import ContractError, validate_request
+from lib.agnostic_shell_binary import ContractError, validate_request, validate_result
 
 
 def valid_request():
@@ -101,6 +101,67 @@ class AgnosticShellBinaryContractTests(unittest.TestCase):
         request["requested_features"] = ["provenance", "provenance"]
         with self.assertRaises(ContractError):
             validate_request(request)
+
+
+    def test_accepts_complete_result_with_matching_artifact_evidence(self):
+        digest = "b" * 64
+        result = {
+            "schema_version": "1.0", "engine": "agnostic-shell-binary",
+            "status": "succeeded", "request_sha256": "c" * 64,
+            "source_sha256": "a" * 64,
+            "target": {"platform": "linux-elf", "architecture": "x86_64"},
+            "execution": "not-performed", "network": "disabled",
+            "toolchain": {"compiler": "clang", "version": "18.1",
+                          "container_digest": "sha256:" + "d" * 64},
+            "artifact": {"path": "artifacts/hello", "sha256": digest, "format": "linux-elf"},
+            "runtime_dependencies": [{"name": "bash", "kind": "interpreter"}],
+            "evidence": {"artifact_sha256": digest, "provenance_sha256": "e" * 64,
+                         "sbom_sha256": "f" * 64, "reproducible": True}
+        }
+        self.assertEqual(validate_result(result)["artifact_sha256"], digest)
+
+    def test_rejects_artifact_evidence_digest_mismatch(self):
+        result = self._valid_success_result()
+        result["evidence"]["artifact_sha256"] = "9" * 64
+        with self.assertRaises(ContractError):
+            validate_result(result)
+
+    def test_rejects_unsafe_artifact_paths(self):
+        for path in ("/tmp/hello", "../hello", "artifacts/../hello", r"artifacts\hello"):
+            result = self._valid_success_result()
+            result["artifact"]["path"] = path
+            with self.subTest(path=path), self.assertRaises(ContractError):
+                validate_result(result)
+
+    def test_rejects_failed_result_claiming_artifact(self):
+        result = self._valid_success_result()
+        result["status"] = "build_failed"
+        with self.assertRaises(ContractError):
+            validate_result(result)
+
+    def test_rejects_result_that_claims_execution_or_network(self):
+        for field, value in (("execution", "performed"), ("network", "enabled")):
+            result = self._valid_success_result()
+            result[field] = value
+            with self.subTest(field=field), self.assertRaises(ContractError):
+                validate_result(result)
+
+    @staticmethod
+    def _valid_success_result():
+        digest = "b" * 64
+        return {
+            "schema_version": "1.0", "engine": "agnostic-shell-binary",
+            "status": "succeeded", "request_sha256": "c" * 64,
+            "source_sha256": "a" * 64,
+            "target": {"platform": "linux-elf", "architecture": "x86_64"},
+            "execution": "not-performed", "network": "disabled",
+            "toolchain": {"compiler": "clang", "version": "18.1",
+                          "container_digest": "sha256:" + "d" * 64},
+            "artifact": {"path": "artifacts/hello", "sha256": digest, "format": "linux-elf"},
+            "runtime_dependencies": [{"name": "bash", "kind": "interpreter"}],
+            "evidence": {"artifact_sha256": digest, "provenance_sha256": "e" * 64,
+                         "sbom_sha256": "f" * 64, "reproducible": True}
+        }
 
 
 if __name__ == "__main__":
