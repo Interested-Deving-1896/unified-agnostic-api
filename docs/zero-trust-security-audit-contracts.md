@@ -23,9 +23,9 @@ Names remain provisional until the schema collision/reuse audit is complete.
 
 ## Existing UAAPI surface and security observations
 
-The current repository is a Bash adapter API with filesystem, GitHub, browser, OS and AI adapters. It has route and toggle manifests, but the route manifest itself states that method/auth backend enforcement is pending. The shared auth_check helper accepts requests when UAA_AUTH is unset. The route table includes write-capable filesystem and GitHub administration/release routes; the GitHub bulk-permissions adapter performs live API calls and its dry_run default is false.
+The current repository is a Bash adapter API with filesystem, GitHub, browser, OS and AI adapters. The route manifest still declares method/auth backend enforcement as pending, so backend-level method enforcement is not established. The shared auth_check helper has now been changed to fail closed when UAA_AUTH is unset and to reject missing or incorrect bearer credentials. This remains adapter-level bearer authentication, not authorization and not proof that every route invokes the helper. The GitHub bulk-permissions writer now defaults to dry-run and rejects dry_run=false until it can verify a fresh FSA #1011 decision at the actual writer boundary. The server launcher also retains its loopback-only bind restriction.
 
-These are concrete security-hardening findings, not proof that every deployment is exposed. They require a dedicated route/authentication and writer-boundary audit. This contract-design PR must not silently claim that the existing API is Zero-Trust or change production route behavior without a separately reviewed remediation slice.
+These are bounded containment improvements, not a completed Zero-Trust implementation. Route-dispatch method enforcement, complete coverage of all write-capable adapters, cryptographically verifiable FSA #1011 decision receipts and writer-boundary integration remain outstanding.
 
 ## Delivery sequence
 
