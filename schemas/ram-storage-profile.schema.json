@@ -5,78 +5,277 @@
   "description": "Declarative, non-secret description of volatile memory-backed storage. This contract does not allocate RAM, create filesystems, mount, evict, persist, or move data.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "profile_id", "revision", "medium", "volatility", "persistence", "capacity", "visibility", "backing", "memory_pressure", "lifecycle", "freshness", "provenance"],
+  "required": [
+    "schema_version",
+    "profile_id",
+    "revision",
+    "medium",
+    "volatility",
+    "persistence",
+    "capacity",
+    "visibility",
+    "backing",
+    "memory_pressure",
+    "lifecycle",
+    "freshness",
+    "provenance"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0" },
-    "profile_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
-    "revision": { "type": "string", "minLength": 1, "maxLength": 128 },
-    "medium": { "const": "ram" },
-    "volatility": { "const": "volatile" },
-    "persistence": { "enum": ["none", "unknown"], "description": "RAM-backed storage is never represented as durable by this contract." },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "medium": {
+      "const": "ram"
+    },
+    "volatility": {
+      "const": "volatile"
+    },
+    "persistence": {
+      "enum": [
+        "none",
+        "unknown"
+      ],
+      "description": "RAM-backed storage is never represented as durable by this contract."
+    },
     "capacity": {
-      "type": "object", "additionalProperties": false,
-      "required": ["unit", "total_bytes", "allocatable_bytes", "used_bytes", "reserved_bytes", "headroom_bytes"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "total_bytes",
+        "allocatable_bytes",
+        "used_bytes",
+        "reserved_bytes",
+        "headroom_bytes"
+      ],
       "properties": {
-        "unit": { "const": "bytes" },
-        "total_bytes": { "type": "integer", "minimum": 0 },
-        "allocatable_bytes": { "type": "integer", "minimum": 0 },
-        "used_bytes": { "type": "integer", "minimum": 0 },
-        "reserved_bytes": { "type": "integer", "minimum": 0 },
-        "headroom_bytes": { "type": "integer", "minimum": 0 }
+        "unit": {
+          "const": "bytes"
+        },
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "allocatable_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "used_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reserved_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "headroom_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "visibility": {
-      "type": "object", "additionalProperties": false,
-      "required": ["scope", "isolation"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "isolation"
+      ],
       "properties": {
-        "scope": { "enum": ["host", "guest", "container", "shared", "unknown"] },
-        "isolation": { "enum": ["isolated", "shared", "unknown"] }
+        "scope": {
+          "enum": [
+            "host",
+            "guest",
+            "container",
+            "shared",
+            "unknown"
+          ]
+        },
+        "isolation": {
+          "enum": [
+            "isolated",
+            "shared",
+            "unknown"
+          ]
+        }
       }
     },
     "backing": {
-      "type": "object", "additionalProperties": false,
-      "required": ["kind", "filesystem_features"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "filesystem_features"
+      ],
       "properties": {
-        "kind": { "enum": ["tmpfs", "ramfs", "zram", "memory-backed", "unknown"] },
-        "filesystem_features": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 80 } }
+        "kind": {
+          "enum": [
+            "tmpfs",
+            "ramfs",
+            "zram",
+            "memory-backed",
+            "unknown"
+          ]
+        },
+        "filesystem_features": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
       }
     },
     "memory_pressure": {
-      "type": "object", "additionalProperties": false,
-      "required": ["state", "reclaimability", "swap_state", "oom_state", "evidence_state"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "reclaimability",
+        "swap_state",
+        "oom_state",
+        "evidence_state"
+      ],
       "properties": {
-        "state": { "enum": ["normal", "elevated", "critical", "unknown", "unavailable"] },
-        "reclaimability": { "enum": ["reclaimable", "partially_reclaimable", "non_reclaimable", "unknown", "unavailable"] },
-        "swap_state": { "enum": ["available", "unavailable", "disabled", "unknown"] },
-        "oom_state": { "enum": ["observed", "not_observed", "unknown", "unavailable"] },
-        "evidence_state": { "enum": ["declared", "observed", "measured", "stale", "partial", "unknown"] },
-        "observed_at": { "type": "string", "format": "date-time" }
+        "state": {
+          "enum": [
+            "normal",
+            "elevated",
+            "critical",
+            "unknown",
+            "unavailable"
+          ]
+        },
+        "reclaimability": {
+          "enum": [
+            "reclaimable",
+            "partially_reclaimable",
+            "non_reclaimable",
+            "unknown",
+            "unavailable"
+          ]
+        },
+        "swap_state": {
+          "enum": [
+            "available",
+            "unavailable",
+            "disabled",
+            "unknown"
+          ]
+        },
+        "oom_state": {
+          "enum": [
+            "observed",
+            "not_observed",
+            "unknown",
+            "unavailable"
+          ]
+        },
+        "evidence_state": {
+          "enum": [
+            "declared",
+            "observed",
+            "measured",
+            "stale",
+            "partial",
+            "unknown",
+            "synthetic_fixture"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
       }
     },
     "lifecycle": {
-      "type": "object", "additionalProperties": false,
-      "required": ["ttl_seconds", "cleanup_policy"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ttl_seconds",
+        "cleanup_policy"
+      ],
       "properties": {
-        "ttl_seconds": { "type": ["integer", "null"], "minimum": 0 },
-        "cleanup_policy": { "enum": ["explicit", "on-expiry", "external-owner", "unknown"] }
+        "ttl_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "cleanup_policy": {
+          "enum": [
+            "explicit",
+            "on-expiry",
+            "external-owner",
+            "unknown"
+          ]
+        }
       }
     },
     "freshness": {
-      "type": "object", "additionalProperties": false,
-      "required": ["state", "observed_at"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "observed_at"
+      ],
       "properties": {
-        "state": { "enum": ["fresh", "stale", "partial", "unavailable", "unknown"] },
-        "observed_at": { "type": "string", "format": "date-time" },
-        "valid_until": { "type": "string", "format": "date-time" }
+        "state": {
+          "enum": [
+            "fresh",
+            "stale",
+            "partial",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time"
+        }
       }
     },
     "provenance": {
-      "type": "object", "additionalProperties": false,
-      "required": ["source_kind", "source_id"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_kind",
+        "source_id"
+      ],
       "properties": {
-        "source_kind": { "enum": ["declared", "observed", "measured", "synthetic_fixture"] },
-        "source_id": { "type": "string", "minLength": 1, "maxLength": 200 },
-        "digest": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+        "source_kind": {
+          "enum": [
+            "declared",
+            "observed",
+            "measured",
+            "synthetic_fixture"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
       }
     }
   }
