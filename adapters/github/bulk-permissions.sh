@@ -16,7 +16,7 @@ GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
 body="$(request_body)"
 tmp="$(mktemp)"
 trap 'rm -f "$tmp"' EXIT
-printf '%s\\n' "$body" > "$tmp"
+printf '%s\n' "$body" > "$tmp"
 
 # Keep the credential out of the Python process argument list.
 export GH_TOKEN
