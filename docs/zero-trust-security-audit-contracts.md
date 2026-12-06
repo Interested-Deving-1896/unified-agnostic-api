@@ -25,7 +25,7 @@ Names remain provisional until the schema collision/reuse audit is complete.
 
 The current repository is a Bash adapter API with filesystem, GitHub, browser, OS and AI adapters. The route manifest still declares method/auth backend enforcement as pending, so backend-level method enforcement is not established. The shared auth_check helper has now been changed to fail closed when UAA_AUTH is unset and to reject missing or incorrect bearer credentials. This remains adapter-level bearer authentication, not authorization and not proof that every route invokes the helper. The GitHub bulk-permissions writer now defaults to dry-run and rejects dry_run=false until it can verify a fresh FSA #1011 decision at the actual writer boundary. The server launcher also retains its loopback-only bind restriction.
 
-These are bounded containment improvements, not a completed Zero-Trust implementation. Route-dispatch method enforcement, complete coverage of all write-capable adapters, cryptographically verifiable FSA #1011 decision receipts and writer-boundary integration remain outstanding.
+These are bounded containment improvements, not a completed Zero-Trust implementation. Because the current shell2http, webhook and CGI dispatch paths do not enforce the route manifest's method metadata, the server launcher now refuses to start any of those HTTP backends; local CLI use remains available. This is a fail-closed containment measure, not route-method enforcement itself. Complete coverage of all write-capable adapters, cryptographically verifiable FSA #1011 decision receipts and writer-boundary integration remain outstanding.
 
 ## Delivery sequence
 
