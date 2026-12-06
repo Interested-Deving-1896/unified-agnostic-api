@@ -2,9 +2,78 @@ import json
 import pathlib
 import unittest
 
+from lib.agnostic_contract_lifecycle import validate_lifecycle
+
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "contracts" / "agnostic-contract-lifecycle.schema.json"
+DIGEST = "a" * 64
+STAMP = "2026-12-06T12:00:00Z"
+
+
+def evidence(evidence_id="ev-1"):
+    return {
+        "evidence_id": evidence_id,
+        "sha256": DIGEST,
+        "issuer": "fixture-issuer",
+        "observed_at": STAMP,
+        "verification": "verified",
+    }
+
+
+def fixture():
+    base = {
+        "schema_version": "1.0.0",
+        "revision": 1,
+        "scope": "tenant:fixture",
+        "created_at": STAMP,
+        "provenance": {"source": "offline-fixture", "sha256": DIGEST},
+    }
+    contract = {
+        **base, "kind": "contract", "record_id": "record-contract", "contract_id": "contract-1",
+        "title": "Fixture agreement", "status": "published",
+        "parties": [
+            {"subject_id": "party-a", "role": "provider", "scope": "tenant:fixture"},
+            {"subject_id": "party-b", "role": "contractor", "scope": "tenant:fixture"},
+        ],
+        "terms": ["Fixture-only terms"],
+        "obligations": [{
+            "obligation_id": "obligation-1", "owner_subject_id": "party-b",
+            "description": "Provide fixture evidence", "acceptance_rule": "Verified evidence required",
+            "status": "proposed",
+        }],
+    }
+    contracting = {
+        **base, "kind": "contracting", "record_id": "record-contracting",
+        "contract_id": "contract-1", "proposal_id": "proposal-1", "contract_revision": 1,
+        "status": "accepted", "required_acceptors": ["party-a", "party-b"],
+        "decisions": [
+            {"subject_id": "party-a", "decision": "accept", "decided_at": STAMP, "evidence": evidence("decision-a")},
+            {"subject_id": "party-b", "decision": "accept", "decided_at": STAMP, "evidence": evidence("decision-b")},
+        ],
+    }
+    contracted = {
+        **base, "kind": "contracted", "record_id": "record-contracted",
+        "contract_id": "contract-1", "proposal_id": "proposal-1", "accepted_revision": 1,
+        "status": "active",
+        "obligations": [{
+            "obligation_id": "obligation-1", "owner_subject_id": "party-b",
+            "description": "Provide fixture evidence", "acceptance_rule": "Verified evidence required",
+            "status": "satisfied", "evidence": [evidence("obligation-evidence")],
+        }],
+        "events": [],
+    }
+    contractor = {
+        **base, "kind": "contractor", "record_id": "record-contractor",
+        "subject_id": "party-b", "display_name": "Fixture Contractor",
+        "capabilities": ["fixture-evidence"], "status": "verified",
+        "identity_evidence": evidence("identity-evidence"),
+        "assignments": [{
+            "contract_id": "contract-1", "obligation_id": "obligation-1", "status": "completed",
+            "qualification_evidence": [evidence("qualification-evidence")],
+        }],
+    }
+    return [contract, contracting, contracted, contractor]
 
 
 class ContractLifecycleSchemaTests(unittest.TestCase):
@@ -36,23 +105,45 @@ class ContractLifecycleSchemaTests(unittest.TestCase):
             <= required
         )
 
-    def test_acceptance_and_fulfillment_are_not_implicit_schema_claims(self):
-        contracting = self.schema["$defs"]["contracting"]["allOf"][1]
-        contracted = self.schema["$defs"]["contracted"]["allOf"][1]
-        self.assertIn("required_acceptors", contracting["required"])
-        self.assertIn("decisions", contracting["required"])
-        self.assertIn("accepted_revision", contracted["required"])
-        self.assertIn("obligations", contracted["required"])
-
     def test_evidence_requires_digest_issuer_time_and_verification_state(self):
-        evidence = self.schema["$defs"]["evidenceRef"]
+        evidence_schema = self.schema["$defs"]["evidenceRef"]
         self.assertTrue(
             {"evidence_id", "sha256", "issuer", "observed_at", "verification"}
-            <= set(evidence["required"])
+            <= set(evidence_schema["required"])
         )
 
-    def test_contract_is_not_an_authorization_record(self):
-        self.assertIn("does not grant platform authorization", self.schema["description"])
+    def test_valid_offline_lifecycle_fixture(self):
+        result = validate_lifecycle(fixture())
+        self.assertTrue(result["valid"], result["errors"])
+
+    def test_implicit_acceptance_is_rejected(self):
+        records = fixture()
+        records[1]["decisions"].pop()
+        result = validate_lifecycle(records)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("explicit acceptance" in error for error in result["errors"]))
+
+    def test_fulfillment_without_verified_evidence_is_rejected(self):
+        records = fixture()
+        records[2]["status"] = "fulfilled"
+        records[2]["obligations"][0]["evidence"] = []
+        result = validate_lifecycle(records)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("verified evidence" in error for error in result["errors"]))
+
+    def test_cross_scope_party_is_rejected(self):
+        records = fixture()
+        records[0]["parties"][1]["scope"] = "tenant:other"
+        result = validate_lifecycle(records)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("crosses the contract scope" in error for error in result["errors"]))
+
+    def test_unverified_contractor_cannot_claim_verified_status(self):
+        records = fixture()
+        records[3]["identity_evidence"]["verification"] = "unverified"
+        result = validate_lifecycle(records)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("verified contractor lacks verified identity evidence" in error for error in result["errors"]))
 
 
 if __name__ == "__main__":
