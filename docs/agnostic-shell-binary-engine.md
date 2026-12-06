@@ -281,3 +281,8 @@ future adapter exists.
 
 This is a schema and conformance-test addition only. The current ASBE
 implementation remains offline and non-executing.
+
+
+### Result evidence validation hardening
+
+The offline result validator now rejects unsafe absolute or traversal artifact paths, requires a supported pinned-toolchain evidence shape for successful results, validates runtime dependency declarations and evidence digests, and requires the evidence artifact digest to match the declared artifact digest. Failed results cannot claim an artifact. These checks inspect only the supplied result object; they do not open artifact paths, read artifact bytes, execute outputs, or authorize builds. The JSON Schema also constrains artifact paths to relative POSIX-style paths without traversal segments.
