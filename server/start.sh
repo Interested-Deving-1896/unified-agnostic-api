@@ -70,6 +70,22 @@ case "$UAA_HOST" in
     ;;
 esac
 
+# Fail closed: the current shell2http/webhook/CGI adapters do not enforce
+# the route manifest's method field at the actual dispatch boundary. Per-route
+# auth metadata is also not uniformly bound by those backends. Do not expose
+# any HTTP listener or deploy CGI until a backend-specific enforcement layer
+# has been implemented and tested. Local CLI execution remains available.
+case "$UAA_BACKEND" in
+  shell2http|webhook|cgi)
+    error "refusing HTTP startup: route method/auth dispatch enforcement is not integrated for backend '$UAA_BACKEND'"
+    exit 1
+    ;;
+  *)
+    error "unknown backend: $UAA_BACKEND (valid: shell2http | cgi | webhook)"
+    exit 1
+    ;;
+esac
+
 export UAA_PORT UAA_HOST UAA_LOG REPO_ROOT UAA_HTTP_SERVER=1
 
 # Wire shared.sh toggle system — point at config/toggles.yml if it exists
