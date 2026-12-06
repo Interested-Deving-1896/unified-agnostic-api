@@ -64,13 +64,24 @@ _emit_response() {
   esac
 }
 
-# auth_check — validate bearer token if UAA_AUTH is set
-# Returns 0 if auth passes, exits 401 if it fails.
+# auth_check — fail closed when the shared bearer-token verifier is not configured.
+# This is authentication only; it is NOT an authorization decision. Privileged
+# writers must additionally require a fresh FSA #1011 decision at the writer.
+# Returns 0 only when a configured token matches; otherwise emits an error and exits.
 auth_check() {
-  [[ -z "${UAA_AUTH:-}" ]] && return 0
+  local expected="${UAA_AUTH:-}"
   local provided="${HTTP_AUTHORIZATION:-${HTTP_X_API_KEY:-}}"
-  provided="${provided#Bearer }"
-  if [[ "$provided" != "$UAA_AUTH" ]]; then
+
+  if [[ -z "$expected" || "$expected" =~ ^[[:space:]]*$ ]]; then
+    respond_error 503 "authentication is not configured"
+    exit 0
+  fi
+
+  if [[ "$provided" == Bearer\\ * ]]; then
+    provided="${provided#Bearer }"
+  fi
+
+  if [[ -z "$provided" || "$provided" != "$expected" ]]; then
     respond_error 401 "unauthorized"
     exit 0
   fi
