@@ -15,12 +15,16 @@ GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
 
 body="$(request_body)"
 tmp="$(mktemp)"
-echo "$body" > "$tmp"
+trap 'rm -f "$tmp"' EXIT
+printf '%s\\n' "$body" > "$tmp"
 
-python3 - "$tmp" "$GH_TOKEN" << 'PYEOF'
+# Keep the credential out of the Python process argument list.
+export GH_TOKEN
+python3 - "$tmp" << 'PYEOF'
 import json, sys, os, urllib.request, urllib.error
 
-tmp_file, token = sys.argv[1], sys.argv[2]
+tmp_file = sys.argv[1]
+token = os.environ.get("GH_TOKEN", "")
 with open(tmp_file) as f:
     req = json.load(f)
 os.unlink(tmp_file)
@@ -28,10 +32,19 @@ os.unlink(tmp_file)
 org        = req.get('org', '')
 team       = req.get('team', '')
 permission = req.get('permission', 'push')
-dry_run    = req.get('dry_run', False)
+dry_run    = req.get('dry_run', True)
 
 if not org or not team:
     print(json.dumps({"error": "missing org or team"}))
+    sys.exit(0)
+
+# No FSA #1011 decision receipt is currently verified at this writer. Until
+# that boundary exists, this adapter is permanently dry-run-only.
+if dry_run is not True:
+    print(json.dumps({
+        "error": "live permission writes are disabled: FSA #1011 writer-boundary verification is not integrated",
+        "dry_run": True
+    }))
     sys.exit(0)
 
 valid_perms = {'pull', 'push', 'admin', 'maintain', 'triage'}
