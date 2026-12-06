@@ -42,6 +42,9 @@ class AgnosticShellBinaryContractTests(unittest.TestCase):
         )
         self.assertEqual(schema["properties"]["execution"]["const"], "not-performed")
         self.assertEqual(schema["properties"]["network"]["const"], "disabled")
+        self.assertIn("artifact", schema["properties"])
+        self.assertEqual(schema["properties"]["artifact"]["properties"]["path"]["pattern"],
+                         "^(?!/)(?!.*(?:^|/)\\.\\.?(/|$))[A-Za-z0-9._/-]+$")
 
     def test_result_schema_rejects_artifacts_for_failed_statuses(self):
         root = pathlib.Path(__file__).resolve().parents[1]
