@@ -1,10 +1,10 @@
 # BDFS-Native Runner Namespace and Lifecycle Contracts
 
-Tracking: [UAAPI #37](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/37) · [Storage profile contracts #39](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/39)
+Tracking: [UAAPI #37](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/37) · [Storage profile contracts #39](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/39) · [RAM storage and tier-selection contracts #40](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/40)
 
 ## Purpose
 
-Define provider-neutral contracts for exposing UAAPI as a versioned BDFS blended namespace and consuming it through the BDFS-native runner. The contract family covers Always-On lifecycle, cron job management, architecture profiles, hardware profiles and storage profiles.
+Define provider-neutral contracts for exposing UAAPI as a versioned BDFS blended namespace and consuming it through the BDFS-native runner. The contract family covers Always-On lifecycle, cron job management, architecture profiles, hardware profiles, storage profiles and RAM storage profiles.
 
 UAAPI owns schemas, validation, normalization and conformance. It does not own FSA authorization, a scheduler daemon, a runner supervisor, hardware/storage discovery, fleet inventory, provider mutation or BDFS mount management.
 
@@ -19,6 +19,8 @@ UAAPI owns schemas, validation, normalization and conformance. It does not own F
 | Architecture profile | profile ID/revision, architecture family, ABI, word size, endianness, features, target/execution distinction, compatibility evidence and provenance |
 | Hardware profile | profile ID/revision, privacy-minimized CPU/GPU/NPU/device capability, visibility scope, driver/runtime evidence, capability state, observation time and freshness |
 | Storage profile | profile ID/revision, medium/class, capacity with units, topology/visibility, filesystem/block features, capability state, compatibility, health, provenance and freshness |
+| RAM storage profile | profile ID/revision, volatile/ephemeral semantics, capacity/headroom, visibility/isolation, backing/filesystem features, pressure/reclaimability evidence, TTL/cleanup and freshness |
+| Storage selection policy | ordered eligible profile tiers, workload requirements, fallback chain, triggers, hysteresis, transition identity/evidence and failure semantics |
 | Profile index/reference | immutable profile reference, digest, lookup metadata, namespace exposure, cache freshness and integrity state |
 
 Exact schema filenames and field requirements must be finalized after auditing the current schema tree and avoiding collisions with existing FSA evidence and UAAPI contracts. The list above defines semantic families, not a second registry.
@@ -53,6 +55,14 @@ Storage profiles describe capabilities and observations; they do not manage stor
 
 Distinguish declared, observed, measured and verified-usable. Preserve partial, unavailable, unsupported, stale and contradictory states. Do not expose serials, WWNs, encryption keys, credentials, secret mount options or sensitive raw device paths by default. FSA owns inventory and provider observations; BDFS owns storage operations; UAAPI owns schema and conformance only. A storage profile, digest or validation result is not authorization.
 
+## RAM storage profiles and selection policy
+
+RAM storage profiles describe volatile memory-backed storage, not a RAM allocator or storage manager. Contracts must explicitly represent volatility/ephemerality, capacity and headroom, allocatable/used/reserved amounts, host/guest/container visibility and isolation, backing/filesystem features, pressure/reclaimability/swap/OOM observations (only with provenance), performance measurement method, TTL/cleanup expectations and freshness. Persistence is none/unknown unless separately evidenced; do not imply durability.
+
+Always-On selection uses a versioned deterministic policy over eligible profiles. "Lowest" means the lowest configured eligible tier according to explicit rank/cost/latency/capability constraints, not smallest capacity or least-safe storage. RAM is eligible only when the workload explicitly accepts volatile, non-durable storage and capacity/headroom/visibility/lifecycle constraints pass. Do not make RAM the unconditional default.
+
+Fallback/chain order and triggers must be explicitly declared. Contracts describe eligibility, thresholds, hysteresis, transition identity, data semantics, evidence, cleanup and recovery. A policy must never silently downgrade required durability or consistency; if no eligible profile satisfies requirements, report unavailable/fail closed. A contract or transition plan does not allocate, provision, mount, copy, evict, delete or authorize any storage operation. FSA owns selection orchestration and authorization; BDFS owns storage operations; UAAPI owns schema and conformance only.
+
 ## Validation and fixture plan
 
 Add network-free synthetic fixtures for:
@@ -63,6 +73,8 @@ Add network-free synthetic fixtures for:
 - unknown architecture, target/execution mismatch and unsupported ABI;
 - host/guest/container hardware visibility gaps and unverified driver/runtime compatibility;
 - local/block, network, object and virtual storage; capacity unit/partial-value handling; unsupported features; stale/corrupt observations; contradictory provenance; performance method/units; and sensitive-field redaction;
+- RAM volatility vs persistence, capacity/headroom, pressure/reclaimability, guest visibility and TTL/cleanup;
+- deterministic profile ordering, eligibility, explicit fallback/chain, hysteresis, insufficient capacity, durability mismatch and interrupted transitions;
 - missing, stale and contradictory provenance/evidence.
 
 These fixtures must not invoke hardware/storage probes, persistent services, provider APIs, credentials or privileged host operations.
