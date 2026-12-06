@@ -1,0 +1,65 @@
+# BDFS-Native Runner Namespace and Lifecycle Contracts
+
+Tracking: [UAAPI #37](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/37)
+
+## Purpose
+
+Define provider-neutral contracts for exposing UAAPI as a versioned BDFS blended namespace and consuming it through the BDFS-native runner. The contract family covers Always-On lifecycle, cron job management, architecture profiles and hardware profiles.
+
+UAAPI owns schemas, validation, normalization and conformance. It does not own FSA authorization, a scheduler daemon, a runner supervisor, hardware discovery, fleet inventory, provider mutation or BDFS mount management.
+
+## Contract families
+
+| Contract | Core fields and semantics |
+|---|---|
+| Namespace descriptor | namespace ID/revision, API version, schema digest, immutable source revision, capabilities, provenance, integrity, compatibility and freshness |
+| Service lifecycle | service ID/revision, desired state, observed state, readiness, liveness, health, heartbeat, lease, dependencies, restart/backoff and resource budget |
+| Schedule definition | schedule ID/revision, timezone, calendar, DST policy, misfire policy, overlap/concurrency, jitter, retry/backoff, timeout, idempotency and resource requirements |
+| Execution occurrence | occurrence ID, schedule revision, scheduled/start/finish times, attempt, status, correlation ID, evidence references and reconciliation state |
+| Architecture profile | profile ID/revision, architecture family, ABI, word size, endianness, features, target/execution distinction, compatibility evidence and provenance |
+| Hardware profile | profile ID/revision, privacy-minimized CPU/GPU/NPU/device capability, visibility scope, driver/runtime evidence, capability state, observation time and freshness |
+| Profile index/reference | immutable profile reference, digest, lookup metadata, namespace exposure, cache freshness and integrity state |
+
+Exact schema filenames and field requirements must be finalized after auditing the current schema tree and avoiding collisions with existing FSA evidence and UAAPI contracts. The list above defines semantic families, not a second registry.
+
+## Common rules
+
+- Version every contract and publish a schema-set digest.
+- Validate deterministically and return stable machine-readable error codes.
+- Preserve unknown, unsupported, stale, unavailable, partial, contradictory and unverified states.
+- Separate desired state from observed state, schedule intent from execution, namespace availability from authorization, and target architecture from runner architecture.
+- Include provenance, observation time, immutable source/profile revision and integrity evidence.
+- Keep namespace and profile resources immutable/read-only by default.
+- Do not include credentials, tokens, private keys, provider sessions, serial numbers or stable hardware identifiers in ordinary responses.
+- A valid profile, schedule, service declaration, receipt or successful schema validation never grants permission.
+- Carry a reference to a fresh FSA #1011 decision where needed; UAAPI must not mint, infer, cache as authority or substitute for that decision.
+
+## Cron interoperability
+
+Use IANA timezone identifiers, not an implicit host-local timezone. Define behavior for nonexistent and repeated local times at DST transitions, calendar boundaries, misfires, overlap, concurrency, jitter, retry/backoff, timeouts and idempotency. Each intended execution is an occurrence with a stable identity, so duplicate delivery can be detected and safely reconciled.
+
+A schema-valid schedule is only a declaration. It does not enable a schedule or execute a job.
+
+## Runner and namespace interoperability
+
+The BDFS-native runner consumes a pinned namespace descriptor and typed resources. Namespace mounting/registration, API reachability, cache freshness and operation authorization remain independent. Verify immutable revision and integrity before use. Offline cache results explicitly report stale/unavailable state and reconcile by identity when connectivity returns.
+
+Runner results carry operation/occurrence identity and redacted evidence references for FSA reconciliation. Privileged writes remain default-deny until the actual FSA-controlled writer boundary verifies a fresh #1011 decision.
+
+## Validation and fixture plan
+
+Add network-free synthetic fixtures for:
+
+- valid and invalid schema versions, unknown fields and incompatible schema digests;
+- stale, corrupt, incomplete and offline namespace caches;
+- DST gaps/folds, misfires, duplicate occurrences, overlap limits and retry exhaustion;
+- lease expiry, duplicate workers, restart loops and resource-budget exhaustion;
+- unknown architecture, target/execution mismatch and unsupported ABI;
+- host/guest/container hardware visibility gaps and unverified driver/runtime compatibility;
+- missing, stale and contradictory provenance/evidence.
+
+These fixtures must not invoke hardware probes, persistent services, provider APIs, credentials or privileged host operations.
+
+## Authority references
+
+FSA #1011 authorization; #1015 runner lifecycle/capacity; #962 lifecycle; #1136 dispatch; #1168/#1175 registry and workflow bindings; #1192 architecture/bootstrap/hardware foundations; #966 hardware capability discovery.
