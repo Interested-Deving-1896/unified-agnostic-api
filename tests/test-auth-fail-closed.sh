@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 run_auth() {
-  env UAA_HTTP_SERVER=1 -u UAA_AUTH -u HTTP_AUTHORIZATION -u HTTP_X_API_KEY bash -c '
+  env -u UAA_AUTH -u HTTP_AUTHORIZATION -u HTTP_X_API_KEY UAA_HTTP_SERVER=1 bash -c '
     source lib/http.sh
     auth_check
   '
