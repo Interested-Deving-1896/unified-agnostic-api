@@ -1,3 +1,5 @@
+import json
+import pathlib
 import unittest
 
 from lib.agnostic_shell_binary import ContractError, validate_request
