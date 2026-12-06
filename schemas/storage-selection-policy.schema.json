@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://Interested-Deving-1896.github.io/unified-agnostic-api/schemas/storage-selection-policy.schema.json",
+  "title": "UAAPI Storage Selection Policy",
+  "description": "Declarative ordering and eligibility contract for storage profile tiers. It is not a scheduler, allocator, storage manager, authorization grant, or instruction to move data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "policy_id", "revision", "selection_mode", "requirements", "tiers", "transition_policy", "failure_policy", "provenance"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "policy_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$" },
+    "revision": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "selection_mode": { "const": "lowest_eligible" },
+    "requirements": {
+      "type": "object", "additionalProperties": false,
+      "required": ["minimum_capacity_bytes", "durability", "consistency", "accepts_volatile"],
+      "properties": {
+        "minimum_capacity_bytes": { "type": "integer", "minimum": 0 },
+        "durability": { "enum": ["ephemeral", "none", "persistent", "replicated", "unknown"] },
+        "consistency": { "enum": ["single_writer", "multi_writer", "strong", "eventual", "unknown"] },
+        "accepts_volatile": { "type": "boolean" },
+        "required_capabilities": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 100 } }
+      }
+    },
+    "tiers": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["rank", "profile_ref", "storage_class", "minimum_headroom_bytes", "eligible_states"],
+        "properties": {
+          "rank": { "type": "integer", "minimum": 0 },
+          "profile_ref": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "storage_class": { "enum": ["ram", "persistent", "network", "object", "unknown"] },
+          "minimum_headroom_bytes": { "type": "integer", "minimum": 0 },
+          "eligible_states": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["fresh", "declared", "observed", "measured"] } },
+          "required_capabilities": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 100 } }
+        }
+      }
+    },
+    "transition_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["chain_enabled", "fallback_triggers", "promotion_triggers", "hysteresis_seconds", "minimum_samples", "transition_identity_required", "data_movement"],
+      "properties": {
+        "chain_enabled": { "type": "boolean" },
+        "fallback_triggers": { "type": "array", "uniqueItems": true, "items": { "enum": ["insufficient_headroom", "stale_profile", "unhealthy_profile", "capability_mismatch", "explicit_operator_request"] } },
+        "promotion_triggers": { "type": "array", "uniqueItems": true, "items": { "enum": ["capacity_recovered", "health_recovered", "explicit_operator_request"] } },
+        "hysteresis_seconds": { "type": "integer", "minimum": 0 },
+        "minimum_samples": { "type": "integer", "minimum": 1 },
+        "transition_identity_required": { "const": true },
+        "data_movement": { "const": "never_implicit" }
+      }
+    },
+    "failure_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["when_no_eligible_tier", "durability_downgrade"],
+      "properties": {
+        "when_no_eligible_tier": { "enum": ["fail_closed", "report_unavailable"] },
+        "durability_downgrade": { "const": "forbidden" }
+      }
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source_kind", "source_id"],
+      "properties": {
+        "source_kind": { "enum": ["declared", "reviewed_policy", "synthetic_fixture"] },
+        "source_id": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "digest": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+      }
+    }
+  }
+}
