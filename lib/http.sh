@@ -69,6 +69,13 @@ _emit_response() {
 # writers must additionally require a fresh FSA #1011 decision at the writer.
 # Returns 0 only when a configured token matches; otherwise emits an error and exits.
 auth_check() {
+  # Direct local CLI calls run as the invoking OS user and do not use HTTP
+  # bearer authentication. Every HTTP backend marks its execution context;
+  # CGI is also detected through the standard CGI environment.
+  if [[ "${UAA_HTTP_SERVER:-0}" != "1" && -z "${GATEWAY_INTERFACE:-}" ]]; then
+    return 0
+  fi
+
   local expected="${UAA_AUTH:-}"
   local provided="${HTTP_AUTHORIZATION:-${HTTP_X_API_KEY:-}}"
 
