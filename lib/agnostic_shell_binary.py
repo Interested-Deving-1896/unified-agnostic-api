@@ -92,3 +92,103 @@ def validate_request(request: dict[str, Any]) -> dict[str, Any]:
         "network": "disabled",
         "installation": "not-performed",
     }
+
+
+RESULT_STATUSES = frozenset({
+    "succeeded", "validation_failed", "unsupported_target", "policy_denied",
+    "toolchain_unavailable", "isolation_failed", "build_failed", "evidence_failed"
+})
+
+
+def validate_result(result: dict[str, Any]) -> dict[str, Any]:
+    """Validate result/evidence invariants without opening or executing artifacts."""
+    if not isinstance(result, dict):
+        raise ContractError("result must be an object")
+    required = {
+        "schema_version", "engine", "status", "request_sha256",
+        "source_sha256", "target", "execution", "network"
+    }
+    missing = sorted(required - result.keys())
+    if missing:
+        raise ContractError("result is missing required fields: " + ", ".join(missing))
+    if result["schema_version"] != SCHEMA_VERSION or result["engine"] != ENGINE_ID:
+        raise ContractError("result schema or engine identifier mismatch")
+    if result["status"] not in RESULT_STATUSES:
+        raise ContractError("result.status is unsupported")
+
+    def digest(value: Any, field: str) -> str:
+        if not isinstance(value, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", value):
+            raise ContractError(f"{field} must be a SHA-256 hex digest")
+        return value.lower()
+
+    request_digest = digest(result["request_sha256"], "request_sha256")
+    source_digest = digest(result["source_sha256"], "source_sha256")
+    if result["execution"] != "not-performed" or result["network"] != "disabled":
+        raise ContractError("result must attest no execution and disabled network")
+    target = result["target"]
+    if not isinstance(target, dict) or target.get("platform") != "linux-elf":
+        raise ContractError("result.target must describe linux-elf")
+    if target.get("architecture") not in {"x86_64", "aarch64", "i386", "riscv64"}:
+        raise ContractError("result.target.architecture is unsupported")
+    if target.get("libc", "unknown") not in {"glibc", "musl", "unknown"}:
+        raise ContractError("result.target.libc is unsupported")
+
+    if result["status"] != "succeeded":
+        if "artifact" in result:
+            raise ContractError("failed results must not claim an artifact")
+        return {
+            "status": result["status"], "request_sha256": request_digest,
+            "source_sha256": source_digest, "execution": "not-performed",
+            "network": "disabled"
+        }
+
+    toolchain = result.get("toolchain")
+    if not isinstance(toolchain, dict) or toolchain.get("compiler") not in {"gcc", "clang"}:
+        raise ContractError("successful result requires a supported toolchain")
+    if not isinstance(toolchain.get("version"), str) or not toolchain["version"].strip():
+        raise ContractError("toolchain.version must be non-empty")
+    container = toolchain.get("container_digest")
+    if not isinstance(container, str) or not re.fullmatch(r"sha256:[a-fA-F0-9]{64}", container):
+        raise ContractError("toolchain.container_digest must be a SHA-256 image digest")
+
+    artifact = result.get("artifact")
+    if not isinstance(artifact, dict):
+        raise ContractError("successful result requires artifact evidence")
+    path = artifact.get("path")
+    if not isinstance(path, str) or not path or "\\" in path or any(ord(c) < 32 for c in path):
+        raise ContractError("artifact.path must be a safe relative POSIX path")
+    from pathlib import PurePosixPath
+    parsed_path = PurePosixPath(path)
+    if parsed_path.is_absolute() or any(part in {".", ".."} for part in parsed_path.parts):
+        raise ContractError("artifact.path must not be absolute or traverse directories")
+    if artifact.get("format") != "linux-elf":
+        raise ContractError("artifact.format must be linux-elf")
+    artifact_digest = digest(artifact.get("sha256"), "artifact.sha256")
+
+    dependencies = result.get("runtime_dependencies")
+    if not isinstance(dependencies, list):
+        raise ContractError("successful result requires runtime_dependencies")
+    for item in dependencies:
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str) or not item["name"].strip():
+            raise ContractError("runtime dependency requires a non-empty name")
+        if item.get("kind") not in {"interpreter", "runtime_library", "utility"}:
+            raise ContractError("runtime dependency kind is unsupported")
+        if "version" in item and not isinstance(item["version"], str):
+            raise ContractError("runtime dependency version must be a string")
+
+    evidence = result.get("evidence")
+    if not isinstance(evidence, dict):
+        raise ContractError("successful result requires evidence")
+    evidence_digest = digest(evidence.get("artifact_sha256"), "evidence.artifact_sha256")
+    digest(evidence.get("provenance_sha256"), "evidence.provenance_sha256")
+    digest(evidence.get("sbom_sha256"), "evidence.sbom_sha256")
+    if evidence_digest != artifact_digest:
+        raise ContractError("evidence.artifact_sha256 must match artifact.sha256")
+    if not isinstance(evidence.get("reproducible"), bool):
+        raise ContractError("evidence.reproducible must be boolean")
+
+    return {
+        "status": "succeeded", "request_sha256": request_digest,
+        "source_sha256": source_digest, "artifact_sha256": artifact_digest,
+        "execution": "not-performed", "network": "disabled"
+    }
