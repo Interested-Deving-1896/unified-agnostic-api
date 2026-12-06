@@ -256,3 +256,28 @@ compatibility tests and synchronized UAAPI/FSA schema copies.
 
 Until those gates are met and separately authorized, the supported operations
 remain inspect, validate and plan; there is no builder or executable artifact workflow.
+
+
+## Build-result and evidence contract (v1.0)
+
+The companion schema `contracts/agnostic-shell-binary-result.schema.json`
+defines the normalized result envelope for a future independently reviewed
+packaging adapter. It does not add a build operation to the current request
+contract and does not implement or authorize a build.
+
+The result distinguishes: `validation_failed`, `unsupported_target`,
+`policy_denied`, `toolchain_unavailable`, `isolation_failed`,
+`build_failed` and `evidence_failed`. A `succeeded` result is valid only
+when it includes the pinned compiler identity and container digest, artifact
+path and SHA-256, declared runtime dependencies, provenance digest, SBOM
+digest and reproducibility outcome. Failed results cannot claim an artifact.
+
+Every result binds to request and source SHA-256 digests and a target
+platform/architecture. Artifact execution remains `not-performed` and network
+access remains `disabled`; a successful package build never implies running,
+installing, publishing or deploying its output. The artifact digest and
+evidence digest fields must agree with the actual evidence bundle when a
+future adapter exists.
+
+This is a schema and conformance-test addition only. The current ASBE
+implementation remains offline and non-executing.
