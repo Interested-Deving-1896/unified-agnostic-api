@@ -1,0 +1,30 @@
+name: Agnostic Contract Lifecycle Schema (UAAPI)
+
+on:
+  push:
+    branches: [main, feat/agnostic-shell-binary-engine]
+    paths:
+      - 'contracts/agnostic-contract-lifecycle.schema.json'
+      - 'lib/agnostic_contract_lifecycle.py'
+      - 'tests/test_agnostic_contract_lifecycle_schema.py'
+      - '.github/workflows/agnostic-contract-lifecycle-schema.yml'
+  pull_request:
+    branches: [main, feat/agnostic-shell-binary-engine]
+    paths:
+      - 'contracts/agnostic-contract-lifecycle.schema.json'
+      - 'lib/agnostic_contract_lifecycle.py'
+      - 'tests/test_agnostic_contract_lifecycle_schema.py'
+      - '.github/workflows/agnostic-contract-lifecycle-schema.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Parse canonical JSON Schema
+        run: python3 -c 'import json; json.load(open("contracts/agnostic-contract-lifecycle.schema.json", encoding="utf-8"))'
+      - name: Run lifecycle schema and semantic tests
+        run: python3 -m unittest -v tests.test_agnostic_contract_lifecycle_schema
