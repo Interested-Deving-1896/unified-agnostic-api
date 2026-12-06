@@ -10,6 +10,16 @@ if output="$(bash server/start.sh --host 0.0.0.0 2>&1)"; then
 fi
 grep -q "refusing non-loopback bind" <<<"$output"
 
+# All current HTTP backends lack route-method enforcement at dispatch time.
+# They must refuse startup rather than expose partially protected routes.
+for backend in shell2http webhook cgi; do
+  if output="$(bash server/start.sh --backend "$backend" 2>&1)"; then
+    echo "ERROR: backend unexpectedly started without route enforcement: $backend" >&2
+    exit 1
+  fi
+  grep -q "refusing HTTP startup: route method/auth dispatch enforcement is not integrated" <<<"$output"
+done
+
 if output="$(UAA_HOST=192.0.2.10 bash server/start.sh 2>&1)"; then
   echo "ERROR: non-loopback environment bind unexpectedly accepted" >&2
   exit 1
