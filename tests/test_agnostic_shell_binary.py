@@ -26,6 +26,30 @@ def valid_request():
 
 
 class AgnosticShellBinaryContractTests(unittest.TestCase):
+    def test_result_schema_requires_complete_evidence_on_success(self):
+        root = pathlib.Path(__file__).resolve().parents[1]
+        schema = json.loads((root / "contracts/agnostic-shell-binary-result.schema.json").read_text())
+        self.assertEqual(schema["properties"]["status"]["enum"], [
+            "succeeded", "validation_failed", "unsupported_target", "policy_denied",
+            "toolchain_unavailable", "isolation_failed", "build_failed", "evidence_failed"
+        ])
+        success = schema["allOf"][0]
+        self.assertEqual(
+            set(success["then"]["required"]),
+            {"toolchain", "artifact", "runtime_dependencies", "evidence"}
+        )
+        self.assertEqual(schema["properties"]["execution"]["const"], "not-performed")
+        self.assertEqual(schema["properties"]["network"]["const"], "disabled")
+
+    def test_result_schema_rejects_artifacts_for_failed_statuses(self):
+        root = pathlib.Path(__file__).resolve().parents[1]
+        schema = json.loads((root / "contracts/agnostic-shell-binary-result.schema.json").read_text())
+        self.assertEqual(schema["allOf"][0]["else"]["not"]["required"], ["artifact"])
+        evidence = schema["properties"]["evidence"]["required"]
+        self.assertEqual(set(evidence), {
+            "artifact_sha256", "provenance_sha256", "sbom_sha256", "reproducible"
+        })
+
     def test_accepts_non_executing_plan(self):
         result = validate_request(valid_request())
         self.assertEqual(result["execution"], "not-performed")
