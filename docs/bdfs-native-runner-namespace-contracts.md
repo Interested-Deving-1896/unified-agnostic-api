@@ -23,7 +23,7 @@ UAAPI owns schemas, validation, normalization and conformance. It does not own F
 | Storage selection policy | ordered eligible profile tiers, workload requirements, fallback chain, triggers, hysteresis, transition identity/evidence and failure semantics |
 | Profile index/reference | immutable profile reference, digest, lookup metadata, namespace exposure, cache freshness and integrity state |
 
-Exact schema filenames and field requirements must be finalized after auditing the current schema tree and avoiding collisions with existing FSA evidence and UAAPI contracts. The list above defines semantic families, not a second registry.
+These contract families are implemented as versioned JSON Schemas under `schemas/`: `ram-storage-profile.schema.json` and `storage-selection-policy.schema.json`. They are typed contract documents, not a second registry. A schema-set digest and immutable revision must accompany any published namespace descriptor.
 
 ## Common rules
 
@@ -57,9 +57,9 @@ Distinguish declared, observed, measured and verified-usable. Preserve partial, 
 
 ## RAM storage profiles and selection policy
 
-RAM storage profiles describe volatile memory-backed storage, not a RAM allocator or storage manager. Contracts must explicitly represent volatility/ephemerality, capacity and headroom, allocatable/used/reserved amounts, host/guest/container visibility and isolation, backing/filesystem features, pressure/reclaimability/swap/OOM observations (only with provenance), performance measurement method, TTL/cleanup expectations and freshness. Persistence is none/unknown unless separately evidenced; do not imply durability.
+RAM storage profiles describe volatile memory-backed storage, not a RAM allocator or storage manager. The RAM schema requires `volatility: volatile` and `persistence: none|unknown`, uses byte quantities, and constrains pressure, visibility, lifecycle, freshness and provenance fields. Contracts must explicitly represent volatility/ephemerality, capacity and headroom, allocatable/used/reserved amounts, host/guest/container visibility and isolation, backing/filesystem features, pressure/reclaimability/swap/OOM observations (only with provenance), performance measurement method, TTL/cleanup expectations and freshness. Persistence is none/unknown unless separately evidenced; do not imply durability.
 
-Always-On selection uses a versioned deterministic policy over eligible profiles. "Lowest" means the lowest configured eligible tier according to explicit rank/cost/latency/capability constraints, not smallest capacity or least-safe storage. RAM is eligible only when the workload explicitly accepts volatile, non-durable storage and capacity/headroom/visibility/lifecycle constraints pass. Do not make RAM the unconditional default.
+Always-On selection uses the `storage-selection-policy.schema.json` versioned deterministic policy over eligible profiles. "Lowest" means the lowest configured eligible tier according to explicit rank/cost/latency/capability constraints, not smallest capacity or least-safe storage. RAM is eligible only when the workload explicitly accepts volatile, non-durable storage and capacity/headroom/visibility/lifecycle constraints pass. Do not make RAM the unconditional default.
 
 Fallback/chain order and triggers must be explicitly declared. Contracts describe eligibility, thresholds, hysteresis, transition identity, data semantics, evidence, cleanup and recovery. A policy must never silently downgrade required durability or consistency; if no eligible profile satisfies requirements, report unavailable/fail closed. A contract or transition plan does not allocate, provision, mount, copy, evict, delete or authorize any storage operation. FSA owns selection orchestration and authorization; BDFS owns storage operations; UAAPI owns schema and conformance only.
 
@@ -77,7 +77,7 @@ Add network-free synthetic fixtures for:
 - deterministic profile ordering, eligibility, explicit fallback/chain, hysteresis, insufficient capacity, durability mismatch and interrupted transitions;
 - missing, stale and contradictory provenance/evidence.
 
-These fixtures must not invoke hardware/storage probes, persistent services, provider APIs, credentials or privileged host operations.
+These fixtures must not invoke hardware/storage probes, persistent services, provider APIs, credentials or privileged host operations. `tests/test_storage_contracts.py` validates the schemas and synthetic fixtures with JSON Schema Draft 2020-12, then exercises deterministic offline selection, volatile-storage opt-in, freshness/headroom/pressure eligibility, duplicate-rank rejection, and durability mismatch behavior.
 
 ## Authority references
 
