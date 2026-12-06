@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "policy_id": "fixture.always-on.storage",
+  "revision": "fixture-r1",
+  "selection_mode": "lowest_eligible",
+  "requirements": {
+    "minimum_capacity_bytes": 268435456,
+    "durability": "ephemeral",
+    "consistency": "single_writer",
+    "accepts_volatile": true,
+    "required_capabilities": []
+  },
+  "tiers": [
+    {
+      "rank": 0,
+      "profile_ref": "ram:fixture.ram.local@fixture-r1",
+      "storage_class": "ram",
+      "minimum_headroom_bytes": 268435456,
+      "eligible_states": ["fresh", "observed"],
+      "required_capabilities": []
+    },
+    {
+      "rank": 10,
+      "profile_ref": "storage:fixture.persistent.local@fixture-r1",
+      "storage_class": "persistent",
+      "minimum_headroom_bytes": 268435456,
+      "eligible_states": ["fresh", "observed"],
+      "required_capabilities": []
+    }
+  ],
+  "transition_policy": {
+    "chain_enabled": true,
+    "fallback_triggers": ["insufficient_headroom", "stale_profile", "unhealthy_profile"],
+    "promotion_triggers": ["capacity_recovered", "health_recovered"],
+    "hysteresis_seconds": 60,
+    "minimum_samples": 2,
+    "transition_identity_required": true,
+    "data_movement": "never_implicit"
+  },
+  "failure_policy": {
+    "when_no_eligible_tier": "fail_closed",
+    "durability_downgrade": "forbidden"
+  },
+  "provenance": { "source_kind": "synthetic_fixture", "source_id": "uaapi-storage-fixtures/selection-policy.json" }
+}
