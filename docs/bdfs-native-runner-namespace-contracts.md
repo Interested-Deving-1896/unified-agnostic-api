@@ -1,16 +1,16 @@
 # BDFS-Native Runner Namespace and Lifecycle Contracts
 
-Tracking: [UAAPI #37](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/37)
+Tracking: [UAAPI #37](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/37) · [Storage profile contracts #39](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/39)
 
 ## Purpose
 
-Define provider-neutral contracts for exposing UAAPI as a versioned BDFS blended namespace and consuming it through the BDFS-native runner. The contract family covers Always-On lifecycle, cron job management, architecture profiles and hardware profiles.
+Define provider-neutral contracts for exposing UAAPI as a versioned BDFS blended namespace and consuming it through the BDFS-native runner. The contract family covers Always-On lifecycle, cron job management, architecture profiles, hardware profiles and storage profiles.
 
-UAAPI owns schemas, validation, normalization and conformance. It does not own FSA authorization, a scheduler daemon, a runner supervisor, hardware discovery, fleet inventory, provider mutation or BDFS mount management.
+UAAPI owns schemas, validation, normalization and conformance. It does not own FSA authorization, a scheduler daemon, a runner supervisor, hardware/storage discovery, fleet inventory, provider mutation or BDFS mount management.
 
 ## Contract families
 
-| Contract | Core fields and semantics |
+| Contract | Core semantics |
 |---|---|
 | Namespace descriptor | namespace ID/revision, API version, schema digest, immutable source revision, capabilities, provenance, integrity, compatibility and freshness |
 | Service lifecycle | service ID/revision, desired state, observed state, readiness, liveness, health, heartbeat, lease, dependencies, restart/backoff and resource budget |
@@ -18,6 +18,7 @@ UAAPI owns schemas, validation, normalization and conformance. It does not own F
 | Execution occurrence | occurrence ID, schedule revision, scheduled/start/finish times, attempt, status, correlation ID, evidence references and reconciliation state |
 | Architecture profile | profile ID/revision, architecture family, ABI, word size, endianness, features, target/execution distinction, compatibility evidence and provenance |
 | Hardware profile | profile ID/revision, privacy-minimized CPU/GPU/NPU/device capability, visibility scope, driver/runtime evidence, capability state, observation time and freshness |
+| Storage profile | profile ID/revision, medium/class, capacity with units, topology/visibility, filesystem/block features, capability state, compatibility, health, provenance and freshness |
 | Profile index/reference | immutable profile reference, digest, lookup metadata, namespace exposure, cache freshness and integrity state |
 
 Exact schema filenames and field requirements must be finalized after auditing the current schema tree and avoiding collisions with existing FSA evidence and UAAPI contracts. The list above defines semantic families, not a second registry.
@@ -30,7 +31,7 @@ Exact schema filenames and field requirements must be finalized after auditing t
 - Separate desired state from observed state, schedule intent from execution, namespace availability from authorization, and target architecture from runner architecture.
 - Include provenance, observation time, immutable source/profile revision and integrity evidence.
 - Keep namespace and profile resources immutable/read-only by default.
-- Do not include credentials, tokens, private keys, provider sessions, serial numbers or stable hardware identifiers in ordinary responses.
+- Do not include credentials, tokens, private keys, provider sessions, serial numbers, WWNs, sensitive raw device paths or secret mount options in ordinary responses.
 - A valid profile, schedule, service declaration, receipt or successful schema validation never grants permission.
 - Carry a reference to a fresh FSA #1011 decision where needed; UAAPI must not mint, infer, cache as authority or substitute for that decision.
 
@@ -46,19 +47,25 @@ The BDFS-native runner consumes a pinned namespace descriptor and typed resource
 
 Runner results carry operation/occurrence identity and redacted evidence references for FSA reconciliation. Privileged writes remain default-deny until the actual FSA-controlled writer boundary verifies a fresh #1011 decision.
 
+## Storage profile semantics
+
+Storage profiles describe capabilities and observations; they do not manage storage. Represent storage medium/class (including unknown), capacity/allocatable/used/reserved quantities with explicit units, topology and visibility scope, filesystem and block geometry/features, mount compatibility, and performance observations only when accompanied by units, method, sample window, provenance and limitations. Durability, redundancy, replication, snapshots, checksums, compression, encryption-at-rest and discard/TRIM are explicit declared/observed capability states, never implied guarantees.
+
+Distinguish declared, observed, measured and verified-usable. Preserve partial, unavailable, unsupported, stale and contradictory states. Do not expose serials, WWNs, encryption keys, credentials, secret mount options or sensitive raw device paths by default. FSA owns inventory and provider observations; BDFS owns storage operations; UAAPI owns schema and conformance only. A storage profile, digest or validation result is not authorization.
+
 ## Validation and fixture plan
 
 Add network-free synthetic fixtures for:
-
 - valid and invalid schema versions, unknown fields and incompatible schema digests;
 - stale, corrupt, incomplete and offline namespace caches;
 - DST gaps/folds, misfires, duplicate occurrences, overlap limits and retry exhaustion;
 - lease expiry, duplicate workers, restart loops and resource-budget exhaustion;
 - unknown architecture, target/execution mismatch and unsupported ABI;
 - host/guest/container hardware visibility gaps and unverified driver/runtime compatibility;
+- local/block, network, object and virtual storage; capacity unit/partial-value handling; unsupported features; stale/corrupt observations; contradictory provenance; performance method/units; and sensitive-field redaction;
 - missing, stale and contradictory provenance/evidence.
 
-These fixtures must not invoke hardware probes, persistent services, provider APIs, credentials or privileged host operations.
+These fixtures must not invoke hardware/storage probes, persistent services, provider APIs, credentials or privileged host operations.
 
 ## Authority references
 
