@@ -16,7 +16,7 @@
       "profile_ref": "ram:fixture.ram.local@fixture-r1",
       "storage_class": "ram",
       "minimum_headroom_bytes": 268435456,
-      "eligible_states": ["fresh", "observed"],
+      "eligible_evidence_states": ["observed", "synthetic_fixture"],
       "required_capabilities": []
     },
     {
@@ -24,7 +24,7 @@
       "profile_ref": "storage:fixture.persistent.local@fixture-r1",
       "storage_class": "persistent",
       "minimum_headroom_bytes": 268435456,
-      "eligible_states": ["fresh", "observed"],
+      "eligible_evidence_states": ["observed", "synthetic_fixture"],
       "required_capabilities": []
     }
   ],
