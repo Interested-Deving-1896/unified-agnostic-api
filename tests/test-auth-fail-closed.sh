@@ -35,4 +35,16 @@ UAA_HTTP_SERVER=1 UAA_AUTH='test-secret' HTTP_AUTHORIZATION='Bearer test-secret'
 grep -Fq "dry_run    = req.get('dry_run', True)" adapters/github/bulk-permissions.sh
 grep -Fq "live permission writes are disabled" adapters/github/bulk-permissions.sh
 
+
+writer_output="$(UAA_HTTP_SERVER=1 UAA_AUTH='test-secret' HTTP_AUTHORIZATION='Bearer test-secret' GH_TOKEN='fixture-only' bash adapters/github/bulk-permissions.sh <<'JSON'
+{"org":"fixture-org","team":"fixture-team","permission":"admin","dry_run":false}
+JSON
+)"
+python3 - "$writer_output" <<'PY'
+import json, sys
+data = json.loads(sys.argv[1])
+assert "live permission writes are disabled" in data.get("error", ""), data
+assert data.get("dry_run") is True, data
+PY
+
 echo "auth fail-closed and writer containment: ok"
