@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "fixture.ram.local",
+  "revision": "fixture-r1",
+  "medium": "ram",
+  "volatility": "volatile",
+  "persistence": "none",
+  "capacity": {
+    "unit": "bytes",
+    "total_bytes": 1073741824,
+    "allocatable_bytes": 805306368,
+    "used_bytes": 134217728,
+    "reserved_bytes": 134217728,
+    "headroom_bytes": 536870912
+  },
+  "visibility": { "scope": "guest", "isolation": "isolated" },
+  "backing": { "kind": "tmpfs", "filesystem_features": ["posix-permissions"] },
+  "memory_pressure": {
+    "state": "normal",
+    "reclaimability": "reclaimable",
+    "swap_state": "unknown",
+    "oom_state": "not_observed",
+    "evidence_state": "synthetic_fixture",
+    "observed_at": "2026-12-06T00:00:00Z"
+  },
+  "lifecycle": { "ttl_seconds": 3600, "cleanup_policy": "explicit" },
+  "freshness": { "state": "fresh", "observed_at": "2026-12-06T00:00:00Z" },
+  "provenance": { "source_kind": "synthetic_fixture", "source_id": "uaapi-storage-fixtures/ram-profile.json" }
+}
