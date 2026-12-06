@@ -1,0 +1,35 @@
+name: Agnostic Shell Binary Contracts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'contracts/agnostic-shell-binary.schema.json'
+      - 'contracts/agnostic-shell-binary-result.schema.json'
+      - 'lib/agnostic_shell_binary.py'
+      - 'tests/test_agnostic_shell_binary.py'
+      - 'docs/agnostic-shell-binary-engine.md'
+      - '.github/workflows/agnostic-shell-binary.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'contracts/agnostic-shell-binary.schema.json'
+      - 'lib/agnostic_shell_binary.py'
+      - 'tests/test_agnostic_shell_binary.py'
+      - 'docs/agnostic-shell-binary-engine.md'
+      - '.github/workflows/agnostic-shell-binary.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate contract schema
+        run: python3 -c 'import json; json.load(open("contracts/agnostic-shell-binary.schema.json"))'
+      - name: Compile validator
+        run: python3 -m py_compile lib/agnostic_shell_binary.py
+      - name: Run offline contract tests
+        run: python3 -m unittest -v tests.test_agnostic_shell_binary
