@@ -19,8 +19,8 @@ def _is_timestamp(value: Any) -> bool:
     if not isinstance(value, str) or not value:
         return False
     try:
-        datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return True
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed.tzinfo is not None
     except ValueError:
         return False
 
@@ -35,7 +35,7 @@ def _valid_evidence(evidence: Any, *, require_verified: bool = False) -> bool:
     if not _is_timestamp(evidence.get("observed_at")):
         return False
     state = evidence.get("verification")
-    if state not in {"unverified", "verified", "rejected", "expired"}:
+    if not isinstance(state, str) or state not in {"unverified", "verified", "rejected", "expired"}:
         return False
     return not require_verified or state == "verified"
 
@@ -53,7 +53,7 @@ def validate_lifecycle(records: list[dict[str, Any]]) -> dict[str, Any]:
             errors.append(f"records[{index}] must be an object")
             continue
         kind = record.get("kind")
-        if kind not in _KINDS:
+        if not isinstance(kind, str) or kind not in _KINDS:
             errors.append(f"records[{index}] has an unsupported kind")
             continue
         if kind in by_kind:
@@ -72,7 +72,7 @@ def validate_lifecycle(records: list[dict[str, Any]]) -> dict[str, Any]:
                 errors.append(f"{kind} record missing {field}")
         if record.get("schema_version") != "1.0.0":
             errors.append(f"{kind} record has unsupported schema_version")
-        if not isinstance(record.get("revision"), int) or record.get("revision", 0) < 1:
+        if not isinstance(record.get("revision"), int) or isinstance(record.get("revision"), bool) or record.get("revision", 0) < 1:
             errors.append(f"{kind} record revision must be a positive integer")
         if not _is_timestamp(record.get("created_at")):
             errors.append(f"{kind} record created_at must be an ISO-8601 timestamp")
@@ -96,7 +96,7 @@ def validate_lifecycle(records: list[dict[str, Any]]) -> dict[str, Any]:
         errors.append("contract must declare at least two parties")
         parties = []
     for party in parties:
-        if not isinstance(party, dict) or not party.get("subject_id"):
+        if not isinstance(party, dict) or not isinstance(party.get("subject_id"), str) or not party.get("subject_id"):
             errors.append("contract contains an invalid party reference")
             continue
         subject_id = party["subject_id"]
@@ -133,9 +133,9 @@ def validate_lifecycle(records: list[dict[str, Any]]) -> dict[str, Any]:
         errors.append("contracting record crosses the contract scope")
 
     required = contracting.get("required_acceptors")
-    if not isinstance(required, list) or not required:
-        errors.append("contracting record must declare required_acceptors")
-        required = []
+    if not isinstance(required, list) or not required or any(not isinstance(item, str) for item in required):
+        errors.append("contracting record must declare string required_acceptors")
+        required = [item for item in required if isinstance(item, str)] if isinstance(required, list) else []
     if len(set(required)) != len(required):
         errors.append("required_acceptors contains duplicates")
     if any(subject_id not in party_ids for subject_id in required):
@@ -147,7 +147,7 @@ def validate_lifecycle(records: list[dict[str, Any]]) -> dict[str, Any]:
         decisions = []
     decision_map: dict[str, str] = {}
     for decision in decisions:
-        if not isinstance(decision, dict) or not decision.get("subject_id"):
+        if not isinstance(decision, dict) or not isinstance(decision.get("subject_id"), str) or not decision.get("subject_id"):
             errors.append("contracting record contains an invalid decision")
             continue
         subject_id = decision["subject_id"]
@@ -156,7 +156,7 @@ def validate_lifecycle(records: list[dict[str, Any]]) -> dict[str, Any]:
         decision_map[subject_id] = decision.get("decision")
         if subject_id not in required:
             errors.append(f"decision from non-required acceptor {subject_id}")
-        if decision.get("decision") not in {"accept", "reject", "request_changes", "withdraw"}:
+        if not isinstance(decision.get("decision"), str) or decision.get("decision") not in {"accept", "reject", "request_changes", "withdraw"}:
             errors.append(f"invalid decision by {subject_id}")
         if not _is_timestamp(decision.get("decided_at")):
             errors.append(f"decision by {subject_id} has invalid decided_at")
@@ -185,7 +185,7 @@ def validate_lifecycle(records: list[dict[str, Any]]) -> dict[str, Any]:
         tracked = []
     tracked_ids: set[str] = set()
     for obligation in tracked:
-        if not isinstance(obligation, dict) or not obligation.get("obligation_id"):
+        if not isinstance(obligation, dict) or not isinstance(obligation.get("obligation_id"), str) or not obligation.get("obligation_id"):
             errors.append("contracted record contains an invalid obligation")
             continue
         obligation_id = obligation["obligation_id"]
@@ -213,7 +213,7 @@ def validate_lifecycle(records: list[dict[str, Any]]) -> dict[str, Any]:
     if contractor.get("scope") != scope:
         errors.append("contractor record crosses the contract scope")
     contractor_id = contractor.get("subject_id")
-    if contractor_id not in party_ids:
+    if not isinstance(contractor_id, str) or contractor_id not in party_ids:
         errors.append("contractor subject is not a party to the contract")
     if contractor.get("status") == "verified" and not _valid_evidence(
         contractor.get("identity_evidence"), require_verified=True
@@ -231,6 +231,9 @@ def validate_lifecycle(records: list[dict[str, Any]]) -> dict[str, Any]:
         if assignment.get("contract_id") != contract_id:
             errors.append("contractor assignment references a different contract")
         obligation_id = assignment.get("obligation_id")
+        if not isinstance(obligation_id, str):
+            errors.append("contractor assignment has an invalid obligation_id")
+            continue
         original = obligation_map.get(obligation_id)
         if original is None:
             errors.append(f"contractor assignment references unknown obligation {obligation_id}")
