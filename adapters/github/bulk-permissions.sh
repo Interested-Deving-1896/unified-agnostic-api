@@ -28,7 +28,13 @@ os.unlink(tmp_file)
 org        = req.get('org', '')
 team       = req.get('team', '')
 permission = req.get('permission', 'push')
-dry_run    = req.get('dry_run', False)
+dry_run    = req.get('dry_run', True)
+if not isinstance(dry_run, bool):
+    print(json.dumps({"error": "dry_run must be a boolean"}))
+    sys.exit(0)
+if not dry_run:
+    print(json.dumps({"error": "live permission mutation is blocked until per-repository FSA #1011 writer verification is integrated", "dry_run": True}))
+    sys.exit(0)
 
 if not org or not team:
     print(json.dumps({"error": "missing org or team"}))
