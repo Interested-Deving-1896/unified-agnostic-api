@@ -30,7 +30,7 @@ if command -v ai-bom &>/dev/null; then
   result="$(cat "$out_tmp" 2>/dev/null || echo '{}')"
   rm -f "$out_tmp"
   if [[ -n "$OUTPUT_FILE" ]]; then
-    authorize_mutation "$OUTPUT_FILE" "filesystem.write" "$body" || exit 0
+    authorize_mutation "$OUTPUT_FILE" "filesystem.write" "$body" "local-filesystem" || exit 0
     echo "$result" > "$OUTPUT_FILE"
     respond_json 200 "{\"status\":\"ok\",\"tool\":\"ai-bom\",\"format\":\"$FORMAT\",\"output_file\":$(python3 -c "import json,sys; print(json.dumps(sys.argv[1]))" "$OUTPUT_FILE")}"
   else
