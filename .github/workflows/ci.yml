@@ -89,6 +89,8 @@ jobs:
         run: bash tests/test-server-containment.sh
       - name: Test route dispatch security
         run: bash tests/test-route-dispatch.sh
+      - name: Test FSA authorization contract
+        run: python3 tests/test_route_authorization.py
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
