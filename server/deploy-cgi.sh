@@ -21,7 +21,7 @@ for route in routes:
     script_abs = os.path.realpath(os.path.join(root, script))
     if not os.path.isfile(script_abs):
         raise SystemExit(f"[route-policy] script not found: {script}")
-    name = route.get("cgi_name") or path.strip("/").replace("/", "-") + ".cgi"
+    name = route.get("cgi_name") or os.path.basename(script_abs)
     target = os.path.join(cgi_dir, name)
     with open(target, "w", encoding="utf-8") as out:
         out.write("#!/usr/bin/env bash\nset -euo pipefail\n")
