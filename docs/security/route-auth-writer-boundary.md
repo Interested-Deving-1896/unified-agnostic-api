@@ -2,7 +2,7 @@
 
 ## Security boundary
 
-UAAPI authenticates the HTTP caller and constructs an exact operation request. It does **not** decide whether a mutation is allowed. FSA #1011 remains the sole grant/deny authority. A bearer token, route declaration, fixture, local verifier result, or successful HTTP response is not independently an authorization grant.
+UAAPI validates possession of a configured shared bearer credential and constructs an exact operation request. This does not establish a unique human identity; asserted actor/tenant fields must be reconciled by the trusted FSA verifier with an independently authenticated identity. UAAPI does **not** decide whether a mutation is allowed. FSA #1011 remains the sole grant/deny authority. A bearer token, route declaration, fixture, local verifier result, or successful HTTP response is not independently an authorization grant.
 
 ## Implemented containment in this branch
 
