@@ -21,7 +21,8 @@
     "constraints",
     "freshness",
     "provenance",
-    "safety"
+    "safety",
+    "backing"
   ],
   "properties": {
     "schema_version": {
@@ -411,16 +412,57 @@
             "const": "active_swap_backing"
           },
           "backing": {
+            "type": "object",
+            "additionalProperties": false,
             "required": [
               "file"
             ],
             "properties": {
               "file": {
+                "type": "object",
+                "additionalProperties": false,
                 "required": [
                   "filesystem_kind",
                   "filesystem_support",
                   "allocation_state"
-                ]
+                ],
+                "properties": {
+                  "filesystem_kind": {
+                    "enum": [
+                      "ext4",
+                      "xfs",
+                      "btrfs",
+                      "f2fs",
+                      "other",
+                      "unknown"
+                    ]
+                  },
+                  "filesystem_support": {
+                    "enum": [
+                      "supported",
+                      "unsupported",
+                      "unknown"
+                    ]
+                  },
+                  "allocation_state": {
+                    "enum": [
+                      "preallocated",
+                      "non_preallocated",
+                      "unknown"
+                    ]
+                  },
+                  "fragmentation_state": {
+                    "enum": [
+                      "low",
+                      "elevated",
+                      "unknown"
+                    ]
+                  },
+                  "opaque_filesystem_ref": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                }
               }
             }
           }
@@ -444,9 +486,47 @@
             "const": "active_swap_backing"
           },
           "backing": {
+            "type": "object",
+            "additionalProperties": false,
             "required": [
               "partition"
-            ]
+            ],
+            "properties": {
+              "partition": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "partition_type",
+                  "format_state",
+                  "alignment_bytes"
+                ],
+                "properties": {
+                  "partition_type": {
+                    "enum": [
+                      "linux_swap",
+                      "other",
+                      "unknown"
+                    ]
+                  },
+                  "format_state": {
+                    "enum": [
+                      "swap_signature_present",
+                      "not_formatted",
+                      "unknown"
+                    ]
+                  },
+                  "alignment_bytes": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "opaque_partition_ref": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -475,9 +555,37 @@
             }
           },
           "backing": {
+            "type": "object",
+            "additionalProperties": false,
             "required": [
               "romfs"
-            ]
+            ],
+            "properties": {
+              "romfs": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "read_only",
+                  "image_digest"
+                ],
+                "properties": {
+                  "read_only": {
+                    "const": true
+                  },
+                  "image_digest": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{64}$"
+                  },
+                  "image_size_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "mountable": {
+                    "const": false
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -506,9 +614,58 @@
             }
           },
           "backing": {
+            "type": "object",
+            "additionalProperties": false,
             "required": [
               "tarball"
-            ]
+            ],
+            "properties": {
+              "tarball": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "archive_format",
+                  "compression",
+                  "archive_digest",
+                  "read_only"
+                ],
+                "properties": {
+                  "archive_format": {
+                    "enum": [
+                      "tar",
+                      "pax",
+                      "ustar",
+                      "unknown"
+                    ]
+                  },
+                  "compression": {
+                    "enum": [
+                      "none",
+                      "gzip",
+                      "bzip2",
+                      "xz",
+                      "zstd",
+                      "other",
+                      "unknown"
+                    ]
+                  },
+                  "archive_digest": {
+                    "type": "string",
+                    "pattern": "^[a-fA-F0-9]{64}$"
+                  },
+                  "archive_size_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "read_only": {
+                    "const": true
+                  },
+                  "validated": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
           }
         }
       }
