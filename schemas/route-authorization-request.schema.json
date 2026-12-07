@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/unified-agnostic-api/blob/main/schemas/route-authorization-request.schema.json",
+  "title": "UAAPI FSA-bound Route Authorization Request",
+  "description": "A request envelope consumed by an injected verifier for the sole FSA #1011 authorization authority. This schema does not itself grant permission.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "actor_id", "tenant_id", "scope", "route", "method", "target", "mutation_class", "input_digest", "preconditions", "expires_at", "operation_id", "decision_ref"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "actor_id": {"type": "string", "minLength": 1},
+    "tenant_id": {"type": "string", "minLength": 1},
+    "scope": {"type": "string", "minLength": 1},
+    "route": {"type": "string", "minLength": 1},
+    "method": {"enum": ["POST", "PUT", "DELETE"]},
+    "target": {"type": "string", "minLength": 1},
+    "mutation_class": {"type": "string", "minLength": 1},
+    "input_digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "preconditions": {"type": "object"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "operation_id": {"type": "string", "minLength": 1},
+    "decision_ref": {"type": "string", "minLength": 1, "description": "Opaque reference to an existing FSA #1011 decision; never a bearer credential or a locally minted grant."}
+  }
+}
