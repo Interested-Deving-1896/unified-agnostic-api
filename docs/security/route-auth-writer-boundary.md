@@ -21,14 +21,18 @@ UAAPI sends one JSON object on stdin to the configured verifier. The verifier is
 
 ```json
 {
+  "schema_version": "1.0.0",
+  "authority_issue": 1011,
   "authorized": true,
   "decision_ref": "opaque-reference",
   "operation_id": "unique-operation-id",
-  "input_digest": "sha256:<64-lowercase-hex>"
+  "input_digest": "sha256:<64-lowercase-hex>",
+  "expires_at": "2030-01-01T00:00:00Z",
+  "policy_revision": "pinned-policy-revision"
 }
 ```
 
-UAAPI independently compares the returned decision reference, operation ID and input digest with the request. The verifier must not mint grants, widen scope, infer approval, or accept fixtures as live authority evidence. Do not expose the verifier over an unauthenticated network.
+UAAPI independently compares the returned authority issue, decision reference, operation ID, input digest and expiry with the request, and requires a non-empty policy revision. The verifier must not mint grants, widen scope, infer approval, or accept fixtures as live authority evidence. Do not expose the verifier over an unauthenticated network.
 
 ## Known limitations / rollout gate
 
