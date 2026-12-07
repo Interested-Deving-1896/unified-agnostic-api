@@ -14,6 +14,9 @@ auth_check
 body="$(request_body)"
 [[ -z "$body" ]] && { respond_error 400 "empty request body"; exit 0; }
 
+target="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("mountpoint", ""))' "$body")"
+authorize_mutation "$target" "filesystem.mount" "$body" || exit 0
+
 MOUNT_REGISTRY="${UAA_MOUNT_REGISTRY:-/var/uaa-data/mounts.json}"
 mkdir -p "$(dirname "$MOUNT_REGISTRY")"
 [[ -f "$MOUNT_REGISTRY" ]] || echo '{"mounts":[]}' > "$MOUNT_REGISTRY"
