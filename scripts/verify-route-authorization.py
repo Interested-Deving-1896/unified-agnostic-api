@@ -77,11 +77,18 @@ def main():
             "decision_ref": request["decision_ref"],
             "operation_id": request["operation_id"],
             "input_digest": request["input_digest"],
+            "schema_version": "1.0.0",
+            "authority_issue": 1011,
+            "expires_at": request["expires_at"],
         }
+        if not isinstance(result.get("policy_revision"), str) or not result["policy_revision"].strip():
+            return fail("FSA #1011 verifier omitted policy revision")
         if any(result.get(k) != v for k, v in expected.items()):
             return fail("FSA #1011 verifier response is not bound to this exact request")
-        print(json.dumps({"authorized": True, "decision_ref": request["decision_ref"],
-                          "operation_id": request["operation_id"], "input_digest": digest}))
+        print(json.dumps({"schema_version": "1.0.0", "authority_issue": 1011,
+                          "authorized": True, "decision_ref": request["decision_ref"],
+                          "operation_id": request["operation_id"], "input_digest": digest,
+                          "expires_at": request["expires_at"], "policy_revision": result["policy_revision"]}))
         return 0
     except (ValueError, OSError, subprocess.SubprocessError, json.JSONDecodeError) as exc:
         return fail(f"authorization verification failed: {type(exc).__name__}")
