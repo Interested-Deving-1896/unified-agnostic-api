@@ -22,7 +22,7 @@ class RouteAuthorizationTests(unittest.TestCase):
             "#!/usr/bin/env python3\n"
             "import json,sys\n"
             "r=json.load(sys.stdin)\n"
-            "print(json.dumps({'authorized':True,'decision_ref':r['decision_ref'],"
+            "print(json.dumps({'schema_version':'1.0.0','authority_issue':1011,'authorized':True,'decision_ref':r['decision_ref'],"
             "'operation_id':r['operation_id'],'input_digest':r['input_digest'],'expires_at':r['expires_at'],'policy_revision':'fixture-policy'}))\n",
             encoding="utf-8",
         )
@@ -84,7 +84,7 @@ class RouteAuthorizationTests(unittest.TestCase):
             "#!/usr/bin/env python3\n"
             "import json,sys\n"
             "r=json.load(sys.stdin)\n"
-            "print(json.dumps({'authorized':True,'decision_ref':'other',"
+            "print(json.dumps({'schema_version':'1.0.0','authority_issue':1011,'authorized':True,'decision_ref':'other',"
             "'operation_id':r['operation_id'],'input_digest':r['input_digest']}))\n",
             encoding="utf-8",
         )
