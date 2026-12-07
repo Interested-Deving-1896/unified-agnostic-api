@@ -97,7 +97,7 @@ class RouteAuthorizationTests(unittest.TestCase):
         required = set(schema["required"])
         self.assertTrue({
             "actor_id", "tenant_id", "scope", "route", "method", "target",
-            "mutation_class", "input_digest", "preconditions", "expires_at",
+            "mutation_class", "credential_class", "input_digest", "preconditions", "expires_at",
             "operation_id", "decision_ref",
         }.issubset(required))
 
