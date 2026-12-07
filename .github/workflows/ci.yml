@@ -87,6 +87,8 @@ jobs:
         run: find . -name '*.sh' -exec chmod +x {} \;
       - name: Test server containment boundary
         run: bash tests/test-server-containment.sh
+      - name: Test route dispatch security
+        run: bash tests/test-route-dispatch.sh
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
