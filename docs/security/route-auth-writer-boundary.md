@@ -11,7 +11,7 @@ UAAPI authenticates the HTTP caller and constructs an exact operation request. I
 - CGI deployment writes guarded wrappers instead of symlinking raw adapter scripts.
 - The webhook backend is disabled because its method/auth forwarding contract is not verified in this codebase.
 - Mutating adapters call `authorize_mutation` immediately before their local/provider writer: filesystem write/mount, GitHub release creation, clipboard write, browser automation, shell execution, and BOM output-file write.
-- `authorize_mutation` requires exact caller, tenant, scope, route, method, target, mutation class, canonical input digest, preconditions, expiry, one-time operation ID, and opaque FSA decision reference.
+- `authorize_mutation` requires exact caller, tenant, scope, route, method, target, mutation class, credential class, canonical input digest, preconditions, expiry, one-time operation ID, and opaque FSA decision reference.
 - The verifier is injected as an absolute executable via `UAA_AUTHZ_VERIFIER`. Missing verifier, incomplete bindings, expiry, nonzero exit, malformed output, or mismatched decision/digest/operation identity denies the write.
 - GitHub bulk-permissions is now dry-run by default; live permission changes remain blocked until per-repository writer verification and complete paginated inventory are implemented.
 
