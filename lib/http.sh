@@ -62,7 +62,12 @@ authorize_mutation() {
   [[ -n "${UAA_ROUTE_PATH:-}" && -n "${UAA_ROUTE_METHOD:-}" ]] || { respond_error 403 "route identity missing"; return 1; }
   [[ -n "${HTTP_X_FSA_DECISION_REF:-}" && -n "${HTTP_X_OPERATION_ID:-}" ]] || { respond_error 403 "FSA decision reference and operation identity required"; return 1; }
   [[ -n "${UAA_AUTHZ_VERIFIER:-}" && -x "${UAA_AUTHZ_VERIFIER:-}" ]] || { respond_error 503 "FSA #1011 verifier is unavailable"; return 1; }
-  printf '%s' "$body" | python3 "$REPO_ROOT/scripts/verify-route-authorization.py" --target "$target" --mutation-class "$mutation_class"
+  local verification
+  if ! verification="$(printf '%s' "$body" | python3 "$REPO_ROOT/scripts/verify-route-authorization.py" --target "$target" --mutation-class "$mutation_class" 2>/dev/null)"; then
+    respond_error 403 "FSA #1011 authorization denied"
+    return 1
+  fi
+  return 0
 }
 json_field() {
   local key="$1" json="$2"
