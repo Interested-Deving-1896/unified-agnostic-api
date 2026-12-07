@@ -67,6 +67,7 @@ authorize_mutation() {
     respond_error 403 "FSA #1011 authorization denied"
     return 1
   fi
+  [[ -n "$verification" ]] || { respond_error 403 "FSA #1011 verifier returned no evidence"; return 1; }
   return 0
 }
 json_field() {
