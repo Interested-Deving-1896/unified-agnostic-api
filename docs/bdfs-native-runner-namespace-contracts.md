@@ -1,10 +1,10 @@
 # BDFS-Native Runner Namespace and Lifecycle Contracts
 
-Tracking: [UAAPI #37](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/37) · [Storage profile contracts #39](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/39) · [RAM storage and tier-selection contracts #40](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/40)
+Tracking: [UAAPI #37](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/37) · [Storage profile contracts #39](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/39) · [RAM storage and tier-selection contracts #40](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/40) · [Swap memory contracts #41](https://github.com/Interested-Deving-1896/unified-agnostic-api/issues/41)
 
 ## Purpose
 
-Define provider-neutral contracts for exposing UAAPI as a versioned BDFS blended namespace and consuming it through the BDFS-native runner. The contract family covers Always-On lifecycle, cron job management, architecture profiles, hardware profiles, storage profiles and RAM storage profiles.
+Define provider-neutral contracts for exposing UAAPI as a versioned BDFS blended namespace and consuming it through the BDFS-native runner. The contract family covers Always-On lifecycle, cron job management, architecture profiles, hardware profiles, storage profiles, RAM storage profiles and swap-memory/image-source profiles.
 
 UAAPI owns schemas, validation, normalization and conformance. It does not own FSA authorization, a scheduler daemon, a runner supervisor, hardware/storage discovery, fleet inventory, provider mutation or BDFS mount management.
 
@@ -62,6 +62,14 @@ RAM storage profiles describe volatile memory-backed storage, not a RAM allocato
 Always-On selection uses the `storage-selection-policy.schema.json` versioned deterministic policy over eligible profiles. "Lowest" means the lowest configured eligible tier according to explicit rank/cost/latency/capability constraints, not smallest capacity or least-safe storage. RAM is eligible only when the workload explicitly accepts volatile, non-durable storage and capacity/headroom/visibility/lifecycle constraints pass. Do not make RAM the unconditional default.
 
 Each policy tier declares eligible evidence provenance states separately from profile freshness; a fresh profile is not automatically trusted merely because it is recent. Fallback/chain order and triggers must be explicitly declared. Contracts describe eligibility, thresholds, hysteresis, transition identity, data semantics, evidence, cleanup and recovery. A policy must never silently downgrade required durability or consistency; if no eligible profile satisfies requirements, report unavailable/fail closed. A contract or transition plan does not allocate, provision, mount, copy, evict, delete or authorize any storage operation. FSA owns selection orchestration and authorization; BDFS owns storage operations; UAAPI owns schema and conformance only.
+
+## Swap memory and image-source contracts
+
+The shared `swap-memory-profile.schema.json` defines the Agnostic Swap Memory Engine and its four subengines. Swap File and Swap Partition are active-swap backing types only when compatibility, availability, activation and provenance evidence support the claim. Swap-file profiles include filesystem support and allocation/fragmentation state; partition profiles include opaque partition reference, partition type, swap-signature state and alignment.
+
+RomFS and TarBall are strictly read-only image sources. RomFS cannot be a writable or active swap target. TarBall describes an archive; archive validation, decompression, extraction and staging are separate explicit capabilities. Neither source may claim active swap, and no implicit conversion/import is permitted. The schema uses a shared role discriminator (active swap backing versus read-only image source) and rejects subengine/role mismatches.
+
+The schema requires explicit non-authority flags: authorization_granted=false, mutation_enabled=false and implicit_conversion=false. Stale/unavailable/unknown states remain representable as evidence, but the FSA consumer fails closed for operational eligibility. Synthetic fixtures for all four subengines and negative role/type/authority cases are under `tests/fixtures/storage/swap-memory/`; `tests/test_swap_memory_contracts.py` validates the JSON Schema Draft 2020-12 and its offline conformance cases.
 
 ## Validation and fixture plan
 
