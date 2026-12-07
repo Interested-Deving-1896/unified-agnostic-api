@@ -10,7 +10,6 @@ import datetime as dt
 import hashlib
 import json
 import os
-import pathlib
 import subprocess
 import sys
 
@@ -65,7 +64,7 @@ def main():
             return fail("decision reference is expired or has no timezone")
         completed = subprocess.run(
             [verifier], input=json.dumps(request, sort_keys=True, separators=(",", ":")),
-            text=True, capture_output=True, timeout=5, check=False,
+            text=True, capture_output=True, timeout=5, check=False,\n            env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C.UTF-8"},
         )
         if completed.returncode != 0:
             return fail("FSA #1011 verifier denied or could not verify the request")
@@ -81,7 +80,7 @@ def main():
             "authority_issue": 1011,
             "expires_at": request["expires_at"],
         }
-        if not isinstance(result.get("policy_revision"), str) or not result["policy_revision"].strip():
+        if type(result.get("authorized")) is not bool or result.get("authorized") is not True:\n            return fail("FSA #1011 verifier did not return an explicit boolean grant")\n        if type(result.get("authority_issue")) is not int or result.get("authority_issue") != 1011:\n            return fail("FSA #1011 verifier authority identity is invalid")\n        if not isinstance(result.get("policy_revision"), str) or not result["policy_revision"].strip():
             return fail("FSA #1011 verifier omitted policy revision")
         if any(result.get(k) != v for k, v in expected.items()):
             return fail("FSA #1011 verifier response is not bound to this exact request")
