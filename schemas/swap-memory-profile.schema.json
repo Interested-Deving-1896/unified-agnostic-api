@@ -1,0 +1,517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://Interested-Deving-1896.github.io/unified-agnostic-api/schemas/swap-memory-profile.schema.json",
+  "title": "UAAPI Agnostic Swap Memory and Image Source Profile",
+  "description": "Shared non-authorizing contract for active swap backings and read-only image sources. No allocation, activation, conversion, mounting or mutation is performed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "revision",
+    "engine_kind",
+    "subengine_kind",
+    "role",
+    "capacity",
+    "priority",
+    "visibility",
+    "availability",
+    "activation",
+    "capabilities",
+    "constraints",
+    "freshness",
+    "provenance",
+    "safety"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,95}$"
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "engine_kind": {
+      "const": "agnostic_swap_memory"
+    },
+    "subengine_kind": {
+      "enum": [
+        "swap_file",
+        "swap_partition",
+        "romfs",
+        "tarball"
+      ]
+    },
+    "role": {
+      "enum": [
+        "active_swap_backing",
+        "read_only_image_source"
+      ]
+    },
+    "capacity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "total_bytes"
+      ],
+      "properties": {
+        "unit": {
+          "const": "bytes"
+        },
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "available_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "used_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "visibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "isolation"
+      ],
+      "properties": {
+        "scope": {
+          "enum": [
+            "host",
+            "guest",
+            "container",
+            "namespace",
+            "unknown"
+          ]
+        },
+        "isolation": {
+          "enum": [
+            "isolated",
+            "shared",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "availability": {
+      "enum": [
+        "available",
+        "unavailable",
+        "unknown",
+        "stale",
+        "unsupported"
+      ]
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "evidence_ref"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "active",
+            "inactive",
+            "not_applicable",
+            "unknown",
+            "unverified"
+          ]
+        },
+        "evidence_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 256
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 100
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "backing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "filesystem_kind",
+            "filesystem_support",
+            "allocation_state"
+          ],
+          "properties": {
+            "filesystem_kind": {
+              "enum": [
+                "ext4",
+                "xfs",
+                "btrfs",
+                "f2fs",
+                "other",
+                "unknown"
+              ]
+            },
+            "filesystem_support": {
+              "enum": [
+                "supported",
+                "unsupported",
+                "unknown"
+              ]
+            },
+            "allocation_state": {
+              "enum": [
+                "preallocated",
+                "non_preallocated",
+                "unknown"
+              ]
+            },
+            "fragmentation_state": {
+              "enum": [
+                "low",
+                "elevated",
+                "unknown"
+              ]
+            },
+            "opaque_filesystem_ref": {
+              "type": "string",
+              "maxLength": 256
+            }
+          }
+        },
+        "partition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "partition_type",
+            "format_state",
+            "alignment_bytes"
+          ],
+          "properties": {
+            "partition_type": {
+              "enum": [
+                "linux_swap",
+                "other",
+                "unknown"
+              ]
+            },
+            "format_state": {
+              "enum": [
+                "swap_signature_present",
+                "not_formatted",
+                "unknown"
+              ]
+            },
+            "alignment_bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "opaque_partition_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        },
+        "romfs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "read_only",
+            "image_digest"
+          ],
+          "properties": {
+            "read_only": {
+              "const": true
+            },
+            "image_digest": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{64}$"
+            },
+            "image_size_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mountable": {
+              "const": false
+            }
+          }
+        },
+        "tarball": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "archive_format",
+            "compression",
+            "archive_digest",
+            "read_only"
+          ],
+          "properties": {
+            "archive_format": {
+              "enum": [
+                "tar",
+                "pax",
+                "ustar",
+                "unknown"
+              ]
+            },
+            "compression": {
+              "enum": [
+                "none",
+                "gzip",
+                "bzip2",
+                "xz",
+                "zstd",
+                "other",
+                "unknown"
+              ]
+            },
+            "archive_digest": {
+              "type": "string",
+              "pattern": "^[a-fA-F0-9]{64}$"
+            },
+            "archive_size_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "read_only": {
+              "const": true
+            },
+            "validated": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "observed_at"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "fresh",
+            "stale",
+            "partial",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_kind",
+        "source_id"
+      ],
+      "properties": {
+        "source_kind": {
+          "enum": [
+            "declared",
+            "observed",
+            "measured",
+            "verified",
+            "synthetic_fixture"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorization_granted",
+        "mutation_enabled",
+        "implicit_conversion"
+      ],
+      "properties": {
+        "authorization_granted": {
+          "const": false
+        },
+        "mutation_enabled": {
+          "const": false
+        },
+        "implicit_conversion": {
+          "const": false
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "subengine_kind": {
+            "const": "swap_file"
+          }
+        },
+        "required": [
+          "subengine_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "role": {
+            "const": "active_swap_backing"
+          },
+          "backing": {
+            "required": [
+              "file"
+            ],
+            "properties": {
+              "file": {
+                "required": [
+                  "filesystem_kind",
+                  "filesystem_support",
+                  "allocation_state"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subengine_kind": {
+            "const": "swap_partition"
+          }
+        },
+        "required": [
+          "subengine_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "role": {
+            "const": "active_swap_backing"
+          },
+          "backing": {
+            "required": [
+              "partition"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subengine_kind": {
+            "const": "romfs"
+          }
+        },
+        "required": [
+          "subengine_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "role": {
+            "const": "read_only_image_source"
+          },
+          "activation": {
+            "properties": {
+              "state": {
+                "const": "not_applicable"
+              }
+            }
+          },
+          "backing": {
+            "required": [
+              "romfs"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "subengine_kind": {
+            "const": "tarball"
+          }
+        },
+        "required": [
+          "subengine_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "role": {
+            "const": "read_only_image_source"
+          },
+          "activation": {
+            "properties": {
+              "state": {
+                "const": "not_applicable"
+              }
+            }
+          },
+          "backing": {
+            "required": [
+              "tarball"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
