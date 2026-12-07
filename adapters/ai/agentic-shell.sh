@@ -66,7 +66,7 @@ if [[ "$EXECUTE" == "true" ]]; then
     exit 0
   fi
   # Require an exact FSA #1011 decision before executing generated shell.
-  authorize_mutation "local-host/shell" "os.shell.execute" "$body" || exit 0
+  authorize_mutation "local-host/shell" "os.shell.execute" "$body" "local-shell-execution" || exit 0
   # Execute in sandboxed subshell with 10s timeout
   EXEC_OUT="$(timeout 10 bash -c "$SHELL_CMD" 2>&1 || true)"
   EXEC_EXIT=$?
