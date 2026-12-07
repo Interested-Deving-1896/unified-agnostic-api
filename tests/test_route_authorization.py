@@ -85,7 +85,7 @@ class RouteAuthorizationTests(unittest.TestCase):
             "import json,sys\n"
             "r=json.load(sys.stdin)\n"
             "print(json.dumps({'schema_version':'1.0.0','authority_issue':1011,'authorized':True,'decision_ref':'other',"
-            "'operation_id':r['operation_id'],'input_digest':r['input_digest']}))\n",
+            "'operation_id':r['operation_id'],'input_digest':r['input_digest'],'expires_at':r['expires_at'],'policy_revision':'fixture-policy'}))\n",
             encoding="utf-8",
         )
         self.fake.chmod(0o755)
