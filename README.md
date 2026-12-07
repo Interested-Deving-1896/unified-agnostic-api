@@ -8,7 +8,7 @@ A modular, Bash-based API that exposes filesystem, GitHub, browser, operating-sy
 
 - **One adapter interface:** group related operations behind predictable CLI commands and HTTP routes.
 - **Multiple integration areas:** filesystem operations, GitHub repository and release management, browser automation, OS utilities, and AI helpers.
-- **Flexible HTTP serving:** configure the server to use shell2http, webhook, or CGI.
+- **Flexible HTTP serving:** configure the server to use shell2http or guarded CGI. The webhook backend is disabled until method/auth forwarding is verified.
 - **Declarative routing:** define endpoint paths, methods, scripts, and optional bearer-token authentication in config/routes.yml.
 - **Local-first CLI:** run adapter scripts directly without starting an HTTP server, or proxy commands to a running instance.
 - **Extensible design:** add an adapter script and register its route to expose new functionality.
@@ -105,7 +105,7 @@ curl -X POST http://localhost:8080/api/filesystem/write \
   -d '{"path":"/tmp/example.txt","content":"Hello from UAA"}'
 ~~~
 
-Use a disposable test path when experimenting. Treat this API as a trusted local service unless you have deliberately configured and secured network access; do not expose write, shell, browser-automation, or other sensitive endpoints to an untrusted network.
+Use a disposable test path when experimenting. This illustrative write request will be denied unless a trusted `UAA_AUTHZ_VERIFIER` and a fresh, exact FSA #1011 decision envelope are configured. A bearer token authenticates the caller; it does not authorize the mutation. Treat this API as a trusted local service and do not expose sensitive endpoints to an untrusted network.
 
 ## Configuration
 
@@ -116,10 +116,11 @@ The server and adapters are configured through environment variables and YAML fi
 | Variable | Default | Purpose |
 |---|---|---|
 | `UAA_PORT` | `8080` | Port the server listens on |
-| `UAA_HOST` | `0.0.0.0` | Interface/address the server binds to |
-| `UAA_BACKEND` | `shell2http` | HTTP backend: `shell2http`, `cgi`, or `webhook` |
+| `UAA_HOST` | `127.0.0.1` | Loopback interface; non-loopback binds are refused |
+| `UAA_BACKEND` | `shell2http` | HTTP backend: `shell2http` or `cgi`; `webhook` is disabled |
 | `UAA_LOG` | `info` | Log level: `debug`, `info`, or `warn` |
-| `UAA_AUTH` | unset | Optional bearer token used by protected routes |
+| `UAA_AUTH` | unset | Required bearer token for routes declaring `auth: true` |
+| `UAA_AUTHZ_VERIFIER` | unset | Absolute path to the trusted FSA #1011 verifier; mutation routes deny writes when absent |
 | `UAA_TOGGLES_FILE` | `config/toggles.yml` | Optional path to the feature-toggle configuration file |
 
 `UAA_TOGGLES_FILE` selects the feature-toggle YAML used to filter routes at startup and by adapter toggle helpers. If it is unset, the launcher also accepts the legacy `UAA_TOGGLES` variable; the default is `config/toggles.yml`.
