@@ -57,13 +57,13 @@ PY
 # authorize_mutation is intentionally not an authorization authority. It delegates
 # an exact request envelope to the configured FSA #1011 verifier and fails closed.
 authorize_mutation() {
-  local target="${1:-}" mutation_class="${2:-}" body="${3:-}"
+  local target="${1:-}" mutation_class="${2:-}" body="${3:-}" credential_class="${4:-none}"
   [[ -n "$target" && -n "$mutation_class" ]] || { respond_error 403 "mutation target/class missing"; return 1; }
   [[ -n "${UAA_ROUTE_PATH:-}" && -n "${UAA_ROUTE_METHOD:-}" ]] || { respond_error 403 "route identity missing"; return 1; }
   [[ -n "${HTTP_X_FSA_DECISION_REF:-}" && -n "${HTTP_X_OPERATION_ID:-}" ]] || { respond_error 403 "FSA decision reference and operation identity required"; return 1; }
   [[ -n "${UAA_AUTHZ_VERIFIER:-}" && -x "${UAA_AUTHZ_VERIFIER:-}" ]] || { respond_error 503 "FSA #1011 verifier is unavailable"; return 1; }
   local verification
-  if ! verification="$(printf '%s' "$body" | python3 "$REPO_ROOT/scripts/verify-route-authorization.py" --target "$target" --mutation-class "$mutation_class" 2>/dev/null)"; then
+  if ! verification="$(printf '%s' "$body" | python3 "$REPO_ROOT/scripts/verify-route-authorization.py" --target "$target" --mutation-class "$mutation_class" --credential-class "$credential_class" 2>/dev/null)"; then
     respond_error 403 "FSA #1011 authorization denied"
     return 1
   fi
