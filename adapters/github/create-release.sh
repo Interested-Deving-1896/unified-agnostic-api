@@ -10,11 +10,16 @@ source "$REPO_ROOT/lib/adapter.sh"
 
 auth_check
 
-GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
-[[ -z "$GH_TOKEN" ]] && { respond_error 500 "GH_TOKEN not set"; exit 0; }
+auth_check
 
 body="$(request_body)"
 [[ -z "$body" ]] && { respond_error 400 "empty request body"; exit 0; }
+
+target="$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); print(d.get("repo", "") + "/releases/" + d.get("tag", ""))' "$body")"
+authorize_mutation "$target" "github.release.create" "$body" || exit 0
+
+GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+[[ -z "$GH_TOKEN" ]] && { respond_error 500 "GH_TOKEN not set"; exit 0; }
 
 tmp="$(mktemp)"
 echo "$body" > "$tmp"
