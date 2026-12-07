@@ -23,6 +23,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", required=True)
     parser.add_argument("--mutation-class", required=True)
+    parser.add_argument("--credential-class", default="none")
     args = parser.parse_args()
 
     verifier = os.environ.get("UAA_AUTHZ_VERIFIER", "")
@@ -45,6 +46,7 @@ def main():
             "method": os.environ.get("UAA_ROUTE_METHOD", ""),
             "target": args.target,
             "mutation_class": args.mutation_class,
+            "credential_class": args.credential_class,
             "input_digest": digest,
             "preconditions": preconditions,
             "expires_at": os.environ.get("HTTP_X_FSA_EXPIRES_AT", ""),
@@ -52,7 +54,7 @@ def main():
             "decision_ref": os.environ.get("HTTP_X_FSA_DECISION_REF", ""),
         }
         required = ("actor_id", "tenant_id", "scope", "route", "method",
-                    "target", "mutation_class", "expires_at", "operation_id", "decision_ref")
+                    "target", "mutation_class", "credential_class", "expires_at", "operation_id", "decision_ref")
         if any(not isinstance(request[k], str) or not request[k].strip() for k in required):
             return fail("mutation request is missing required binding fields")
         if request["method"] not in {"POST", "PUT", "DELETE"}:
