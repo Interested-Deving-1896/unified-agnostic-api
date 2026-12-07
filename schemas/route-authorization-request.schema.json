@@ -8,7 +8,7 @@
   "required": ["schema_version", "actor_id", "tenant_id", "scope", "route", "method", "target", "mutation_class", "credential_class", "input_digest", "preconditions", "expires_at", "operation_id", "decision_ref"],
   "properties": {
     "schema_version": {"const": "1.0.0"},
-    "actor_id": {"type": "string", "minLength": 1},
+    "actor_id": {"type": "string", "minLength": 1, "description": "Asserted actor identity; the FSA verifier must bind it to a trusted authenticated identity and must not trust this field or an HTTP header alone."},
     "tenant_id": {"type": "string", "minLength": 1},
     "scope": {"type": "string", "minLength": 1},
     "route": {"type": "string", "minLength": 1},
