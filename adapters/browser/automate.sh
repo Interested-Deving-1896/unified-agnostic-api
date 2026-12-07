@@ -19,7 +19,7 @@ echo "$body" > "$tmp"
 
 if command -v node &>/dev/null && [[ -f "$REPO_ROOT/tools/automate.js" ]]; then
   target="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("url", ""))' "$body")"
-  authorize_mutation "$target" "browser.automation" "$body" || exit 0
+  authorize_mutation "$target" "browser.automation" "$body" "browser-session" || exit 0
   result="$(node "$REPO_ROOT/tools/automate.js" "$tmp" 2>/dev/null)"
   rm -f "$tmp"
   printf '%s\n' "$result"
