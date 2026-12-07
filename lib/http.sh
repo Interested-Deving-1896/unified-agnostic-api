@@ -29,7 +29,7 @@ _emit_response() {
   esac
 }
 
-# auth_check validates caller identity only. It never grants mutation permission.
+# auth_check validates possession of the configured bearer credential only. It does not establish a unique human identity or grant mutation permission.
 # Local CLI calls remain local; HTTP calls must carry explicit route metadata.
 auth_check() {
   [[ "${UAA_HTTP_REQUEST:-false}" == "true" ]] || return 0
