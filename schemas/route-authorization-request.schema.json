@@ -5,7 +5,7 @@
   "description": "A request envelope consumed by an injected verifier for the sole FSA #1011 authorization authority. This schema does not itself grant permission.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "actor_id", "tenant_id", "scope", "route", "method", "target", "mutation_class", "input_digest", "preconditions", "expires_at", "operation_id", "decision_ref"],
+  "required": ["schema_version", "actor_id", "tenant_id", "scope", "route", "method", "target", "mutation_class", "credential_class", "input_digest", "preconditions", "expires_at", "operation_id", "decision_ref"],
   "properties": {
     "schema_version": {"const": "1.0.0"},
     "actor_id": {"type": "string", "minLength": 1},
@@ -15,6 +15,7 @@
     "method": {"enum": ["POST", "PUT", "DELETE"]},
     "target": {"type": "string", "minLength": 1},
     "mutation_class": {"type": "string", "minLength": 1},
+    "credential_class": {"type": "string", "minLength": 1, "description": "Credential capability class only; never a credential value or secret reference."},
     "input_digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
     "preconditions": {"type": "object"},
     "expires_at": {"type": "string", "format": "date-time"},
