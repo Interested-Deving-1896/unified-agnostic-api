@@ -9,6 +9,8 @@ source "$REPO_ROOT/lib/adapter.sh"
 auth_check
 
 body="$(request_body)"
+target="local-host/clipboard"
+authorize_mutation "$target" "os.clipboard.write" "$body" || exit 0
 tmp="$(mktemp)"
 echo "$body" > "$tmp"
 text="$(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d.get('text',''))" "$tmp")"
