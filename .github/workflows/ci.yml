@@ -17,6 +17,7 @@ jobs:
     outputs:
       shell: ${{ steps.filter.outputs.shell }}
       config: ${{ steps.filter.outputs.config }}
+      storage: ${{ steps.filter.outputs.storage }}
     steps:
       - uses: actions/checkout@v6
       - uses: dorny/paths-filter@v3
@@ -32,6 +33,11 @@ jobs:
             config:
               - 'config/**'
               - '.github/workflows/**'
+            storage:
+              - 'schemas/**'
+              - 'tests/test_storage_contracts.py'
+              - 'tests/test_swap_memory_contracts.py'
+              - 'tests/fixtures/storage/**'
 
   shellcheck:
     name: ShellCheck
@@ -76,6 +82,23 @@ jobs:
           print(f'All {len(config["routes"])} route scripts present')
           PYEOF
 
+  storage-contract-tests:
+    name: RAM storage and tier-selection contracts
+    needs: changes
+    if: needs.changes.outputs.storage == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Install JSON Schema validator
+        run: python -m pip install --disable-pip-version-check jsonschema
+      - name: Validate RAM and storage-selection schemas
+        run: python tests/test_storage_contracts.py
+      - name: Validate swap-memory subengine schemas and fixtures
+        run: python tests/test_swap_memory_contracts.py
+
   adapter-tests:
     name: Adapter smoke tests
     needs: [shellcheck, validate-config]
@@ -90,7 +113,7 @@ jobs:
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
-          printf '%s\n' "$out" | python3 -c 'import json, sys; d = json.load(sys.stdin); assert d.get("status") == "ok", f"bad status: {d}"'
+          printf '%s\\n' "$out" | python3 -c 'import json, sys; d = json.load(sys.stdin); assert d.get("status") == "ok", f"bad status: {d}"'
           echo "health: ok"
       - name: Test system-info adapter
         run: |
@@ -114,7 +137,7 @@ jobs:
   ci-required:
     name: CI Required
     runs-on: ubuntu-latest
-    needs: [shellcheck, validate-config, adapter-tests]
+    needs: [shellcheck, validate-config, storage-contract-tests, adapter-tests]
     if: always()
     steps:
       - name: Check results
