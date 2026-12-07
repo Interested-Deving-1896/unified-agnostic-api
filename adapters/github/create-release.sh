@@ -10,8 +10,6 @@ source "$REPO_ROOT/lib/adapter.sh"
 
 auth_check
 
-auth_check
-
 body="$(request_body)"
 [[ -z "$body" ]] && { respond_error 400 "empty request body"; exit 0; }
 
