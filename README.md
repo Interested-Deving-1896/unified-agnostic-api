@@ -105,7 +105,7 @@ curl -X POST http://localhost:8080/api/filesystem/write \
   -d '{"path":"/tmp/example.txt","content":"Hello from UAA"}'
 ~~~
 
-Use a disposable test path when experimenting. This illustrative write request will be denied unless a trusted `UAA_AUTHZ_VERIFIER` and a fresh, exact FSA #1011 decision envelope are configured. A bearer token authenticates the caller; it does not authorize the mutation. Treat this API as a trusted local service and do not expose sensitive endpoints to an untrusted network.
+Use a disposable test path when experimenting. This illustrative write request will be denied unless a trusted `UAA_AUTHZ_VERIFIER` and a fresh, exact FSA #1011 decision envelope are configured. The shared bearer token proves possession of the configured client secret; it does not identify a unique human actor or authorize the mutation. The trusted FSA verifier must bind asserted actor/tenant fields to an independent identity source. Treat this API as a trusted local service and do not expose sensitive endpoints to an untrusted network.
 
 ## Configuration
 
