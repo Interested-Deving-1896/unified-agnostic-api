@@ -29,6 +29,12 @@ class CommitChecksTests(unittest.TestCase):
     def test_incomplete_is_unknown(self): self.assertEqual(classify(envelope([check()], complete=False))["state"], "unknown")
     def test_empty_complete_observation_is_no_checks(self): self.assertEqual(classify(envelope([]))["state"], "no_checks_reported")
     def test_empty_incomplete_observation_is_unknown(self): self.assertEqual(classify(envelope([], complete=False))["state"], "unknown")
+    def test_missing_check_collection_is_unknown(self):
+        data = envelope([]); del data["checks"]
+        self.assertEqual(classify(data)["state"], "unknown")
+    def test_missing_freshness_policy_is_unknown(self):
+        data = envelope([]); del data["policy"]["max_age_seconds"]
+        self.assertEqual(classify(data)["state"], "unknown")
     def test_missing_required_check_is_unknown(self):
         result = classify(envelope([check("lint")]))
         self.assertEqual(result["state"], "unknown")
