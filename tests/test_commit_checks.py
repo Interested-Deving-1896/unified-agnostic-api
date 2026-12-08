@@ -24,6 +24,8 @@ class CommitChecksTests(unittest.TestCase):
     def test_all_required_success(self): self.assertEqual(classify(envelope([check()]))["state"], "success")
     def test_required_failure_wins(self): self.assertEqual(classify(envelope([check(conclusion="failure")]))["state"], "failure")
     def test_pending_is_not_success(self): self.assertEqual(classify(envelope([check(status="in_progress", conclusion=None)]))["state"], "pending")
+    def test_legacy_commit_status_success(self): self.assertEqual(classify(envelope([check(status="success", conclusion=None)]))["state"], "success")
+    def test_legacy_commit_status_failure(self): self.assertEqual(classify(envelope([check(status="failure", conclusion=None)]))["state"], "failure")
     def test_incomplete_is_unknown(self): self.assertEqual(classify(envelope([check()], complete=False))["state"], "unknown")
     def test_empty_complete_observation_is_no_checks(self): self.assertEqual(classify(envelope([]))["state"], "no_checks_reported")
     def test_empty_incomplete_observation_is_unknown(self): self.assertEqual(classify(envelope([], complete=False))["state"], "unknown")
