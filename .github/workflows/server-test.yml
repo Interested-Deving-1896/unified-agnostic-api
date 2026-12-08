@@ -32,7 +32,7 @@ jobs:
 
       - name: Install upstream shell2http
         run: |
-          go install github.com/msoap/shell2http@latest
+          go install github.com/msoap/shell2http@v1.18.0
           sudo install "$(go env GOPATH)/bin/shell2http" /usr/local/bin/shell2http
 
       - name: Make scripts executable
@@ -90,7 +90,7 @@ jobs:
 
       - name: Install upstream shell2http
         run: |
-          go install github.com/msoap/shell2http@latest
+          go install github.com/msoap/shell2http@v1.18.0
           sudo install "$(go env GOPATH)/bin/shell2http" /usr/local/bin/shell2http
 
       - name: Generate disposable CI certificate
