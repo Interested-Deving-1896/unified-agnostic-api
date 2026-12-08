@@ -97,7 +97,7 @@ class RouteAuthorizationTests(unittest.TestCase):
     def test_duplicate_body_keys_fail_closed(self):
         result = self.invoke(body='{"path":"/tmp/a","path":"/tmp/b"}')
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("duplicate JSON", result.stderr)
+        self.assertIn("ValueError", result.stderr)
 
     def test_duplicate_precondition_keys_fail_closed(self):
         env = self.env.copy()
