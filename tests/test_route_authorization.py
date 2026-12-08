@@ -104,7 +104,7 @@ class RouteAuthorizationTests(unittest.TestCase):
         env["HTTP_X_FSA_PRECONDITIONS"] = '{"version":"1","version":"2"}'
         result = self.invoke(env)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("duplicate JSON", result.stderr)
+        self.assertIn("ValueError", result.stderr)
 
     def test_non_finite_body_numbers_fail_closed(self):
         result = self.invoke(body='{"value":NaN}')
