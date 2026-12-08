@@ -87,6 +87,8 @@ jobs:
         run: find . -name '*.sh' -exec chmod +x {} \;
       - name: Test server containment boundary
         run: bash tests/test-server-containment.sh
+      - name: Test provider-neutral commit checks classifier
+        run: python3 -m unittest discover -s tests -p "test_commit_checks.py"
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
