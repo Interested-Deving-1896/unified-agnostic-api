@@ -56,15 +56,24 @@ class FsaWriterBoundaryTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def invoke(self, mode="allow", body=None):
-        env = self.env.copy()
-        env["FAKE_FSA_MODE"] = mode
-        payload = body if body is not None else {"value": "fixture"}
-        return subprocess.run(
-            [sys.executable, str(VERIFY), "--target", "fixture://resource/1",
-             "--mutation-class", "resource.write"],
-            input=json.dumps(payload), text=True, capture_output=True,
-            env=env, check=False, timeout=8,
+        fake_source = (
+            "#!/usr/bin/env python3\\n"
+            "import json,sys\\n"
+            "r=json.load(sys.stdin)\\n"
+            "mode=" + json.dumps(mode) + "\\n"
+            "if mode == 'malformed': print('not-json'); sys.exit(0)\\n"
+            "result={'schema_version':'1.0.0','authority_issue':1011,'authorized': mode == 'allow',"
+            "'decision_ref':r['decision_ref'],'operation_id':r['operation_id'],"
+            "'input_digest':r['input_digest'],'expires_at':r['expires_at'],'policy_revision':'fixture-r1'}\\n"
+            "if mode == 'wrong-operation': result['operation_id']='different-operation'\\n"
+            "if mode == 'wrong-digest': result['input_digest']='sha256:'+'0'*64\\n"
+            "if mode == 'wrong-expiry': result['expires_at']='2000-01-01T00:00:00Z'\\n"
+            "print(json.dumps(result))\\n"
         )
+        self.fake.write_text(fake_source, encoding="utf-8")
+        self.fake.chmod(0o755)
+        env = self.env.copy()
+        payload = body if body is not None else {"value": "fixture"}
 
     def guarded_writer(self, mode):
         writes = []
