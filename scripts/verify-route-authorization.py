@@ -53,9 +53,9 @@ def main():
         body = strict_json_loads(raw.decode("utf-8"))
         if not isinstance(body, (dict, list)):
             return fail("mutation input must be a JSON object or array")
-        canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
         digest = "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-        preconditions = json.loads(os.environ.get("HTTP_X_FSA_PRECONDITIONS", "{}"))
+        preconditions = strict_json_loads(os.environ.get("HTTP_X_FSA_PRECONDITIONS", "{}"))
         request = {
             "schema_version": "1.0.0",
             "actor_id": os.environ.get("HTTP_X_CALLER_ID", ""),
