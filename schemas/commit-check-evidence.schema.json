@@ -61,7 +61,8 @@
     "policy": {
       "type": "object",
       "required": [
-        "required_checks"
+        "required_checks",
+        "max_age_seconds"
       ],
       "properties": {
         "required_checks": {
