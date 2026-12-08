@@ -37,3 +37,15 @@ The offline FSA implementation is tracked in [FSA PR #1462](https://github.com/I
 ## Validation
 
 Run `bash tests/test-route-dispatch.sh`, `bash tests/test-server-containment.sh`, and `python -m unittest tests.test_fsa_writer_boundary_adversarial`. The standard PR workflow runs these tests automatically. These tests exercise only local fake adapters and synthetic values.
+
+
+## Strict request canonicalization
+
+The FSA authorization handoff rejects duplicate JSON object keys and non-finite
+numeric constants in both the mutation body and precondition metadata before
+computing the canonical input digest. This prevents two parsers from assigning
+different meanings to the same submitted JSON. The verifier subprocess receives
+a fixed minimal PATH rather than inheriting the caller process PATH. These
+checks are offline and do not establish caller identity; actor and tenant
+values remain assertions until the independently trusted FSA identity binder
+confirms them.
