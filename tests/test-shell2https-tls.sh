@@ -120,6 +120,25 @@ if validate_shell2https_tls >/dev/null 2>&1; then
 fi
 echo "private-key symlink rejected: ok"
 
+# CI runs as an unprivileged account; mode 000 must be rejected as unreadable.
+chmod 000 "$TMP/valid-cert.pem"
+export UAA_TLS_CERT_FILE="$TMP/valid-cert.pem"
+export UAA_TLS_KEY_FILE="$TMP/valid-key.pem"
+if validate_shell2https_tls >/dev/null 2>&1; then
+  echo "unreadable certificate unexpectedly accepted" >&2
+  exit 1
+fi
+chmod 644 "$TMP/valid-cert.pem"
+echo "unreadable certificate rejected: ok"
+
+chmod 000 "$TMP/valid-key.pem"
+if validate_shell2https_tls >/dev/null 2>&1; then
+  echo "unreadable private key unexpectedly accepted" >&2
+  exit 1
+fi
+chmod 600 "$TMP/valid-key.pem"
+echo "unreadable private key rejected: ok"
+
 export UAA_TLS_KEY_FILE="$TMP/valid-key.pem"
 export UAA_TLS_CERT_FILE="$TMP/other-cert.pem"
 if validate_shell2https_tls >/dev/null 2>&1; then
