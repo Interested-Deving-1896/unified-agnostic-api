@@ -66,6 +66,7 @@ class FsaWriterBoundaryTests(unittest.TestCase):
 
     def write_fake_verifier(self, mode):
         source = (
+            "#!/usr/bin/env python3\\n"
             "import json,sys\nr=json.load(sys.stdin)\n"
             f"mode={json.dumps(mode)}\n"
             "if mode == 'malformed': print('not-json'); raise SystemExit(0)\n"
