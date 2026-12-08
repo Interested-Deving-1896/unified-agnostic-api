@@ -19,7 +19,7 @@ UAAPI validates possession of a configured shared bearer credential and construc
 
 FSA #1011 remains the only authorization authority. The FSA verifier must resolve the opaque decision reference against current authority evidence, validate the signed receipt and policy revision, bind the exact request, independently bind asserted actor/tenant values to trusted authentication evidence, and atomically reject reused operation IDs. It must recheck this decision at the actual writer boundary.
 
-The offline FSA implementation is tracked in [FSA PR #1462 follow-up](https://github.com/Interested-Deving-1896/fork-sync-all/pull/1462) and its dedicated follow-up PR. It defines pluggable decision-resolution, identity-binding, signature-verification and replay-store interfaces. Its included HMAC-SHA256 key and process-local replay store are synthetic fixtures only; they are not production trust roots, asymmetric signature validation, durable replay protection or live authority lookup. UAAPI must treat the FSA verifier as unavailable until those production adapters are separately reviewed and activated.
+The offline FSA implementation is tracked in [FSA PR #1462](https://github.com/Interested-Deving-1896/fork-sync-all/pull/1462). It defines pluggable decision-resolution, identity-binding, signature-verification and replay-store interfaces. Its included HMAC-SHA256 key and process-local replay store are synthetic fixtures only; they are not production trust roots, asymmetric signature validation, durable replay protection or live authority lookup. UAAPI must treat the FSA verifier as unavailable until those production adapters are separately reviewed and activated.
 
 ## Adversarial handoff tests
 
