@@ -65,6 +65,8 @@ if [[ "$EXECUTE" == "true" ]]; then
     respond_json 200 "{\"command\":$(python3 -c "import json,sys; print(json.dumps(sys.argv[1]))" "$SHELL_CMD"),\"executed\":false,\"reason\":\"UAA_SHELL_EXEC_ENABLED not set\"}"
     exit 0
   fi
+  # Require an exact FSA #1011 decision before executing generated shell.
+  authorize_mutation "local-host/shell" "os.shell.execute" "$body" "local-shell-execution" || exit 0
   # Execute in sandboxed subshell with 10s timeout
   EXEC_OUT="$(timeout 10 bash -c "$SHELL_CMD" 2>&1 || true)"
   EXEC_EXIT=$?

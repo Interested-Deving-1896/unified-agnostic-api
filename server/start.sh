@@ -70,7 +70,7 @@ case "$UAA_HOST" in
     ;;
 esac
 
-export UAA_PORT UAA_HOST UAA_LOG REPO_ROOT
+export UAA_PORT UAA_HOST UAA_LOG UAA_BACKEND REPO_ROOT
 
 # Wire shared.sh toggle system — point at config/toggles.yml if it exists
 [[ -f "$UAA_TOGGLES_FILE" ]] && export UAA_TOGGLES_FILE || unset UAA_TOGGLES_FILE

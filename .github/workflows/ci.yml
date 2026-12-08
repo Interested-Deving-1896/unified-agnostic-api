@@ -87,6 +87,12 @@ jobs:
         run: find . -name '*.sh' -exec chmod +x {} \;
       - name: Test server containment boundary
         run: bash tests/test-server-containment.sh
+      - name: Test route dispatch security
+        run: bash tests/test-route-dispatch.sh
+      - name: Test FSA authorization contract
+        run: python3 tests/test_route_authorization.py
+      - name: Test adversarial FSA writer-boundary handoff
+        run: python3 tests/test_fsa_writer_boundary_adversarial.py
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
