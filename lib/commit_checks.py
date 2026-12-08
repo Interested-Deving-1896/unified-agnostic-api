@@ -40,7 +40,7 @@ def classify(evidence: dict[str, Any], *, now: str | None = None) -> dict[str, A
     repo = evidence.get("repository") or {}
     sha = str(evidence.get("commit_sha") or "").lower()
     observation = evidence.get("observation") or {}
-    checks = evidence.get("checks") or []
+    checks = evidence.get("checks")
     policy = evidence.get("policy") or {}
     result = {
         "schema_version": "1.0", "repository": repo, "commit_sha": sha,
@@ -60,16 +60,17 @@ def classify(evidence: dict[str, Any], *, now: str | None = None) -> dict[str, A
     if observed_at is None:
         result["reason_codes"] = ["observation_timestamp_missing_or_invalid"]; return result
     max_age = policy.get("max_age_seconds")
-    if max_age is not None:
-        try: max_age = int(max_age)
-        except (TypeError, ValueError):
-            result["reason_codes"] = ["invalid_freshness_policy"]; return result
-        age = (evaluated_at - observed_at).total_seconds()
-        if age < 0 or age > max_age:
-            result["reason_codes"] = ["observation_stale_or_future_dated"]; return result
+    if max_age is None:
+        result["reason_codes"] = ["freshness_policy_missing"]; return result
+    try: max_age = int(max_age)
+    except (TypeError, ValueError):
+        result["reason_codes"] = ["invalid_freshness_policy"]; return result
+    age = (evaluated_at - observed_at).total_seconds()
+    if age < 0 or age > max_age:
+        result["reason_codes"] = ["observation_stale_or_future_dated"]; return result
     if not checks:
         result["state"] = "no_checks_reported"
-        result["reason_codes"] = ["complete_observation_contains_no_check_records"]
+        result["reason_codes"] = ["complete_fresh_observation_contains_no_check_records"]
         return result
     for item in checks:
         if not isinstance(item, dict) or not item.get("name"):
