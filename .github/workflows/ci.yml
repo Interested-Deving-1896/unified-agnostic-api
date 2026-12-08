@@ -110,6 +110,12 @@ jobs:
           out=$(bash adapters/meta/list-adapters.sh)
           echo "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['adapters'])>0, 'no adapters'"
           echo "list-adapters: ok"
+      - name: Test SemVer engine
+        run: python3 -m unittest discover -s tests -p 'test_semver.py'
+      - name: Exercise SemVer API adapter
+        run: |
+          out=$(printf '{"operation":"parse","version":"1.2.3"}' | bash adapters/semver/semver.sh)
+          printf '%s\n' "$out" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["status"] == "ok" and d["version"] == "1.2.3"'
 
   ci-required:
     name: CI Required
