@@ -100,7 +100,7 @@ info "  toggles  : $UAA_TOGGLES"
 case "$UAA_BACKEND" in
   shell2http|shell2https)
     if ! command -v shell2http &>/dev/null; then
-      error "shell2http not found. Install: go install github.com/msoap/shell2http@latest"
+      error "shell2http not found. Install pinned upstream v1.18.0: go install github.com/msoap/shell2http@v1.18.0"
       exit 1
     fi
     mapfile -t ROUTE_ARGS < <(routes_to_shell2http_args "$MERGED_ROUTES")
