@@ -45,8 +45,9 @@ class RouteAuthorizationTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def invoke(self, env=None):
-        body = json.dumps({"path": "/tmp/fixture.txt", "content": "fixture"})
+    def invoke(self, env=None, body=None):
+        if body is None:
+            body = json.dumps({"path": "/tmp/fixture.txt", "content": "fixture"})
         return subprocess.run(
             [sys.executable, str(VERIFIER), "--target", "/tmp/fixture.txt",
              "--mutation-class", "filesystem.write"],
@@ -90,6 +91,23 @@ class RouteAuthorizationTests(unittest.TestCase):
         )
         self.fake.chmod(0o755)
         result = self.invoke()
+        self.assertNotEqual(result.returncode, 0)
+
+
+    def test_duplicate_body_keys_fail_closed(self):
+        result = self.invoke(body='{"path":"/tmp/a","path":"/tmp/b"}')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("duplicate JSON", result.stderr)
+
+    def test_duplicate_precondition_keys_fail_closed(self):
+        env = self.env.copy()
+        env["HTTP_X_FSA_PRECONDITIONS"] = '{"version":"1","version":"2"}'
+        result = self.invoke(env)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("duplicate JSON", result.stderr)
+
+    def test_non_finite_body_numbers_fail_closed(self):
+        result = self.invoke(body='{"value":NaN}')
         self.assertNotEqual(result.returncode, 0)
 
     def test_schema_declares_all_binding_fields(self):
