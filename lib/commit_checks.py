@@ -24,7 +24,7 @@ def _outcome(check: dict[str, Any], allowed_neutral: set[str]) -> str:
     conclusion = str(check.get("conclusion") or "").lower()
     if status in PENDING:
         return "pending"
-    value = conclusion or (status if status == "completed" else "")
+    value = conclusion or status
     if value in {"success", "successful"}: return "success"
     if value in FAILURES: return "failure"
     if value == "cancelled": return "cancelled"
