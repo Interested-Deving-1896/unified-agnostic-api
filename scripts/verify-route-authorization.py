@@ -19,6 +19,25 @@ def fail(message):
     return 1
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _reject_constant(value):
+    raise ValueError("non-finite JSON number is not permitted")
+
+
+def strict_json_loads(value):
+    return json.loads(
+        value, object_pairs_hook=_unique_object, parse_constant=_reject_constant
+    )
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--target", required=True)
@@ -31,7 +50,7 @@ def main():
         return fail("FSA #1011 verifier is unavailable")
     try:
         raw = sys.stdin.buffer.read()
-        body = json.loads(raw.decode("utf-8"))
+        body = strict_json_loads(raw.decode("utf-8"))
         if not isinstance(body, (dict, list)):
             return fail("mutation input must be a JSON object or array")
         canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
@@ -67,7 +86,7 @@ def main():
         completed = subprocess.run(
             [verifier], input=json.dumps(request, sort_keys=True, separators=(",", ":")),
             text=True, capture_output=True, timeout=5, check=False,
-            env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": "C.UTF-8"},
+            env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
         )
         if completed.returncode != 0:
             return fail("FSA #1011 verifier denied or could not verify the request")
