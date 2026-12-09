@@ -22,6 +22,9 @@ class EngineTests(unittest.TestCase):
   self.assertEqual(len(self.store.read_text(encoding="utf-8").splitlines()),1)
  def test_secret_rejection(self):
   with self.assertRaisesRegex(RecallError,"secret-like field"): remember(rec(api_token="never"),self.store,consent=True,authorized_scope=SCOPE)
+ def test_bearer_credential_rejection(self):
+  with self.assertRaisesRegex(RecallError,"secret-like value"):
+   remember(rec(content="Authorization: Bearer abcdefghijklmnopqrstuvwxyz0123456789"),self.store,consent=True,authorized_scope=SCOPE)
  def test_expiry(self):
   remember(rec(expires_at="2000-01-01T00:00:00Z"),self.store,consent=True,authorized_scope=SCOPE)
   self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE),[])
