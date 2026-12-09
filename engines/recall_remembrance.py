@@ -32,6 +32,9 @@ def walk(value, path="$"):
 
 def validate(record):
     if not isinstance(record, dict): raise RecallError("record must be an object")
+    for path, value in walk(record):
+        if SECRET_KEY.search(path): raise RecallError("secret-like field rejected at " + path)
+        if isinstance(value, str) and SECRET_VALUE.search(value): raise RecallError("secret-like value rejected at " + path)
     unknown = sorted(record.keys() - RECORD_FIELDS)
     if unknown: raise RecallError("unsupported record fields: " + ", ".join(unknown))
     required = {"id", "scope", "kind", "content", "classification", "provenance"}
@@ -53,10 +56,6 @@ def validate(record):
     for field in ("created_at", "updated_at", "expires_at"):
         if field in record: parse_timestamp(record[field], field)
     if "observed_at" in provenance: parse_timestamp(provenance["observed_at"], "provenance.observed_at")
-    for path, value in walk(record):
-        if SECRET_KEY.search(path): raise RecallError("secret-like field rejected at " + path)
-        if isinstance(value, str) and SECRET_VALUE.search(value): raise RecallError("secret-like value rejected at " + path)
-
 def events(path):
     if not path.exists(): return []
     result = []
