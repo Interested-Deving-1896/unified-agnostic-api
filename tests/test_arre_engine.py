@@ -45,7 +45,7 @@ class EngineTests(unittest.TestCase):
    remember(rec(unreviewed_payload="ignored"),self.store,consent=True,authorized_scope=SCOPE)
  def test_unknown_provenance_field_rejected(self):
   with self.assertRaisesRegex(RecallError,"unsupported provenance fields"):
-   remember(rec(provenance={"source":"fixture","host_secret_metadata":"ignored"}),self.store,consent=True,authorized_scope=SCOPE)
+   remember(rec(provenance={"source":"fixture","host_label_extra":"ignored"}),self.store,consent=True,authorized_scope=SCOPE)
  def test_tags_must_be_strings(self):
   with self.assertRaisesRegex(RecallError,"tags must be an array"):
    remember(rec(tags=["ok", 7]),self.store,consent=True,authorized_scope=SCOPE)
