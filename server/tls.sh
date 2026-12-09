@@ -71,6 +71,19 @@ validate_shell2https_tls() {
     return 1
   fi
 
+  # OpenSSL hostname checks may fall back to the legacy Common Name when
+  # subjectAltName is absent. Require the SAN extension explicitly so the
+  # configured listener identity is always validated against SAN only.
+  local san_extension
+  san_extension="$(openssl x509 -in "$cert_file" -noout -ext subjectAltName 2>/dev/null)" || {
+    error "TLS certificate must contain a subjectAltName extension"
+    return 1
+  }
+  if ! grep -Fq "X509v3 Subject Alternative Name" <<<"$san_extension"; then
+    error "TLS certificate must contain a subjectAltName extension"
+    return 1
+  fi
+
   if [[ "$server_name" == *:* || "$server_name" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     if ! openssl x509 -in "$cert_file" -noout -checkip "$server_name" >/dev/null 2>&1; then
       error "TLS certificate SAN does not match listener IP $server_name"
