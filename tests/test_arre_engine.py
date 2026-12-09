@@ -1,0 +1,35 @@
+import tempfile, unittest
+from pathlib import Path
+from engines.recall_remembrance import RecallError, remember, recall, forget
+SCOPE="repo:example/project"
+def rec(**kw):
+ d={"id":"r1","scope":SCOPE,"kind":"decision","content":"Keep the API provider-neutral.","classification":"internal","provenance":{"source":"https://example.invalid/decision/1"}}
+ d.update(kw); return d
+class EngineTests(unittest.TestCase):
+ def setUp(self): self.tmp=tempfile.TemporaryDirectory(); self.store=Path(self.tmp.name)/"events.jsonl"
+ def tearDown(self): self.tmp.cleanup()
+ def test_consent_and_exact_scope(self):
+  with self.assertRaisesRegex(RecallError,"consent"): remember(rec(),self.store,consent=False,authorized_scope=SCOPE)
+  with self.assertRaisesRegex(RecallError,"scope"): remember(rec(),self.store,consent=True,authorized_scope="repo:other")
+ def test_roundtrip_and_conflict(self):
+  remember(rec(),self.store,consent=True,authorized_scope=SCOPE)
+  self.assertEqual(len(recall(self.store,scope=SCOPE,authorized_scope=SCOPE)),1)
+  with self.assertRaisesRegex(RecallError,"conflict"): remember(rec(content="different"),self.store,consent=True,authorized_scope=SCOPE)
+ def test_secret_rejection(self):
+  with self.assertRaisesRegex(RecallError,"secret-like field"): remember(rec(api_token="never"),self.store,consent=True,authorized_scope=SCOPE)
+ def test_expiry(self):
+  remember(rec(expires_at="2000-01-01T00:00:00Z"),self.store,consent=True,authorized_scope=SCOPE)
+  self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE),[])
+  self.assertEqual(len(recall(self.store,scope=SCOPE,authorized_scope=SCOPE,include_expired=True)),1)
+ def test_tombstone_and_reuse_block(self):
+  remember(rec(),self.store,consent=True,authorized_scope=SCOPE)
+  forget("r1",self.store,scope=SCOPE,authorized_scope=SCOPE,consent=True)
+  self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE),[])
+  with self.assertRaisesRegex(RecallError,"tombstoned"): remember(rec(),self.store,consent=True,authorized_scope=SCOPE)
+ def test_forget_requires_consent(self):
+  remember(rec(),self.store,consent=True,authorized_scope=SCOPE)
+  with self.assertRaisesRegex(RecallError,"consent"): forget("r1",self.store,scope=SCOPE,authorized_scope=SCOPE,consent=False)
+ def test_corrupt_log_fails_closed(self):
+  self.store.write_text("{broken\n",encoding="utf-8")
+  with self.assertRaisesRegex(RecallError,"corrupt"): recall(self.store,scope=SCOPE,authorized_scope=SCOPE)
+if __name__=="__main__": unittest.main()
