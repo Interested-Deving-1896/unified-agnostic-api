@@ -39,8 +39,8 @@ def validate(record):
     if missing: raise RecallError("missing required fields: " + ", ".join(missing))
     if not all(isinstance(record[k], str) and record[k].strip() for k in ("id", "scope", "content")):
         raise RecallError("id, scope and content must be non-empty strings")
-    if record["kind"] not in KINDS: raise RecallError("unsupported kind")
-    if record["classification"] not in {"public", "internal", "private"}: raise RecallError("unsupported classification")
+    if not isinstance(record["kind"], str) or record["kind"] not in KINDS: raise RecallError("unsupported kind")
+    if not isinstance(record["classification"], str) or record["classification"] not in {"public", "internal", "private"}: raise RecallError("unsupported classification")
     provenance = record["provenance"]
     if not isinstance(provenance, dict) or not isinstance(provenance.get("source"), str) or not provenance["source"].strip():
         raise RecallError("provenance.source is required")
