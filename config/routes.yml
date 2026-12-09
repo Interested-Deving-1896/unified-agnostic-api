@@ -24,6 +24,11 @@ routes:
     script: adapters/meta/list-adapters.sh
     method: GET
 
+  # ── Agnostic Polling Engine ─────────────────────────────────────────────────
+  - path: /api/polling/capabilities
+    script: adapters/polling/capabilities.sh
+    method: GET
+
   # ── Filesystem adapter ─────────────────────────────────────────────────────
   - path: /api/filesystem/ls
     script: adapters/filesystem/ls.sh
