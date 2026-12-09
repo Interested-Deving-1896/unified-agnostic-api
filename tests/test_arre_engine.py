@@ -15,6 +15,11 @@ class EngineTests(unittest.TestCase):
   remember(rec(),self.store,consent=True,authorized_scope=SCOPE)
   self.assertEqual(len(recall(self.store,scope=SCOPE,authorized_scope=SCOPE)),1)
   with self.assertRaisesRegex(RecallError,"conflict"): remember(rec(content="different"),self.store,consent=True,authorized_scope=SCOPE)
+ def test_identical_remember_is_idempotent(self):
+  first=remember(rec(),self.store,consent=True,authorized_scope=SCOPE)
+  second=remember(rec(),self.store,consent=True,authorized_scope=SCOPE)
+  self.assertEqual(first,second)
+  self.assertEqual(len(self.store.read_text(encoding="utf-8").splitlines()),1)
  def test_secret_rejection(self):
   with self.assertRaisesRegex(RecallError,"secret-like field"): remember(rec(api_token="never"),self.store,consent=True,authorized_scope=SCOPE)
  def test_expiry(self):
