@@ -40,4 +40,21 @@ class EngineTests(unittest.TestCase):
  def test_corrupt_log_fails_closed(self):
   self.store.write_text("{broken\n",encoding="utf-8")
   with self.assertRaisesRegex(RecallError,"corrupt"): recall(self.store,scope=SCOPE,authorized_scope=SCOPE)
+ def test_unknown_record_field_rejected(self):
+  with self.assertRaisesRegex(RecallError,"unsupported record fields"):
+   remember(rec(unreviewed_payload="ignored"),self.store,consent=True,authorized_scope=SCOPE)
+ def test_unknown_provenance_field_rejected(self):
+  with self.assertRaisesRegex(RecallError,"unsupported provenance fields"):
+   remember(rec(provenance={"source":"fixture","host_secret_metadata":"ignored"}),self.store,consent=True,authorized_scope=SCOPE)
+ def test_tags_must_be_strings(self):
+  with self.assertRaisesRegex(RecallError,"tags must be an array"):
+   remember(rec(tags=["ok", 7]),self.store,consent=True,authorized_scope=SCOPE)
+ def test_timestamps_must_be_timezone_aware(self):
+  with self.assertRaisesRegex(RecallError,"timezone-aware"):
+   remember(rec(expires_at="2030-01-01T00:00:00"),self.store,consent=True,authorized_scope=SCOPE)
+ def test_tombstone_scope_is_enforced(self):
+  remember(rec(),self.store,consent=True,authorized_scope=SCOPE)
+  forget("r1",self.store,scope=SCOPE,authorized_scope=SCOPE,consent=True)
+  with self.assertRaisesRegex(RecallError,"scope"):
+   forget("r1",self.store,scope="repo:other",authorized_scope="repo:other",consent=True)
 if __name__=="__main__": unittest.main()
