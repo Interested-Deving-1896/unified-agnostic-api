@@ -67,7 +67,13 @@ def remember(record, store, *, consent, authorized_scope):
     if record["scope"] != authorized_scope: raise RecallError("scope authorization denied")
     latest = [e for e in events(store) if e["id"] == record["id"]]
     if latest and latest[-1]["op"] == "forget": raise RecallError("forgotten IDs are tombstoned and cannot be reused")
-    if latest and latest[-1].get("record") != record: raise RecallError("record ID conflict; reconcile is not yet supported")
+    if latest:
+        existing = latest[-1].get("record", {})
+        comparable_existing = {k: v for k, v in existing.items() if k not in {"created_at", "updated_at"}}
+        comparable_new = {k: v for k, v in record.items() if k not in {"created_at", "updated_at"}}
+        if comparable_existing == comparable_new:
+            return existing
+        raise RecallError("record ID conflict; reconcile is not yet supported")
     saved = dict(record); saved.setdefault("created_at", now()); saved["updated_at"] = now()
     append(store, {"op": "remember", "id": saved["id"], "record": saved, "at": now()})
     return saved
