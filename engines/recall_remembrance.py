@@ -55,7 +55,7 @@ def append(path, event):
     fd, temp = tempfile.mkstemp(prefix=".arre-", dir=str(path.parent), text=True)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            for item in all_events: stream.write(json.dumps(item, sort_keys=True, separators=(",", ":")) + "\\n")
+            for item in all_events: stream.write(json.dumps(item, sort_keys=True, separators=(",", ":")) + "\n")
             stream.flush(); os.fsync(stream.fileno())
         os.replace(temp, path)
     finally:
