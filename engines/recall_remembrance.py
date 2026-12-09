@@ -63,7 +63,23 @@ def events(path):
         if not line.strip(): continue
         try: event = json.loads(line)
         except json.JSONDecodeError: raise RecallError(f"corrupt event log at line {number}") from None
-        if not isinstance(event, dict) or "op" not in event or "id" not in event: raise RecallError(f"invalid event at line {number}")
+        if not isinstance(event, dict) or event.get("op") not in {"remember", "forget"}:
+            raise RecallError(f"invalid event operation at line {number}")
+        operation = event["op"]
+        allowed = {"op", "id", "record", "at"} if operation == "remember" else {"op", "id", "scope", "at"}
+        if event.keys() - allowed or not isinstance(event.get("id"), str) or not event["id"].strip():
+            raise RecallError(f"invalid event fields at line {number}")
+        try: parse_timestamp(event.get("at"), "event.at")
+        except RecallError: raise RecallError(f"invalid event timestamp at line {number}") from None
+        if operation == "remember":
+            record = event.get("record")
+            try: validate(record)
+            except (RecallError, TypeError, AttributeError):
+                raise RecallError(f"invalid remembered record at line {number}") from None
+            if record["id"] != event["id"]:
+                raise RecallError(f"event/record ID mismatch at line {number}")
+        elif not isinstance(event.get("scope"), str) or not event["scope"].strip():
+            raise RecallError(f"invalid tombstone scope at line {number}")
         result.append(event)
     return result
 
