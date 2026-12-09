@@ -24,6 +24,13 @@ make_cert valid "DNS:localhost,IP:127.0.0.1"
 make_cert other "DNS:other.invalid"
 make_cert ipv6 "IP:::1"
 
+# A legacy Common-Name-only certificate must not satisfy the SAN contract.
+openssl req -x509 -newkey rsa:2048 -nodes \
+  -keyout "$TMP/cn-only-key.pem" -out "$TMP/cn-only-cert.pem" \
+  -days 2 -subj "/CN=localhost" >/dev/null 2>&1
+chmod 600 "$TMP/cn-only-key.pem"
+
+
 # Generate deterministic validity-window fixtures with a disposable test CA.
 mkdir -p "$TMP/newcerts"
 : > "$TMP/index.txt"
@@ -171,6 +178,27 @@ export UAA_TLS_CERT_FILE="$TMP/ipv6-cert.pem"
 export UAA_TLS_KEY_FILE="$TMP/ipv6-key.pem"
 validate_shell2https_tls
 echo "IPv6 SAN identity accepted: ok"
+
+
+# CN=localhost must not be accepted when subjectAltName is absent.
+export UAA_TLS_SERVER_NAME=localhost
+export UAA_TLS_CERT_FILE="$TMP/cn-only-cert.pem"
+export UAA_TLS_KEY_FILE="$TMP/cn-only-key.pem"
+if validate_shell2https_tls >/dev/null 2>&1; then
+  echo "CN-only certificate unexpectedly accepted" >&2
+  exit 1
+fi
+echo "CN-only certificate without SAN rejected: ok"
+
+# This fixture has CN=localhost but SAN=DNS:other.invalid; SAN is authoritative.
+export UAA_TLS_SERVER_NAME=localhost
+export UAA_TLS_CERT_FILE="$TMP/other-cert.pem"
+export UAA_TLS_KEY_FILE="$TMP/other-key.pem"
+if validate_shell2https_tls >/dev/null 2>&1; then
+  echo "certificate with matching CN but mismatched SAN unexpectedly accepted" >&2
+  exit 1
+fi
+echo "mismatched SAN overrides matching CN: ok"
 
 # The launcher must fail before starting a server when TLS material is absent.
 mkdir -p "$TMP/bin"
