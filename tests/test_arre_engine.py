@@ -62,7 +62,7 @@ class EngineTests(unittest.TestCase):
   with self.assertRaisesRegex(RecallError,"invalid event operation"):
    recall(self.store,scope=SCOPE,authorized_scope=SCOPE)
  def test_non_string_event_operation_fails_closed(self):
-  self.store.write_text('{"op":[],"id":"r1","at":"2026-01-01T00:00:00Z"}\\n',encoding="utf-8")
+  self.store.write_text('{"op":[],"id":"r1","at":"2026-01-01T00:00:00Z"}\n',encoding="utf-8")
   with self.assertRaisesRegex(RecallError,"invalid event operation"):
    recall(self.store,scope=SCOPE,authorized_scope=SCOPE)
  def test_event_record_id_mismatch_fails_closed(self):
