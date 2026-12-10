@@ -42,6 +42,7 @@ Adapters:
   browser       screenshot, scrape, automate
   os            info, processes, clipboard
   ai            complete, shell, bom
+  handoff       validate (offline contract and optional artifact verification)
 
 Options:
   --server URL  Proxy calls to a running uaa server instead of running locally
@@ -164,6 +165,10 @@ case "$ADAPTER" in
         ;;
       *) error "unknown os command: $COMMAND"; exit 1 ;;
     esac
+    ;;
+  handoff)
+    [[ "$COMMAND" == "validate" ]] || { error "unknown handoff command: $COMMAND"; exit 1; }
+    exec python3 "$REPO_ROOT/scripts/agnostic_handoff.py" validate "$@"
     ;;
   ai)
     case "$COMMAND" in
