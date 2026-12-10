@@ -93,10 +93,10 @@
             "consent": {
               "const": true
             }
-          },
-          "additionalProperties": false
+          }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "recall": {
       "allOf": [
@@ -146,10 +146,10 @@
                 }
               }
             }
-          },
-          "additionalProperties": false
+          }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "reconcile": {
       "allOf": [
@@ -177,10 +177,10 @@
             "conflict_policy": {
               "const": "fail"
             }
-          },
-          "additionalProperties": false
+          }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "expire": {
       "allOf": [
@@ -204,10 +204,10 @@
               "type": "boolean",
               "default": true
             }
-          },
-          "additionalProperties": false
+          }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     },
     "forget": {
       "allOf": [
@@ -231,10 +231,10 @@
             "consent": {
               "const": true
             }
-          },
-          "additionalProperties": false
+          }
         }
-      ]
+      ],
+      "unevaluatedProperties": false
     }
   }
 }
