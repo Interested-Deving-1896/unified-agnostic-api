@@ -54,3 +54,18 @@ firmware, or boot operations. The local profile and approval references are
 evidence inputs, not trust anchors. Run only with disposable test artifacts
 and profiles until trusted adapters and policy integrations are independently
 reviewed.
+
+## Disposable repository fixture
+
+The repository includes a non-secret, text-only fixture set under
+`tests/fixtures/agnostic-handoff/`:
+
+- `envelope.json`
+- `artifact.txt`
+- `kport-profile.json`
+
+Use those files with the four local component-script paths above to exercise
+the same handoff ID, declared size/digest, target profile, and allowlisted
+destination end-to-end. The fixture's approval reference is synthetic and
+must never be treated as a real authorization grant. Do not use it for any
+live provider or production operation.
