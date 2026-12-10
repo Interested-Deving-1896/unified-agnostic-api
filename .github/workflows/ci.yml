@@ -119,7 +119,7 @@ jobs:
       - name: Install pinned JSON Schema validator
         run: python3 -m pip install -r requirements-handoff-test.txt
       - name: Run offline contract and artifact tests
-        run: python3 -m unittest discover -s tests -p 'test_agnostic_handoff.py' -v
+        run: python3 -m unittest discover -s tests -p 'test_agnostic_handoff*.py' -v
 
   ci-required:
     name: CI Required
