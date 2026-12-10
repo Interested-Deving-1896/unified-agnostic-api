@@ -1,12 +1,12 @@
 # Agnostic Recall & Remembrance Engine (ARRE)
 
-UAAPI owns the canonical provider-neutral contract. FSA, BDFS and KPort consume it; they must not define competing record formats or registries.
+UAAPI owns the canonical provider-neutral contract. FSA, BDFS and KPort consume it; they must not define competing record formats or registries. The versioned consumer operation proposal is documented in [ARRE v1 consumer contract](arre-v1-consumer-contract.md), with its request envelope in [agnostic-recall-operation.schema.json](../schemas/agnostic-recall-operation.schema.json). The proposal is not yet an accepted release contract.
 
 ## Lifecycle
 - **Remember:** appends a record only with explicit retention consent and exact-scope authorization.
 - **Recall:** read-only; returns only active, unexpired records in the exact authorized scope.
-- **Reconcile:** reserved for a future versioned operation. Conflicting reuse of an ID fails closed rather than overwriting evidence.
-- **Expire:** records with expires_at are hidden by default after expiry.
+- **Reconcile:** the v1 proposal defines compare-and-swap with an expected revision and fail-on-conflict policy. The current JSONL reference backend does not implement it and must report it as unsupported; conflicting reuse of an ID fails closed.
+- **Expire:** records with expires_at are hidden by default after expiry. The v1 proposal adds an explicit, deterministic expire operation using a caller-supplied cutoff; the current reference backend only filters expired records during recall.
 - **Forget:** appends a tombstone. A forgotten ID cannot be reused. Backends must ensure tombstones dominate old snapshots, replicas, indexes and restored backups.
 
 Record kinds distinguish fact, decision, proposal, inference, outcome and unresolved. Each record requires stable ID, scope, classification and provenance source.
