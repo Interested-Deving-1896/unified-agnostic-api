@@ -1,5 +1,6 @@
 import hashlib
 import json
+import subprocess
 import tempfile
 import unittest
 import jsonschema
@@ -63,6 +64,16 @@ class HandoffContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "fixture.bin"; path.write_bytes(b"handoff test payload")
             self.assertEqual(verify_artifact(obj, path)["sha256"], obj["artifact"]["sha256"])
+    def test_cli_validate_entrypoint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            envelope_path = Path(tmp) / "handoff.json"
+            envelope_path.write_text(json.dumps(sample()), encoding="utf-8")
+            cli = Path(__file__).resolve().parents[1] / "cli/uaa.sh"
+            result = subprocess.run(["bash", str(cli), "handoff", "validate", "--envelope", str(envelope_path), "--require-approved"],
+                                    capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('"valid": true', result.stdout)
+
     def test_artifact_size_mismatch_rejected(self):
         obj = sample()
         with tempfile.TemporaryDirectory() as tmp:
