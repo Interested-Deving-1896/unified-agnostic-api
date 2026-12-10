@@ -117,7 +117,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Run offline contract and artifact tests
-        run: python3 -m unittest tests.test_agnostic_handoff -v
+        run: python3 -m unittest discover -s tests -p 'test_agnostic_handoff.py' -v
 
   ci-required:
     name: CI Required
