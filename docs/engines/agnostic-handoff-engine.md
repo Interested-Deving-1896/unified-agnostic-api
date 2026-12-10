@@ -4,6 +4,10 @@
 
 UAAPI owns the provider-neutral v1 envelope and the offline reference validator. The canonical contract is `schemas/agnostic-handoff/v1/handoff.schema.json`; its schema and validator changes are proposed together in this draft PR. Consumers must pin the reviewed commit/schema digest until a versioned release is published.
 
+## Canonical schema revision
+
+Reviewed schema commit: `f65b1fa817ed1caf7f11d2d39d697bc16f626b8d`; schema blob SHA-1: `169b61162e462c17b7e38dd52462bb395c0d775b`. This revision remains proposed on draft PR #51 until merged/released.
+
 ## Runtime surface
 
 - `python3 scripts/agnostic_handoff.py validate --envelope handoff.json` validates a v1 envelope offline.
