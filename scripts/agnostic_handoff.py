@@ -98,11 +98,12 @@ def validate_envelope(data: object, require_approved: bool = False) -> dict:
         _require(auth["decision"] == "approved" and bool(auth.get("approval_ref")), "an approved decision with approval_ref is required")
     if "requirements" in data:
         req = data["requirements"]
-        _require(isinstance(req, dict) and set(req).issubset({"architecture","os_family","minimum_consumer_version","capabilities"}), "requirements has invalid fields")
-        for key in ("architecture","os_family","minimum_consumer_version"):
+        _require(isinstance(req, dict) and set(req).issubset({"architecture","os_family","minimum_consumer_version","kernel_release","kernel_abi","firmware_constraints","hardware_capabilities","capabilities"}), "requirements has invalid fields")
+        for key in ("architecture","os_family","minimum_consumer_version","kernel_release","kernel_abi"):
             if req.get(key) is not None: _nonempty(req[key], f"requirements.{key}")
-        caps = req.get("capabilities", [])
-        _require(isinstance(caps, list) and all(isinstance(x, str) and x.strip() for x in caps) and len(caps) == len(set(caps)), "requirements.capabilities must be unique non-empty strings")
+        for key in ("capabilities", "hardware_capabilities", "firmware_constraints"):
+            caps = req.get(key, [])
+            _require(isinstance(caps, list) and all(isinstance(x, str) and x.strip() for x in caps) and len(caps) == len(set(caps)), f"requirements.{key} must be unique non-empty strings")
     _require(data["state"] in STATES, "invalid lifecycle state")
     _timestamp(data["created_at"], "created_at")
     if data.get("expires_at") is not None:
