@@ -23,7 +23,7 @@ class CrossRepositoryHarnessTests(unittest.TestCase):
             }.items():
                 script = root / name
                 script.write_text(
-                    "import json\\nprint(" + repr(json.dumps(payload)) + ")\\n",
+                    "import json" + chr(10) + "print(" + repr(json.dumps(payload)) + ")" + chr(10),
                     encoding="utf-8",
                 )
                 scripts[name] = script
