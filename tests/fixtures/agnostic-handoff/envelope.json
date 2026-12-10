@@ -1,0 +1,47 @@
+{
+  "schema_id": "org.openos.agnostic-handoff",
+  "schema_version": "1.0.0",
+  "handoff_id": "2d4b8f3e-0a76-4a1f-9a8c-6e2d3b7f5101",
+  "direction": "push",
+  "sender": {
+    "system": "FSA",
+    "engine": "handoff-producer",
+    "provider": "local-fixture"
+  },
+  "recipient": {
+    "system": "BDFS",
+    "engine": "consumer",
+    "provider": "local-fixture"
+  },
+  "artifact": {
+    "name": "ahe-fixture.txt",
+    "media_type": "text/plain",
+    "size_bytes": 45,
+    "sha256": "6cd42568b02a5b48406f0fde6a7ab606d9b2a92458857c30296e432e3ac78685d",
+    "locator": "fixture://local/ahe-fixture.txt"
+  },
+  "provenance": {
+    "source_revision": "fixture-revision-1",
+    "created_by": "uaapi-ahe-integration-fixture"
+  },
+  "authorization": {
+    "decision": "approved",
+    "policy_ref": "fixture-policy-only",
+    "approval_ref": "fixture-approval-only"
+  },
+  "requirements": {
+    "architecture": "x86_64",
+    "os_family": "linux",
+    "minimum_consumer_version": "1.0.0",
+    "kernel_release": "6.12.0",
+    "kernel_abi": "fixture-abi-1",
+    "firmware_constraints": [],
+    "hardware_capabilities": [],
+    "capabilities": [
+      "artifact.read"
+    ]
+  },
+  "state": "pending",
+  "created_at": "2026-12-10T00:00:00Z",
+  "expires_at": "2099-12-31T23:59:59Z"
+}
