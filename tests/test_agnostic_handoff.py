@@ -2,6 +2,7 @@ import hashlib
 import json
 import tempfile
 import unittest
+import jsonschema
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -26,6 +27,13 @@ def sample():
 class HandoffContractTests(unittest.TestCase):
     def test_valid_contract(self):
         self.assertEqual(validate_envelope(sample(), True)["schema_version"], "1.0.0")
+    def test_canonical_json_schema_accepts_fixture(self):
+        schema = json.loads((Path(__file__).resolve().parents[1] / "schemas/agnostic-handoff/v1/handoff.schema.json").read_text())
+        jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker()).validate(sample())
+    def test_canonical_json_schema_rejects_unknown_fields(self):
+        schema = json.loads((Path(__file__).resolve().parents[1] / "schemas/agnostic-handoff/v1/handoff.schema.json").read_text())
+        obj = sample(); obj["unexpected"] = True
+        self.assertFalse(jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker()).is_valid(obj))
     def test_missing_digest_rejected(self):
         obj = sample(); del obj["artifact"]["sha256"]
         with self.assertRaises(HandoffError): validate_envelope(obj)
