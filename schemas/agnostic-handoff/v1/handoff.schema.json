@@ -61,6 +61,10 @@
         "architecture": { "type": ["string", "null"] },
         "os_family": { "type": ["string", "null"] },
         "minimum_consumer_version": { "type": ["string", "null"] },
+        "kernel_release": { "type": ["string", "null"] },
+        "kernel_abi": { "type": ["string", "null"] },
+        "firmware_constraints": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "hardware_capabilities": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
         "capabilities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
       }, "additionalProperties": false
     },
