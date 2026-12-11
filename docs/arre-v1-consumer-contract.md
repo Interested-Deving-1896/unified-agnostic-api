@@ -16,7 +16,7 @@ The operation request envelope is defined by [agnostic-recall-operation.schema.j
 |---|---|---|
 | `remember` | record, explicit consent, authorization | Append a new record. Identical replay may be idempotent; conflicting ID reuse fails closed. |
 | `recall` | exact scope, authorization, optional filters | Read-only; return provenance with each result. Expired records are excluded unless explicitly requested. |
-| `reconcile` | replacement record, expected revision, conflict policy `fail` | Compare-and-swap update only. Never last-write-wins. Unsupported providers return `capability_unsupported`. |
+| `reconcile` | replacement record, expected positive integer revision, conflict policy `fail` | Compare-and-swap update only. Never last-write-wins. Unsupported providers return `capability_unsupported`. |
 | `expire` | exact scope, authorization, timezone-aware `as_of` | Deterministically identify records whose `expires_at <= as_of`. Default is dry-run. Logical expiry must not be confused with physical erasure. |
 | `forget` | record ID, explicit deletion consent, authorization | Append an authoritative tombstone. Tombstones dominate snapshots, replicas and indexes; return propagation status or explicitly report incomplete propagation. |
 
@@ -53,3 +53,4 @@ BDFS must own durable local storage and restore-time tombstone reconciliation. K
 ## Compatibility
 
 Consumers should negotiate `api_version`, inspect provider capabilities, and fail closed on unknown major versions or unsupported operations. Additive optional fields may be accepted only when the schema version explicitly permits them. Breaking changes require a new major contract version and conformance fixtures.
+
