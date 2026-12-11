@@ -92,6 +92,22 @@ class EngineTests(unittest.TestCase):
    remember(rec(**{k:v for k,v in base.items() if k!="owner"}),self.store,consent=True,authorized_scope=SCOPE)
   with self.assertRaisesRegex(RecallError,"confidence"):
    remember(rec(**base),self.store,consent=True,authorized_scope=SCOPE)
+ def test_versioned_retention_expiry_is_enforced(self):
+  versioned=rec(schema_version="arre.record.v1",revision=1,owner={"principal":"user:fixture"},
+   scope_dimensions={"project":"example/project"},
+   retention={"policy":"explicit","consent_recorded_at":"2026-01-01T00:00:00Z","expires_at":"2000-01-01T00:00:00Z"},
+   lifecycle="active",references=[],quality={})
+  remember(versioned,self.store,consent=True,authorized_scope=SCOPE)
+  self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE),[])
+  self.assertEqual(len(recall(self.store,scope=SCOPE,authorized_scope=SCOPE,include_expired=True)),1)
+ def test_non_active_lifecycle_is_not_recalled(self):
+  versioned=rec(schema_version="arre.record.v1",revision=1,owner={"principal":"user:fixture"},
+   scope_dimensions={"project":"example/project"},
+   retention={"policy":"explicit","consent_recorded_at":"2026-01-01T00:00:00Z"},
+   lifecycle="expired",references=[],quality={})
+  remember(versioned,self.store,consent=True,authorized_scope=SCOPE)
+  self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE),[])
+  self.assertEqual(len(recall(self.store,scope=SCOPE,authorized_scope=SCOPE,include_expired=True)),1)
  def test_versioned_scope_dimensions_reject_unknown_or_empty_values(self):
   base={"schema_version":"arre.record.v1","revision":1,"owner":{"principal":"user:fixture"},
    "scope_dimensions":{"project":" "},
@@ -100,4 +116,5 @@ class EngineTests(unittest.TestCase):
   with self.assertRaisesRegex(RecallError,"scope_dimensions"):
    remember(rec(**base),self.store,consent=True,authorized_scope=SCOPE)
 if __name__=="__main__": unittest.main()
+
 
