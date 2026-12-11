@@ -64,7 +64,7 @@ jobs:
       - name: Install JSON Schema validator
         run: python3 -m pip install --disable-pip-version-check jsonschema==4.25.1
       - name: Validate SOGI resource catalogue schema and fixture
-        run: python3 -m unittest tests/test_sogi123_catalog_schema.py
+        run: python3 tests/test_sogi123_catalog_schema.py
       - name: Check all route scripts exist
         run: |
           python3 - config/routes.yml << 'PYEOF'
