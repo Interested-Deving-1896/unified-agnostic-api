@@ -47,6 +47,14 @@ class ArreV1ContractTests(unittest.TestCase):
         self.assertEqual(definition["properties"]["as_of"]["format"], "date-time")
         self.assertIs(definition["properties"]["dry_run"]["default"], True)
 
+    def test_versioned_record_metadata_is_complete_and_typed(self):
+        record = json.loads((ROOT / "schemas/agnostic-recall-record.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(record["properties"]["schema_version"]["const"], "arre.record.v1")
+        required_v1 = set(record["allOf"][0]["then"]["required"])
+        self.assertTrue({"revision", "owner", "scope_dimensions", "retention", "lifecycle", "references", "quality"}.issubset(required_v1))
+        self.assertIn("confidence", record["properties"]["quality"]["properties"])
+        self.assertEqual(record["properties"]["lifecycle"]["enum"], ["active", "expired", "forgotten"])
+
     def test_contract_documents_unsupported_capabilities_and_tombstones(self):
         self.assertIn("capability_unsupported", CONTRACT)
         self.assertIn("backend_incomplete", CONTRACT)
@@ -56,3 +64,4 @@ class ArreV1ContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
