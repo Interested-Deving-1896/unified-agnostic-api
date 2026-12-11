@@ -75,4 +75,29 @@ class EngineTests(unittest.TestCase):
   self.store.write_text('{"op":"forget","id":"r1","scope":"","at":"2026-01-01T00:00:00Z"}\n',encoding="utf-8")
   with self.assertRaisesRegex(RecallError,"tombstone scope"):
    recall(self.store,scope=SCOPE,authorized_scope=SCOPE)
+
+ def test_versioned_record_requires_complete_typed_metadata(self):
+  versioned=rec(schema_version="arre.record.v1",revision=1,owner={"principal":"user:fixture"},
+   scope_dimensions={"project":"example/project"},
+   retention={"policy":"explicit","consent_recorded_at":"2026-01-01T00:00:00Z"},
+   lifecycle="active",references=[{"type":"commit","target":"abc123","relationship":"derived_from"}],
+   quality={"confidence":0.9,"freshness":{"observed_at":"2026-01-01T00:00:00Z"},"completeness":"complete"})
+  self.assertEqual(remember(versioned,self.store,consent=True,authorized_scope=SCOPE)["revision"],1)
+ def test_versioned_record_rejects_missing_owner_or_bad_confidence(self):
+  base={"schema_version":"arre.record.v1","revision":1,"owner":{"principal":"user:fixture"},
+   "scope_dimensions":{"project":"example/project"},
+   "retention":{"policy":"explicit","consent_recorded_at":"2026-01-01T00:00:00Z"},
+   "lifecycle":"active","references":[],"quality":{"confidence":1.5}}
+  with self.assertRaisesRegex(RecallError,"metadata is incomplete"):
+   remember(rec(**{k:v for k,v in base.items() if k!="owner"}),self.store,consent=True,authorized_scope=SCOPE)
+  with self.assertRaisesRegex(RecallError,"confidence"):
+   remember(rec(**base),self.store,consent=True,authorized_scope=SCOPE)
+ def test_versioned_scope_dimensions_reject_unknown_or_empty_values(self):
+  base={"schema_version":"arre.record.v1","revision":1,"owner":{"principal":"user:fixture"},
+   "scope_dimensions":{"project":" "},
+   "retention":{"policy":"explicit","consent_recorded_at":"2026-01-01T00:00:00Z"},
+   "lifecycle":"active","references":[],"quality":{}}
+  with self.assertRaisesRegex(RecallError,"scope_dimensions"):
+   remember(rec(**base),self.store,consent=True,authorized_scope=SCOPE)
 if __name__=="__main__": unittest.main()
+
