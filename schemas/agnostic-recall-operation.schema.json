@@ -171,8 +171,8 @@
               "$ref": "agnostic-recall-record.schema.json"
             },
             "expected_revision": {
-              "type": "string",
-              "minLength": 1
+              "type": "integer",
+              "minimum": 1
             },
             "conflict_policy": {
               "const": "fail"
