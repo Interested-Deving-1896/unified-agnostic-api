@@ -65,6 +65,7 @@ def validate(record):
         parse_timestamp(retention["consent_recorded_at"], "retention.consent_recorded_at")
         if "expires_at" in retention: parse_timestamp(retention["expires_at"], "retention.expires_at")
         if record["lifecycle"] not in {"active", "expired", "forgotten"}: raise RecallError("unsupported lifecycle state")
+        if record["lifecycle"] == "forgotten": raise RecallError("forgotten lifecycle records must be represented by tombstones")
         references = record["references"]
         if not isinstance(references, list): raise RecallError("references must be an array")
         for reference in references:
@@ -162,7 +163,8 @@ def recall(store, *, scope, authorized_scope, include_expired=False):
         if event["op"] != "remember": continue
         record = event["record"]
         if record.get("scope") != scope: continue
-        expiry = record.get("expires_at")
+        if record.get("lifecycle", "active") != "active" and not include_expired: continue
+        expiry = record.get("expires_at") or record.get("retention", {}).get("expires_at")
         if expiry and not include_expired and parse_timestamp(expiry, "expires_at") <= instant: continue
         result.append(record)
     return sorted(result, key=lambda item: (item.get("created_at", ""), item["id"]))
@@ -203,4 +205,5 @@ def main():
         print(json.dumps({"ok": False, "error": str(exc)}), file=sys.stderr); return 2
 
 if __name__ == "__main__": raise SystemExit(main())
+
 
