@@ -69,3 +69,19 @@ the same handoff ID, declared size/digest, target profile, and allowlisted
 destination end-to-end. The fixture's approval reference is synthetic and
 must never be treated as a real authorization grant. Do not use it for any
 live provider or production operation.
+
+## CI cross-repository validation
+
+The pull-request workflow `.github/workflows/agnostic-handoff-cross-repo.yml`
+checks out the UAAPI PR plus the FSA, BDFS, and KPort implementation commits
+at immutable Git commit SHAs. It then invokes the actual four component CLIs
+against the disposable fixture set using the validation-only path. The job
+has `contents: read`, disables persisted checkout credentials, and does not
+enable BDFS staging or provider transfer.
+
+The three component SHAs are intentionally pinned rather than tracking moving
+branches. When any component PR receives a new implementation commit, review
+that exact commit and update the corresponding pin in the workflow before
+treating the cross-repository result as representative of the latest four-PR
+state. A passing result validates the selected code snapshots and disposable
+fixture only; it does not resolve FSA #1011 or #1168 and is not a live transfer.
