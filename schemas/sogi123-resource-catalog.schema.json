@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/unified-agnostic-api/blob/main/schemas/sogi123-resource-catalog.schema.json",
+  "title": "SOGI educational resource catalogue",
+  "description": "Metadata-only catalogue for public educational resources. It contains resource metadata and links, not personal or student data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalogue_id",
+    "observed_at",
+    "resources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "catalogue_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/resource"
+      }
+    }
+  },
+  "$defs": {
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "canonical_url",
+        "publisher",
+        "resource_type",
+        "audiences",
+        "regions",
+        "languages",
+        "license_status",
+        "source_status",
+        "last_checked"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,95}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "canonical_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "resource_type": {
+          "enum": [
+            "teaching_resource",
+            "educator_guidance",
+            "family_information",
+            "research",
+            "policy_reference",
+            "organization_information",
+            "other"
+          ]
+        },
+        "audiences": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "educator",
+              "student",
+              "family_caregiver",
+              "school_leader",
+              "community",
+              "general"
+            ]
+          }
+        },
+        "regions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          }
+        },
+        "languages": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+          }
+        },
+        "published_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "explicit_suitability_note": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Only quote or summarize age/grade suitability when the publisher explicitly states it; otherwise omit."
+        },
+        "license_status": {
+          "enum": [
+            "verified",
+            "not_stated",
+            "restricted",
+            "unknown"
+          ]
+        },
+        "license_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "source_status": {
+          "enum": [
+            "active",
+            "transitioning",
+            "unavailable",
+            "policy_changed",
+            "unknown"
+          ]
+        },
+        "source_status_note": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "last_checked": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "provenance": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "url",
+              "observed_at",
+              "evidence_type"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://"
+              },
+              "observed_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "evidence_type": {
+                "enum": [
+                  "publisher_page",
+                  "publisher_update",
+                  "institutional_research",
+                  "public_policy_statement",
+                  "other"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
