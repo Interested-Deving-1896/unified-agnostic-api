@@ -1,0 +1,64 @@
+name: Agnostic HandOff Cross-Repository Integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/agnostic_handoff_integration.py'
+      - 'scripts/agnostic_handoff.py'
+      - 'tests/fixtures/agnostic-handoff/**'
+      - '.github/workflows/agnostic-handoff-cross-repo.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ahe-cross-repo-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  four-repository-validation:
+    name: Four-repository read-only validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout UAAPI PR
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+
+      - name: Checkout FSA reviewed PR head
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Interested-Deving-1896/fork-sync-all
+          ref: f370fd3a7ea30ef615bb00f4c587df427dbefaf5
+          path: components/fsa
+          persist-credentials: false
+
+      - name: Checkout BDFS reviewed PR head
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Interested-Deving-1896/btrfs-dwarfs-framework
+          ref: bcb52eb275f1591157fadd0d8c277dbb39b43c36
+          path: components/bdfs
+          persist-credentials: false
+
+      - name: Checkout KPort reviewed PR head
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Interested-Deving-1896/KPort
+          ref: 1539a952c0f51b0a15e1886bd8dd83636d72fa45
+          path: components/kport
+          persist-credentials: false
+
+      - name: Run actual four-component integration against disposable fixtures
+        run: |
+          python3 scripts/agnostic_handoff_integration.py \
+            --envelope tests/fixtures/agnostic-handoff/envelope.json \
+            --artifact tests/fixtures/agnostic-handoff/artifact.txt \
+            --profile tests/fixtures/agnostic-handoff/kport-profile.json \
+            --allowed-recipient BDFS/consumer \
+            --uaapi-validator scripts/agnostic_handoff.py \
+            --fsa-planner components/fsa/scripts/agnostic_handoff_plan.py \
+            --kport-compat components/kport/scripts/agnostic_handoff_compat.py \
+            --bdfs-stage components/bdfs/scripts/agnostic_handoff_stage.py

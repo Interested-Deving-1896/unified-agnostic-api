@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/unified-agnostic-api/blob/main/schemas/agnostic-handoff/v1/handoff.schema.json",
+  "title": "Agnostic HandOff Envelope",
+  "description": "Provider-neutral, integrity-checked handoff envelope. Credentials and secret values are explicitly excluded.",
+  "type": "object",
+  "required": ["schema_id", "schema_version", "handoff_id", "direction", "sender", "recipient", "artifact", "provenance", "authorization", "state", "created_at"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_id": { "const": "org.openos.agnostic-handoff" },
+    "schema_version": { "const": "1.0.0" },
+    "handoff_id": { "type": "string", "format": "uuid" },
+    "direction": { "enum": ["push", "pull", "bidirectional"] },
+    "sender": {
+      "type": "object", "required": ["system", "engine"],
+      "properties": {
+        "system": { "type": "string", "minLength": 1 },
+        "engine": { "type": "string", "minLength": 1 },
+        "provider": { "type": ["string", "null"] }
+      }, "additionalProperties": false
+    },
+    "recipient": {
+      "type": "object", "required": ["system", "engine"],
+      "properties": {
+        "system": { "type": "string", "minLength": 1 },
+        "engine": { "type": "string", "minLength": 1 },
+        "provider": { "type": ["string", "null"] }
+      }, "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object", "required": ["name", "media_type", "size_bytes", "sha256", "locator"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "media_type": { "type": "string", "minLength": 1 },
+        "size_bytes": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "locator": { "type": "string", "minLength": 1, "description": "Opaque, access-controlled artifact reference; never embed credentials." },
+        "manifest": { "type": ["string", "null"] }
+      }, "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object", "required": ["source_revision", "created_by"],
+      "properties": {
+        "source_revision": { "type": ["string", "null"] },
+        "created_by": { "type": "string", "minLength": 1 },
+        "build_id": { "type": ["string", "null"] },
+        "attestation_ref": { "type": ["string", "null"] }
+      }, "additionalProperties": false
+    },
+    "authorization": {
+      "type": "object", "required": ["decision", "policy_ref"],
+      "properties": {
+        "decision": { "enum": ["approved", "denied", "read-only"] },
+        "policy_ref": { "type": "string", "minLength": 1 },
+        "approval_ref": { "type": ["string", "null"] }
+      }, "additionalProperties": false
+    },
+    "requirements": {
+      "type": "object",
+      "properties": {
+        "architecture": { "type": ["string", "null"] },
+        "os_family": { "type": ["string", "null"] },
+        "minimum_consumer_version": { "type": ["string", "null"] },
+        "kernel_release": { "type": ["string", "null"] },
+        "kernel_abi": { "type": ["string", "null"] },
+        "firmware_constraints": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "hardware_capabilities": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+        "capabilities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+      }, "additionalProperties": false
+    },
+    "state": { "enum": ["pending", "validated", "staged", "accepted", "rejected", "expired", "failed"] },
+    "created_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": ["string", "null"], "format": "date-time" },
+    "result": {
+      "type": ["object", "null"],
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "verified_sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" }
+      }, "additionalProperties": false
+    }
+  }
+}

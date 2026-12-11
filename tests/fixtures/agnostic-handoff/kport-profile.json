@@ -1,0 +1,13 @@
+{
+  "architecture": "x86_64",
+  "os_family": "linux",
+  "consumer_version": "1.0.0",
+  "kernel_release": "6.12.0",
+  "kernel_abi": "fixture-abi-1",
+  "firmware_constraints": [],
+  "verified_hardware_capabilities": [],
+  "detected_hardware_capabilities": [],
+  "capabilities": [
+    "artifact.read"
+  ]
+}
