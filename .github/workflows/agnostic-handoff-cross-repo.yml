@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           repository: Interested-Deving-1896/fork-sync-all
-          ref: 85021ef2261b29e6f7c1b0020872e69ff0f92948
+          ref: f370fd3a7ea30ef615bb00f4c587df427dbefaf5
           path: components/fsa
           persist-credentials: false
 
