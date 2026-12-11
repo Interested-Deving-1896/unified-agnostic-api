@@ -40,6 +40,8 @@ class ArreV1ContractTests(unittest.TestCase):
         definition = SCHEMA["$defs"]["reconcile"]["allOf"][1]
         self.assertTrue({"record", "expected_revision", "conflict_policy"}.issubset(definition["required"]))
         self.assertEqual(definition["properties"]["conflict_policy"]["const"], "fail")
+        self.assertEqual(definition["properties"]["expected_revision"]["type"], "integer")
+        self.assertEqual(definition["properties"]["expected_revision"]["minimum"], 1)
 
     def test_expiry_requires_explicit_timezone_aware_cutoff(self):
         definition = SCHEMA["$defs"]["expire"]["allOf"][1]
@@ -64,4 +66,5 @@ class ArreV1ContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
