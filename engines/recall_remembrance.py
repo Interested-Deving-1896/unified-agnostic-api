@@ -7,8 +7,10 @@ class RecallError(ValueError): pass
 SECRET_KEY = re.compile(r"(password|passwd|secret|token|api[_-]?key|private[_-]?key|credential)", re.I)
 SECRET_VALUE = re.compile(r"(?i)(gh[pousr]_[A-Za-z0-9_]{20,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|Bearer\s+[A-Za-z0-9._~+/-]{16,})")
 KINDS = {"fact", "decision", "proposal", "inference", "outcome", "unresolved"}
-RECORD_FIELDS = {"id", "scope", "kind", "content", "classification", "provenance", "tags", "created_at", "updated_at", "expires_at"}
+RECORD_FIELDS = {"id", "scope", "kind", "content", "classification", "provenance", "tags", "created_at", "updated_at", "expires_at", "schema_version", "revision", "owner", "scope_dimensions", "retention", "lifecycle", "references", "quality"}
 PROVENANCE_FIELDS = {"source", "observed_at", "commit", "actor", "evidence"}
+SCOPE_DIMENSIONS = {"tenant", "project", "repository", "package", "architecture", "profile", "guest", "environment"}
+REFERENCE_TYPES = {"uri", "record", "commit", "artifact", "issue", "pull_request", "file"}
 
 def now():
     return dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z")
@@ -44,6 +46,46 @@ def validate(record):
         raise RecallError("id, scope and content must be non-empty strings")
     if not isinstance(record["kind"], str) or record["kind"] not in KINDS: raise RecallError("unsupported kind")
     if not isinstance(record["classification"], str) or record["classification"] not in {"public", "internal", "private"}: raise RecallError("unsupported classification")
+    if "schema_version" in record:
+        if record["schema_version"] != "arre.record.v1": raise RecallError("unsupported record schema_version")
+        required_v1 = {"revision", "owner", "scope_dimensions", "retention", "lifecycle", "references", "quality"}
+        if not required_v1.issubset(record): raise RecallError("arre.record.v1 metadata is incomplete")
+        if isinstance(record["revision"], bool) or not isinstance(record["revision"], int) or record["revision"] < 1:
+            raise RecallError("revision must be a positive integer")
+        owner = record["owner"]
+        if not isinstance(owner, dict) or set(owner) - {"principal", "tenant"} or not isinstance(owner.get("principal"), str) or not owner["principal"].strip():
+            raise RecallError("owner.principal is required and owner fields must be supported")
+        dimensions = record["scope_dimensions"]
+        if not isinstance(dimensions, dict) or not dimensions or set(dimensions) - SCOPE_DIMENSIONS or not all(isinstance(v, str) and v.strip() for v in dimensions.values()):
+            raise RecallError("scope_dimensions must contain supported non-empty typed dimensions")
+        retention = record["retention"]
+        if not isinstance(retention, dict) or set(retention) - {"policy", "consent_recorded_at", "expires_at"} or retention.get("policy") not in {"explicit", "ephemeral"}:
+            raise RecallError("retention policy is invalid")
+        if "consent_recorded_at" not in retention: raise RecallError("retention.consent_recorded_at is required")
+        parse_timestamp(retention["consent_recorded_at"], "retention.consent_recorded_at")
+        if "expires_at" in retention: parse_timestamp(retention["expires_at"], "retention.expires_at")
+        if record["lifecycle"] not in {"active", "expired", "forgotten"}: raise RecallError("unsupported lifecycle state")
+        references = record["references"]
+        if not isinstance(references, list): raise RecallError("references must be an array")
+        for reference in references:
+            if not isinstance(reference, dict) or set(reference) - {"type", "target", "relationship"} or reference.get("type") not in REFERENCE_TYPES or not isinstance(reference.get("target"), str) or not reference["target"].strip():
+                raise RecallError("reference must have a supported type and non-empty target")
+            if "relationship" in reference and (not isinstance(reference["relationship"], str) or not reference["relationship"].strip()):
+                raise RecallError("reference relationship must be non-empty")
+        quality = record["quality"]
+        if not isinstance(quality, dict) or set(quality) - {"confidence", "freshness", "completeness"}:
+            raise RecallError("quality metadata is invalid")
+        if "confidence" in quality and (isinstance(quality["confidence"], bool) or not isinstance(quality["confidence"], (int, float)) or not 0 <= quality["confidence"] <= 1):
+            raise RecallError("quality.confidence must be between 0 and 1")
+        if "completeness" in quality and quality["completeness"] not in {"complete", "partial", "unknown"}:
+            raise RecallError("quality.completeness is invalid")
+        if "freshness" in quality:
+            freshness = quality["freshness"]
+            if not isinstance(freshness, dict) or set(freshness) - {"observed_at", "stale_after"} or "observed_at" not in freshness:
+                raise RecallError("quality.freshness requires observed_at")
+            parse_timestamp(freshness["observed_at"], "quality.freshness.observed_at")
+            if "stale_after" in freshness and (not isinstance(freshness["stale_after"], str) or not freshness["stale_after"].startswith("P")):
+                raise RecallError("quality.freshness.stale_after must be an ISO-8601 duration")
     provenance = record["provenance"]
     if not isinstance(provenance, dict) or not isinstance(provenance.get("source"), str) or not provenance["source"].strip():
         raise RecallError("provenance.source is required")
@@ -161,3 +203,4 @@ def main():
         print(json.dumps({"ok": False, "error": str(exc)}), file=sys.stderr); return 2
 
 if __name__ == "__main__": raise SystemExit(main())
+
