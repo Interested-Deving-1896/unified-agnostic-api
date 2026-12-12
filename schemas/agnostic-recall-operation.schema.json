@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/unified-agnostic-api/blob/main/schemas/agnostic-recall-operation.schema.json",
+  "title": "ARRE v1 operation request",
+  "description": "Transport-neutral request envelope. Authorization is an assertion from a trusted caller boundary; providers must independently enforce the resolved principal and exact scope.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/remember"
+    },
+    {
+      "$ref": "#/$defs/recall"
+    },
+    {
+      "$ref": "#/$defs/reconcile"
+    },
+    {
+      "$ref": "#/$defs/expire"
+    },
+    {
+      "$ref": "#/$defs/forget"
+    }
+  ],
+  "$defs": {
+    "base": {
+      "type": "object",
+      "required": [
+        "api_version",
+        "operation",
+        "scope",
+        "authorization"
+      ],
+      "properties": {
+        "api_version": {
+          "const": "arre.v1"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authorization": {
+          "type": "object",
+          "required": [
+            "principal",
+            "decision_id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "principal": {
+              "type": "string",
+              "minLength": 1
+            },
+            "decision_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tenant": {
+              "type": "string",
+              "minLength": 1
+            },
+            "project": {
+              "type": "string",
+              "minLength": 1
+            },
+            "guest": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "remember": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "record",
+            "consent"
+          ],
+          "properties": {
+            "operation": {
+              "const": "remember"
+            },
+            "record": {
+              "$ref": "agnostic-recall-record.schema.json"
+            },
+            "consent": {
+              "const": true
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "recall": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "operation": {
+              "const": "recall"
+            },
+            "filters": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "kind": {
+                  "enum": [
+                    "fact",
+                    "decision",
+                    "proposal",
+                    "inference",
+                    "outcome",
+                    "unresolved"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "created_after": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "created_before": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "include_expired": {
+                  "type": "boolean",
+                  "default": false
+                }
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "reconcile": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "record",
+            "expected_revision",
+            "conflict_policy"
+          ],
+          "properties": {
+            "operation": {
+              "const": "reconcile"
+            },
+            "record": {
+              "$ref": "agnostic-recall-record.schema.json"
+            },
+            "expected_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "conflict_policy": {
+              "const": "fail"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "expire": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "as_of"
+          ],
+          "properties": {
+            "operation": {
+              "const": "expire"
+            },
+            "as_of": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "dry_run": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "forget": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "record_id",
+            "consent"
+          ],
+          "properties": {
+            "operation": {
+              "const": "forget"
+            },
+            "record_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "consent": {
+              "const": true
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}
