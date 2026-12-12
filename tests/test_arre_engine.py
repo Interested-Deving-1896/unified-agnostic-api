@@ -1,4 +1,4 @@
-import tempfile, unittest
+import multiprocessing, tempfile, unittest
 from pathlib import Path
 from engines.recall_remembrance import RecallError, remember, recall, forget, reconcile, expire
 SCOPE="repo:example/project"
@@ -159,6 +159,36 @@ class EngineTests(unittest.TestCase):
    expire(self.store,scope=SCOPE,authorized_scope="repo:other",as_of="2030-01-03T00:00:00Z")
   with self.assertRaisesRegex(RecallError,"timezone-aware"):
    expire(self.store,scope=SCOPE,authorized_scope=SCOPE,as_of="2026-01-03T00:00:00")
+ def test_concurrent_reconcile_allows_only_one_revision_winner(self):
+  import multiprocessing
+  remember(self.versioned(),self.store,consent=True,authorized_scope=SCOPE)
+  context=multiprocessing.get_context("fork")
+  barrier=context.Barrier(2)
+  results=context.Queue()
+  workers=[context.Process(target=_concurrent_reconcile_worker,
+   args=(str(self.store),barrier,results,f"winner-{index}")) for index in range(2)]
+  for worker in workers: worker.start()
+  for worker in workers:
+   worker.join(10)
+   self.assertEqual(worker.exitcode,0)
+  outcomes=[results.get(timeout=2),results.get(timeout=2)]
+  self.assertCountEqual(outcomes,["committed","conflict"])
+  self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE)[0]["revision"],2)
+
+
+def _concurrent_reconcile_worker(store, barrier, results, content):
+ barrier.wait()
+ candidate={"id":"r1","scope":SCOPE,"kind":"decision","content":content,"classification":"internal",
+  "provenance":{"source":"fixture"},"schema_version":"arre.record.v1","revision":2,
+  "owner":{"principal":"user:fixture"},"scope_dimensions":{"project":"example/project"},
+  "retention":{"policy":"explicit","consent_recorded_at":"2026-01-01T00:00:00Z"},
+  "lifecycle":"active","references":[],"quality":{"completeness":"complete"}}
+ try:
+  reconcile(candidate,Path(store),expected_revision=1,conflict_policy="fail",authorized_scope=SCOPE)
+  results.put("committed")
+ except RecallError:
+  results.put("conflict")
+
 if __name__=="__main__": unittest.main()
 
 
