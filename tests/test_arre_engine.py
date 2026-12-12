@@ -154,6 +154,21 @@ class EngineTests(unittest.TestCase):
   self.assertEqual(expire(self.store,scope=SCOPE,authorized_scope=SCOPE,as_of="2030-01-03T00:00:00Z",dry_run=False),["r1"])
   self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE),[])
   self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE,include_expired=True)[0]["lifecycle"],"expired")
+ def test_expired_versioned_record_cannot_be_reconciled_back_to_active(self):
+  remember(self.versioned(),self.store,consent=True,authorized_scope=SCOPE)
+  self.assertEqual(expire(self.store,scope=SCOPE,authorized_scope=SCOPE,
+   as_of="2030-01-03T00:00:00Z",dry_run=False),[])
+  # Explicitly transition a record with a due retention expiry.
+  expired=self.versioned(retention={"policy":"explicit","consent_recorded_at":"2026-01-01T00:00:00Z",
+   "expires_at":"2030-01-02T00:00:00Z"})
+  self.store.unlink()
+  remember(expired,self.store,consent=True,authorized_scope=SCOPE)
+  self.assertEqual(expire(self.store,scope=SCOPE,authorized_scope=SCOPE,
+   as_of="2030-01-03T00:00:00Z",dry_run=False),["r1"])
+  with self.assertRaisesRegex(RecallError,"cannot be reconciled or resurrected"):
+   reconcile(self.versioned(revision=2),self.store,expected_revision=1,
+    conflict_policy="fail",authorized_scope=SCOPE)
+
  def test_expire_requires_exact_scope_and_timezone_aware_time(self):
   with self.assertRaisesRegex(RecallError,"scope"):
    expire(self.store,scope=SCOPE,authorized_scope="repo:other",as_of="2030-01-03T00:00:00Z")
