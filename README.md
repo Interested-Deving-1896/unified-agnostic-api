@@ -210,6 +210,7 @@ The project draws on ideas and patterns from several existing tools and projects
 | Resource | Description |
 |---|---|
 | [Adapter Authoring Guide](docs/adapter-authoring.md) | Adapter script contract, helper functions, route registration, and local testing |
+| [Agnostic Recall & Remembrance Engine](docs/agnostic-recall-remembrance.md) | Opt-in scoped knowledge lifecycle, schema, reference implementation and conformance tests |\n| [ARRE v1 consumer contract](docs/arre-v1-consumer-contract.md) | Versioned operation envelope, lifecycle semantics, provider capabilities and consumer compatibility |
 | [Route manifest](config/routes.yml) | HTTP endpoint paths, methods, adapter scripts, and authentication settings |
 | [CLI](cli/uaa.sh) | Available command groups and command-line dispatch |
 | [Server launcher](server/start.sh) | Server options, backend selection, and environment variables |
