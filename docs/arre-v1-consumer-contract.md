@@ -46,7 +46,7 @@ A provider advertises supported operations and backend properties. An operation 
 
 ## Initial implementation mapping
 
-The current UAAPI JSONL reference backend supports explicit remember, exact-scope recall, expiry filtering and local tombstones. It does **not** yet implement versioned compare-and-swap reconciliation, replica propagation, encryption guarantees, or a production-grade authorization provider. Those capabilities must remain unsupported/unclaimed until implemented and tested.
+The current UAAPI JSONL reference backend supports explicit remember, exact-scope recall, expiry filtering, local tombstones, revision-checked `arre.record.v1` reconciliation, and explicit logical expiry (dry-run by default). Reconciliation checks the expected revision and requires the next sequential revision; however, the current file backend is a single-writer reference implementation and does **not** provide cross-process locking or a distributed atomic-CAS guarantee. Tombstones are local only; replica/index propagation, encryption guarantees, and a production-grade authorization provider remain unsupported/unclaimed. Do not advertise these as production capabilities.
 
 BDFS must own durable local storage and restore-time tombstone reconciliation. KPort must provide complete package/architecture/profile/guest scope and provenance/freshness. FSA must consume the accepted UAAPI contract through the canonical engine manifest and workflow-binding authorities; it must not create a parallel registry or dispatcher.
 
