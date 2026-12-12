@@ -61,7 +61,9 @@ class ArreV1ContractTests(unittest.TestCase):
         self.assertIn("capability_unsupported", CONTRACT)
         self.assertIn("backend_incomplete", CONTRACT)
         self.assertIn("authoritative tombstone journal", CONTRACT)
-        self.assertIn("does **not** provide cross-process locking", CONTRACT)
+        self.assertIn("POSIX `fcntl.flock` sidecar lock", CONTRACT)
+        self.assertIn("not distributed atomic-CAS", CONTRACT)
+        self.assertIn("Expired versioned records cannot be reconciled back to active", CONTRACT)
         self.assertIn("Tombstones are local only", CONTRACT)
 
 
