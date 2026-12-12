@@ -1,6 +1,6 @@
 import tempfile, unittest
 from pathlib import Path
-from engines.recall_remembrance import RecallError, remember, recall, forget
+from engines.recall_remembrance import RecallError, remember, recall, forget, reconcile, expire
 SCOPE="repo:example/project"
 def rec(**kw):
  d={"id":"r1","scope":SCOPE,"kind":"decision","content":"Keep the API provider-neutral.","classification":"internal","provenance":{"source":"https://example.invalid/decision/1"}}
@@ -115,6 +115,50 @@ class EngineTests(unittest.TestCase):
    "lifecycle":"active","references":[],"quality":{}}
   with self.assertRaisesRegex(RecallError,"scope_dimensions"):
    remember(rec(**base),self.store,consent=True,authorized_scope=SCOPE)
-if __name__=="__main__": unittest.main()
+
+ def versioned(self, revision=1, **overrides):
+  value=rec(schema_version="arre.record.v1",revision=revision,owner={"principal":"user:fixture"},
+   scope_dimensions={"project":"example/project"},
+   retention={"policy":"explicit","consent_recorded_at":"2026-01-01T00:00:00Z"},
+   lifecycle="active",references=[],quality={"completeness":"complete"})
+  value.update(overrides)
+  return value
+ def test_reconcile_compare_and_swap_increments_revision(self):
+  first=self.versioned()
+  remember(first,self.store,consent=True,authorized_scope=SCOPE)
+  second=self.versioned(revision=2,content="Updated decision.")
+  updated=reconcile(second,self.store,expected_revision=1,conflict_policy="fail",authorized_scope=SCOPE)
+  self.assertEqual(updated["revision"],2)
+  self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE)[0]["content"],"Updated decision.")
+ def test_reconcile_rejects_stale_expected_revision(self):
+  remember(self.versioned(),self.store,consent=True,authorized_scope=SCOPE)
+  with self.assertRaisesRegex(RecallError,"revision conflict"):
+   reconcile(self.versioned(revision=2),self.store,expected_revision=2,conflict_policy="fail",authorized_scope=SCOPE)
+ def test_reconcile_requires_sequential_revision(self):
+  remember(self.versioned(),self.store,consent=True,authorized_scope=SCOPE)
+  with self.assertRaisesRegex(RecallError,"expected_revision"):
+   reconcile(self.versioned(revision=3),self.store,expected_revision=1,conflict_policy="fail",authorized_scope=SCOPE)
+ def test_reconcile_cannot_cross_scope_or_resurrect_tombstone(self):
+  remember(self.versioned(),self.store,consent=True,authorized_scope=SCOPE)
+  with self.assertRaisesRegex(RecallError,"scope"):
+   reconcile(self.versioned(scope="repo:other",revision=2),self.store,expected_revision=1,conflict_policy="fail",authorized_scope=SCOPE)
+  forget("r1",self.store,scope=SCOPE,authorized_scope=SCOPE,consent=True)
+  with self.assertRaisesRegex(RecallError,"tombstoned"):
+   reconcile(self.versioned(revision=2),self.store,expected_revision=1,conflict_policy="fail",authorized_scope=SCOPE)
+ def test_expire_defaults_to_dry_run_and_uses_explicit_as_of(self):
+  remember(rec(expires_at="2026-01-02T00:00:00Z"),self.store,consent=True,authorized_scope=SCOPE)
+  self.assertEqual(expire(self.store,scope=SCOPE,authorized_scope=SCOPE,as_of="2026-01-03T00:00:00Z"),["r1"])
+  self.assertEqual(len(recall(self.store,scope=SCOPE,authorized_scope=SCOPE)),1)
+ def test_expire_apply_marks_logical_lifecycle(self):
+  remember(rec(expires_at="2026-01-02T00:00:00Z"),self.store,consent=True,authorized_scope=SCOPE)
+  self.assertEqual(expire(self.store,scope=SCOPE,authorized_scope=SCOPE,as_of="2026-01-03T00:00:00Z",dry_run=False),["r1"])
+  self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE),[])
+  self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE,include_expired=True)[0]["lifecycle"],"expired")
+ def test_expire_requires_exact_scope_and_timezone_aware_time(self):
+  with self.assertRaisesRegex(RecallError,"scope"):
+   expire(self.store,scope=SCOPE,authorized_scope="repo:other",as_of="2026-01-03T00:00:00Z")
+  with self.assertRaisesRegex(RecallError,"timezone-aware"):
+   expire(self.store,scope=SCOPE,authorized_scope=SCOPE,as_of="2026-01-03T00:00:00")
+\nif __name__=="__main__": unittest.main()
 
 
