@@ -146,17 +146,17 @@ class EngineTests(unittest.TestCase):
   with self.assertRaisesRegex(RecallError,"tombstoned"):
    reconcile(self.versioned(revision=2),self.store,expected_revision=1,conflict_policy="fail",authorized_scope=SCOPE)
  def test_expire_defaults_to_dry_run_and_uses_explicit_as_of(self):
-  remember(rec(expires_at="2026-01-02T00:00:00Z"),self.store,consent=True,authorized_scope=SCOPE)
-  self.assertEqual(expire(self.store,scope=SCOPE,authorized_scope=SCOPE,as_of="2026-01-03T00:00:00Z"),["r1"])
+  remember(rec(expires_at="2030-01-02T00:00:00Z"),self.store,consent=True,authorized_scope=SCOPE)
+  self.assertEqual(expire(self.store,scope=SCOPE,authorized_scope=SCOPE,as_of="2030-01-03T00:00:00Z"),["r1"])
   self.assertEqual(len(recall(self.store,scope=SCOPE,authorized_scope=SCOPE)),1)
  def test_expire_apply_marks_logical_lifecycle(self):
-  remember(rec(expires_at="2026-01-02T00:00:00Z"),self.store,consent=True,authorized_scope=SCOPE)
-  self.assertEqual(expire(self.store,scope=SCOPE,authorized_scope=SCOPE,as_of="2026-01-03T00:00:00Z",dry_run=False),["r1"])
+  remember(rec(expires_at="2030-01-02T00:00:00Z"),self.store,consent=True,authorized_scope=SCOPE)
+  self.assertEqual(expire(self.store,scope=SCOPE,authorized_scope=SCOPE,as_of="2030-01-03T00:00:00Z",dry_run=False),["r1"])
   self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE),[])
   self.assertEqual(recall(self.store,scope=SCOPE,authorized_scope=SCOPE,include_expired=True)[0]["lifecycle"],"expired")
  def test_expire_requires_exact_scope_and_timezone_aware_time(self):
   with self.assertRaisesRegex(RecallError,"scope"):
-   expire(self.store,scope=SCOPE,authorized_scope="repo:other",as_of="2026-01-03T00:00:00Z")
+   expire(self.store,scope=SCOPE,authorized_scope="repo:other",as_of="2030-01-03T00:00:00Z")
   with self.assertRaisesRegex(RecallError,"timezone-aware"):
    expire(self.store,scope=SCOPE,authorized_scope=SCOPE,as_of="2026-01-03T00:00:00")
 if __name__=="__main__": unittest.main()
