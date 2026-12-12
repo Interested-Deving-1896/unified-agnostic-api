@@ -61,7 +61,8 @@ class ArreV1ContractTests(unittest.TestCase):
         self.assertIn("capability_unsupported", CONTRACT)
         self.assertIn("backend_incomplete", CONTRACT)
         self.assertIn("authoritative tombstone journal", CONTRACT)
-        self.assertIn("does **not** yet implement", CONTRACT)
+        self.assertIn("does **not** provide cross-process locking", CONTRACT)
+        self.assertIn("Tombstones are local only", CONTRACT)
 
 
 if __name__ == "__main__":
