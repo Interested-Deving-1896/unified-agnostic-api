@@ -154,6 +154,63 @@ def remember(record, store, *, consent, authorized_scope):
     append(store, {"op": "remember", "id": saved["id"], "record": saved, "at": now()})
     return saved
 
+def reconcile(record, store, *, expected_revision, conflict_policy, authorized_scope):
+    """Append a versioned compare-and-swap revision; conflicts never overwrite."""
+    validate(record)
+    if record.get("schema_version") != "arre.record.v1":
+        raise RecallError("reconcile requires arre.record.v1")
+    if record["scope"] != authorized_scope:
+        raise RecallError("scope authorization denied")
+    if isinstance(expected_revision, bool) or not isinstance(expected_revision, int) or expected_revision < 1:
+        raise RecallError("expected_revision must be a positive integer")
+    if conflict_policy != "fail":
+        raise RecallError("unsupported conflict policy")
+    history = [e for e in events(store) if e["id"] == record["id"]]
+    if not history or history[-1]["op"] != "remember":
+        raise RecallError("record not found or tombstoned")
+    current = history[-1]["record"]
+    if current.get("scope") != authorized_scope:
+        raise RecallError("scope authorization denied")
+    current_revision = current.get("revision")
+    if current.get("schema_version") != "arre.record.v1" or current_revision != expected_revision:
+        raise RecallError("revision conflict")
+    if record["revision"] != expected_revision + 1:
+        raise RecallError("replacement revision must equal expected_revision + 1")
+    saved = dict(record)
+    saved.setdefault("created_at", current.get("created_at", now()))
+    saved["updated_at"] = now()
+    append(store, {"op": "remember", "id": saved["id"], "record": saved, "at": now()})
+    return saved
+
+
+def expire(store, *, scope, authorized_scope, as_of, dry_run=True):
+    """Return deterministic logical-expiry candidates; mutate only when requested."""
+    if not scope or scope != authorized_scope:
+        raise RecallError("scope authorization denied")
+    instant = parse_timestamp(as_of, "as_of")
+    latest = {}
+    for event in events(store):
+        latest[event["id"]] = event
+    candidates = []
+    for record_id, event in latest.items():
+        if event["op"] != "remember":
+            continue
+        record = event["record"]
+        if record.get("scope") != scope or record.get("lifecycle", "active") != "active":
+            continue
+        expiry = record.get("expires_at") or record.get("retention", {}).get("expires_at")
+        if expiry and parse_timestamp(expiry, "expires_at") <= instant:
+            candidates.append(record)
+    candidates.sort(key=lambda item: item["id"])
+    if not dry_run:
+        for record in candidates:
+            expired = dict(record)
+            expired["lifecycle"] = "expired"
+            expired["updated_at"] = now()
+            append(store, {"op": "remember", "id": expired["id"], "record": expired, "at": now()})
+    return [record["id"] for record in candidates]
+
+
 def recall(store, *, scope, authorized_scope, include_expired=False):
     if not scope or scope != authorized_scope: raise RecallError("scope authorization denied")
     latest = {}
@@ -188,6 +245,8 @@ def main():
     write = sub.add_parser("remember"); write.add_argument("--record", required=True); write.add_argument("--consent", action="store_true")
     read = sub.add_parser("recall"); read.add_argument("--include-expired", action="store_true")
     delete = sub.add_parser("forget"); delete.add_argument("--id", required=True); delete.add_argument("--consent", action="store_true")
+    reconcile_cmd = sub.add_parser("reconcile"); reconcile_cmd.add_argument("--record", required=True); reconcile_cmd.add_argument("--expected-revision", type=int, required=True); reconcile_cmd.add_argument("--conflict-policy", choices=["fail"], default="fail")
+    expire_cmd = sub.add_parser("expire"); expire_cmd.add_argument("--as-of", required=True); expire_cmd.add_argument("--apply", action="store_true")
     args = parser.parse_args()
     if not args.authorized_scope or args.scope != args.authorized_scope: parser.error("scope must exactly match the authorized scope")
     store = Path(args.store)
@@ -197,6 +256,13 @@ def main():
             result = {"ok": True, "record": remember(json.loads(raw), store, consent=args.consent, authorized_scope=args.authorized_scope)}
         elif args.command == "recall":
             result = {"ok": True, "records": recall(store, scope=args.scope, authorized_scope=args.authorized_scope, include_expired=args.include_expired)}
+        elif args.command == "reconcile":
+            raw = Path(args.record[1:]).read_text(encoding="utf-8") if args.record.startswith("@") else args.record
+            updated = reconcile(json.loads(raw), store, expected_revision=args.expected_revision, conflict_policy=args.conflict_policy, authorized_scope=args.authorized_scope)
+            result = {"ok": True, "record": updated}
+        elif args.command == "expire":
+            ids = expire(store, scope=args.scope, authorized_scope=args.authorized_scope, as_of=args.as_of, dry_run=not args.apply)
+            result = {"ok": True, "dry_run": not args.apply, "expired_ids": ids}
         else:
             forget(args.id, store, scope=args.scope, authorized_scope=args.authorized_scope, consent=args.consent)
             result = {"ok": True, "forgotten": args.id}
