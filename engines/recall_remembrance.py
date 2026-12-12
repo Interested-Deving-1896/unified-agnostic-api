@@ -135,6 +135,9 @@ def append(path, event):
             for item in all_events: stream.write(json.dumps(item, sort_keys=True, separators=(",", ":")) + "\n")
             stream.flush(); os.fsync(stream.fileno())
         os.replace(temp, path)
+        directory_fd = os.open(path.parent, os.O_RDONLY)
+        try: os.fsync(directory_fd)
+        finally: os.close(directory_fd)
     finally:
         if os.path.exists(temp): os.unlink(temp)
 
@@ -191,6 +194,8 @@ def reconcile(record, store, *, expected_revision, conflict_policy, authorized_s
     current = history[-1]["record"]
     if current.get("scope") != authorized_scope:
         raise RecallError("scope authorization denied")
+    if current.get("lifecycle", "active") != "active" or record.get("lifecycle", "active") != "active":
+        raise RecallError("non-active lifecycle records cannot be reconciled or resurrected")
     current_revision = current.get("revision")
     if current.get("schema_version") != "arre.record.v1" or current_revision != expected_revision:
         raise RecallError("revision conflict")
