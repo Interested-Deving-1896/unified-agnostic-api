@@ -159,6 +159,6 @@ class EngineTests(unittest.TestCase):
    expire(self.store,scope=SCOPE,authorized_scope="repo:other",as_of="2026-01-03T00:00:00Z")
   with self.assertRaisesRegex(RecallError,"timezone-aware"):
    expire(self.store,scope=SCOPE,authorized_scope=SCOPE,as_of="2026-01-03T00:00:00")
-\nif __name__=="__main__": unittest.main()
+if __name__=="__main__": unittest.main()
 
 
