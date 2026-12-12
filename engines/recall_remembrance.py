@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Opt-in, local-first Agnostic Recall & Remembrance reference engine."""
-import argparse, datetime as dt, json, os, re, sys, tempfile
+import argparse, datetime as dt, functools, inspect, json, os, re, sys, tempfile
 from pathlib import Path
 
 class RecallError(ValueError): pass
@@ -138,6 +138,25 @@ def append(path, event):
     finally:
         if os.path.exists(temp): os.unlink(temp)
 
+def _serialized_store_operation(function):
+    """Serialize local readers/writers across POSIX processes using a sidecar lock.
+
+    This is a single-host filesystem guarantee only; it is not distributed CAS.
+    """
+    @functools.wraps(function)
+    def wrapped(*args, **kwargs):
+        import fcntl
+        bound = inspect.signature(function).bind_partial(*args, **kwargs)
+        store = Path(bound.arguments["store"])
+        store.parent.mkdir(parents=True, exist_ok=True)
+        lock_path = store.with_name(store.name + ".lock")
+        with lock_path.open("a", encoding="utf-8") as lock:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+            return function(*args, **kwargs)
+    return wrapped
+
+
+@_serialized_store_operation
 def remember(record, store, *, consent, authorized_scope):
     if not consent: raise RecallError("explicit retention consent is required")
     validate(record)
@@ -154,6 +173,7 @@ def remember(record, store, *, consent, authorized_scope):
     append(store, {"op": "remember", "id": saved["id"], "record": saved, "at": now()})
     return saved
 
+@_serialized_store_operation
 def reconcile(record, store, *, expected_revision, conflict_policy, authorized_scope):
     """Append a versioned compare-and-swap revision; conflicts never overwrite."""
     validate(record)
@@ -183,6 +203,7 @@ def reconcile(record, store, *, expected_revision, conflict_policy, authorized_s
     return saved
 
 
+@_serialized_store_operation
 def expire(store, *, scope, authorized_scope, as_of, dry_run=True):
     """Return deterministic logical-expiry candidates; mutate only when requested."""
     if not scope or scope != authorized_scope:
@@ -211,6 +232,7 @@ def expire(store, *, scope, authorized_scope, as_of, dry_run=True):
     return [record["id"] for record in candidates]
 
 
+@_serialized_store_operation
 def recall(store, *, scope, authorized_scope, include_expired=False):
     if not scope or scope != authorized_scope: raise RecallError("scope authorization denied")
     latest = {}
@@ -226,6 +248,7 @@ def recall(store, *, scope, authorized_scope, include_expired=False):
         result.append(record)
     return sorted(result, key=lambda item: (item.get("created_at", ""), item["id"]))
 
+@_serialized_store_operation
 def forget(record_id, store, *, scope, authorized_scope, consent):
     if not consent: raise RecallError("explicit deletion consent is required")
     if not record_id or scope != authorized_scope: raise RecallError("scope authorization denied")
