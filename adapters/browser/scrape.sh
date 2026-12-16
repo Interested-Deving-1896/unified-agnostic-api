@@ -92,9 +92,9 @@ with open(sys.argv[2], encoding="utf-8") as stream:
     request = json.load(stream)
 
 def strip_tags(value):
-    value = re.sub(r"<(script|style)\\b[^>]*>.*?</\\1\\s*>", "", value,
+    value = re.sub(r"<(script|style)\b[^>]*>.*?</\1\s*>", "", value,
                    flags=re.DOTALL | re.IGNORECASE)
-    return re.sub(r"\\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value))).strip()
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value))).strip()
 
 fmt = request["format"]
 content = source if fmt == "html" else strip_tags(source)
