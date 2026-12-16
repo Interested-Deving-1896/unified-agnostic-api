@@ -13,9 +13,18 @@ printf '%s' "$body" > "$tmp/request.json"
 
 if ! python3 - "$tmp/request.json" "$tmp/fields.json" <<'PYEOF'
 import json, sys
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+def reject_constant(value):
+    raise ValueError("non-finite JSON number")
 try:
     with open(sys.argv[1], encoding="utf-8") as stream:
-        request = json.load(stream)
+        request = json.load(stream, object_pairs_hook=unique_object, parse_constant=reject_constant)
     if not isinstance(request, dict):
         raise ValueError("request body must be a JSON object")
     url = request.get("url", "")
