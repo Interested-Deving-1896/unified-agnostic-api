@@ -66,19 +66,19 @@ HOST="${fetch_fields[0]}"
 IP="${fetch_fields[1]}"
 SAFE_URL="${fetch_fields[2]}"
 
-# A single DNS-validated IPv4 address is pinned for the connection. No redirects,
-# proxy environment, alternate schemes, or non-HTTPS protocols are accepted.
-if ! curl --noproxy '*' --proto '=https' --resolve "$HOST:443:$IP" \
-  --connect-timeout 5 --max-time 15 --max-filesize 1048576 \
-  --fail --silent --show-error --max-redirs 0 \
-  -A "Mozilla/5.0 (compatible; unified-agnostic-api/1.0)" \
-  -H 'Accept: text/html' -o "$tmp/page.html" "$SAFE_URL" 2>"$tmp/curl.err"; then
-  respond_error 502 "bounded HTTPS fetch failed"
+# The helper enforces the byte ceiling while streaming, including chunked or
+# otherwise length-unknown responses. DNS is pinned; redirects and proxies are off.
+if ! python3 "$REPO_ROOT/scripts/bounded-curl.py" \
+  --output "$tmp/page.html" --stderr "$tmp/curl.err" \
+  --limit 1048576 --timeout 17 -- \
+  curl --noproxy '*' --proto '=https' --resolve "$HOST:443:$IP" \
+    --connect-timeout 5 --max-time 15 --max-filesize 1048576 \
+    --fail --silent --show-error --max-redirs 0 \
+    -A "Mozilla/5.0 (compatible; unified-agnostic-api/1.0)" \
+    -H 'Accept: text/html' -o - "$SAFE_URL"; then
+  respond_error 502 "bounded HTTPS fetch failed or response exceeded 1 MiB"
   exit 0
 fi
-
-size="$(wc -c < "$tmp/page.html" | tr -d ' ')"
-[[ "$size" -le 1048576 ]] || { respond_error 502 "response exceeds 1 MiB limit"; exit 0; }
 
 python3 - "$tmp/page.html" "$tmp/fields.json" "$SAFE_URL" <<'PYEOF'
 import html
@@ -92,9 +92,9 @@ with open(sys.argv[2], encoding="utf-8") as stream:
     request = json.load(stream)
 
 def strip_tags(value):
-    value = re.sub(r"<(script|style)\b[^>]*>.*?</\1\s*>", "", value,
+    value = re.sub(r"<(script|style)\\b[^>]*>.*?</\\1\\s*>", "", value,
                    flags=re.DOTALL | re.IGNORECASE)
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value))).strip()
+    return re.sub(r"\\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", value))).strip()
 
 fmt = request["format"]
 content = source if fmt == "html" else strip_tags(source)
@@ -111,7 +111,8 @@ print(json.dumps({
         "allowlisted_host": True,
         "dns_pinned_ipv4": True,
         "redirects_followed": False,
-        "response_limit_bytes": 1048576
+        "response_limit_bytes": 1048576,
+        "streaming_limit_enforced": True
     }
 }, indent=2))
 PYEOF
