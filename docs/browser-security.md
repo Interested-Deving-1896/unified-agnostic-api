@@ -1,6 +1,6 @@
 # Browser URL and fetch containment
 
-The optional browser-capture routes remain disabled in `config/toggles.yml`. This document describes the additional guard on the simple HTML scraper; it does **not** authorize enabling browser capture, exposing routes, or running a browser.
+The optional browser-capture routes remain disabled in `config/toggles.yml`. This document describes the additional guard on the simple HTML scraper and the fail-closed state of screenshot and automation adapters. It does **not** authorize enabling browser capture, exposing routes, or running a browser.
 
 ## Scraper policy
 
@@ -14,15 +14,21 @@ Before any fetch, `scripts/browser-url-policy.py` requires:
 
 The allowlist is an operator-controlled trust boundary. Do not populate it with user-controlled values or broad wildcard domains. DNS is checked at request time and the chosen address is pinned for the connection to reduce DNS-rebinding risk.
 
+## Screenshot and automation
+
+The screenshot adapter now returns a fail-closed 503 response. It no longer launches Puppeteer, Chromium, or another renderer. This removes the prior unsandboxed Chromium fallback from the active adapter path.
+
+The automation adapter is plan-only. It validates a bounded list of proposed steps and reports `executed: false`; it never invokes Node, Puppeteer, or the browser automation helper.
+
 ## Important limitations
 
-This policy applies only to `adapters/browser/scrape.sh`. It does not constrain browser navigation, subresources, service workers, downloads, or JavaScript execution. The screenshot adapter's Chromium fallback and the automation adapter therefore remain unsafe for activation. No browser sandbox, network namespace, egress firewall, or bounded artifact-reference service is implemented by this change.
+The scraper policy applies only to the simple HTML fetch. It does not constrain browser navigation, subresources, service workers, downloads, or JavaScript execution. No browser sandbox, network namespace, egress firewall, or bounded artifact-reference service is implemented by this change.
 
 The selector field remains descriptive and is not applied by the lightweight parser. The adapter returns this explicitly as `selector_applied: false`.
 
 ## Activation gate
 
-Keep `browser_capture.enabled: false`. Do not enable the routes until all browser engines have an isolated execution boundary, deny-by-default egress policy covering redirects and subresources, strict CPU/memory/time/download/output limits, safe artifact handling, and local-fixture-only integration tests. Authentication and FSA writer authorization are separate requirements; see UAAPI PR #43 and FSA #1011. The offline fake-verifier tests are not production authorization evidence.
+Keep `browser_capture.enabled: false`. Do not enable the routes until any future browser engine has an isolated execution boundary, deny-by-default egress policy covering redirects and subresources, strict CPU/memory/time/download/output limits, safe artifact handling, and local-fixture-only integration tests. Authentication and FSA writer authorization are separate requirements; see UAAPI PR #43 and FSA #1011. The offline fake-verifier tests are not production authorization evidence.
 
 ## Validation
 
