@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import socket
 import subprocess
+import tempfile
 import sys
 import unittest
 
@@ -129,6 +130,26 @@ class BrowserUrlPolicyTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("non-finite", result.stderr)
 
+    def test_bounded_curl_enforces_streaming_byte_limit(self):
+        helper = ROOT / "scripts" / "bounded-curl.py"
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "out.bin"
+            errors = Path(directory) / "err.txt"
+            exact = subprocess.run([
+                sys.executable, str(helper), "--output", str(output),
+                "--stderr", str(errors), "--limit", "8", "--",
+                sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'12345678')"
+            ], capture_output=True, text=True, timeout=5)
+            self.assertEqual(exact.returncode, 0, exact.stderr)
+            self.assertEqual(output.read_bytes(), b"12345678")
+            oversized = subprocess.run([
+                sys.executable, str(helper), "--output", str(output),
+                "--stderr", str(errors), "--limit", "8", "--",
+                sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'1234567890')"
+            ], capture_output=True, text=True, timeout=5)
+            self.assertEqual(oversized.returncode, 3)
+            self.assertLessEqual(output.stat().st_size, 8)
+
     def test_scraper_pins_address_and_disables_redirects(self):
         source = (ROOT / "adapters" / "browser" / "scrape.sh").read_text()
         self.assertIn('--resolve "$HOST:443:$IP"', source)
@@ -136,6 +157,9 @@ class BrowserUrlPolicyTests(unittest.TestCase):
         self.assertIn("--noproxy '*'", source)
         self.assertIn("--max-time 15", source)
         self.assertIn("--max-filesize 1048576", source)
+        self.assertIn("bounded-curl.py", source)
+        self.assertIn("--limit 1048576", source)
+        self.assertIn("streaming_limit_enforced", source)
         self.assertNotIn("curl -sfL", source)
 
     def test_screenshot_adapter_fails_closed_without_launching_browser(self):
