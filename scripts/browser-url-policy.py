@@ -23,7 +23,22 @@ def _allowed_hosts(value: str) -> set[str]:
     return hosts
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _reject_constant(value):
+    raise ValueError(f"non-finite JSON number: {value}")
+
+
 def validate_url(raw_url: str, allowed_hosts: set[str], resolver=None) -> dict:
+    if not allowed_hosts:
+        raise ValueError("UAA_BROWSER_ALLOWED_HOSTS is required")
     if not isinstance(raw_url, str) or not raw_url or len(raw_url) > 2048:
         raise ValueError("URL is missing or exceeds 2048 characters")
     if any(ord(ch) < 0x20 or ord(ch) == 0x7f for ch in raw_url):
@@ -54,12 +69,10 @@ def validate_url(raw_url: str, allowed_hosts: set[str], resolver=None) -> dict:
         pass
     else:
         raise ValueError("IP-literal URLs are not permitted")
-    if not allowed_hosts:
-        raise ValueError("UAA_BROWSER_ALLOWED_HOSTS is required")
 
     lookup = resolver or socket.getaddrinfo
     try:
-        records = lookup(host, 443, type=socket.SOCK_STREAM)
+        records = lookup(host, 443, family=socket.AF_INET, type=socket.SOCK_STREAM)
     except OSError as exc:
         raise ValueError("hostname resolution failed") from exc
 
@@ -70,7 +83,6 @@ def validate_url(raw_url: str, allowed_hosts: set[str], resolver=None) -> dict:
             parsed_ip = ipaddress.ip_address(address)
         except ValueError as exc:
             raise ValueError("DNS returned an invalid address") from exc
-        # Reject any non-global answer, not merely the address eventually pinned.
         if not isinstance(parsed_ip, ipaddress.IPv4Address) or not parsed_ip.is_global:
             raise ValueError("DNS returned a non-public or unsupported address")
         if address not in ipv4:
@@ -84,12 +96,15 @@ def validate_url(raw_url: str, allowed_hosts: set[str], resolver=None) -> dict:
 
 def main() -> int:
     try:
-        request = json.load(sys.stdin)
+        request = json.load(sys.stdin, object_pairs_hook=_unique_object,
+                            parse_constant=_reject_constant)
+        if not isinstance(request, dict):
+            raise ValueError("request must be a JSON object")
         allowed = _allowed_hosts(os.environ.get("UAA_BROWSER_ALLOWED_HOSTS", ""))
         result = validate_url(request.get("url"), allowed)
         print(json.dumps(result, separators=(",", ":")))
         return 0
-    except (ValueError, TypeError, json.JSONDecodeError) as exc:
+    except (ValueError, TypeError, UnicodeError, json.JSONDecodeError) as exc:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)
         return 2
 
