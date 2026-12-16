@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Offline adversarial tests for the browser URL/DNS policy."""
+import importlib.util
+import ipaddress
+import json
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULE_PATH = ROOT / "scripts" / "browser-url-policy.py"
+SPEC = importlib.util.spec_from_file_location("browser_url_policy", MODULE_PATH)
+policy = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(policy)
+
+
+def answer(*addresses):
+    return [
+        (socket.AF_INET, socket.SOCK_STREAM, 6, "", (address, 443))
+        for address in addresses
+    ]
+
+
+class BrowserUrlPolicyTests(unittest.TestCase):
+    def resolver(self, records):
+        def lookup(host, port, **kwargs):
+            self.assertEqual(host, "docs.example.test")
+            self.assertEqual(port, 443)
+            self.assertEqual(kwargs.get("family"), socket.AF_INET)
+            return records
+        return lookup
+
+    def test_allowlisted_https_url_is_normalized_and_pinned(self):
+        result = policy.validate_url(
+            "https://DOCS.example.test:443/guide?q=1#fragment",
+            {"docs.example.test"},
+            self.resolver(answer("93.184.216.34")),
+        )
+        self.assertEqual(result, {
+            "url": "https://docs.example.test/guide?q=1",
+            "host": "docs.example.test",
+            "ip": "93.184.216.34",
+            "port": 443,
+        })
+
+    def test_default_path_is_inserted(self):
+        result = policy.validate_url(
+            "https://docs.example.test",
+            {"docs.example.test"},
+            self.resolver(answer("93.184.216.34")),
+        )
+        self.assertEqual(result["url"], "https://docs.example.test/")
+
+    def test_rejects_empty_allowlist(self):
+        with self.assertRaisesRegex(ValueError, "required"):
+            policy.validate_url("https://docs.example.test/", set(),
+                                self.resolver(answer("93.184.216.34")))
+
+    def test_rejects_host_not_allowlisted(self):
+        with self.assertRaisesRegex(ValueError, "not in"):
+            policy.validate_url("https://other.example.test/", {"docs.example.test"},
+                                self.resolver(answer("93.184.216.34")))
+
+    def test_rejects_http(self):
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            policy.validate_url("http://docs.example.test/", {"docs.example.test"})
+
+    def test_rejects_nonstandard_port(self):
+        with self.assertRaisesRegex(ValueError, "port 443"):
+            policy.validate_url("https://docs.example.test:8443/", {"docs.example.test"})
+
+    def test_rejects_embedded_credentials(self):
+        with self.assertRaisesRegex(ValueError, "credentials"):
+            policy.validate_url("https://user:pass@docs.example.test/",
+                                {"docs.example.test"})
+
+    def test_rejects_ip_literal(self):
+        with self.assertRaisesRegex(ValueError, "IP-literal"):
+            policy.validate_url("https://93.184.216.34/", {"93.184.216.34"})
+
+    def test_rejects_loopback_dns_answer(self):
+        with self.assertRaisesRegex(ValueError, "non-public"):
+            policy.validate_url("https://docs.example.test/", {"docs.example.test"},
+                                self.resolver(answer("127.0.0.1")))
+
+    def test_rejects_private_dns_answer(self):
+        with self.assertRaisesRegex(ValueError, "non-public"):
+            policy.validate_url("https://docs.example.test/", {"docs.example.test"},
+                                self.resolver(answer("10.0.0.8")))
+
+    def test_rejects_mixed_public_and_private_dns_answers(self):
+        with self.assertRaisesRegex(ValueError, "non-public"):
+            policy.validate_url("https://docs.example.test/", {"docs.example.test"},
+                                self.resolver(answer("93.184.216.34", "192.168.1.10")))
+
+    def test_rejects_empty_dns_result(self):
+        with self.assertRaisesRegex(ValueError, "no public IPv4"):
+            policy.validate_url("https://docs.example.test/", {"docs.example.test"},
+                                self.resolver([]))
+
+    def test_rejects_dns_failure(self):
+        def fail(*args, **kwargs):
+            raise socket.gaierror("fixture DNS failure")
+        with self.assertRaisesRegex(ValueError, "resolution failed"):
+            policy.validate_url("https://docs.example.test/", {"docs.example.test"}, fail)
+
+    def test_rejects_control_characters_and_oversized_url(self):
+        for value in ("https://docs.example.test/\nheader", "https://docs.example.test/" + "a" * 2050):
+            with self.subTest(value=value[:40]), self.assertRaises(ValueError):
+                policy.validate_url(value, {"docs.example.test"})
+
+    def test_cli_rejects_duplicate_json_keys(self):
+        result = subprocess.run(
+            [sys.executable, str(MODULE_PATH)],
+            input='{"url":"https://docs.example.test/","url":"https://evil.test/"}',
+            text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("duplicate JSON", result.stderr)
+
+    def test_cli_rejects_non_finite_json_numbers(self):
+        result = subprocess.run(
+            [sys.executable, str(MODULE_PATH)],
+            input='{"url":"https://docs.example.test/","extra":NaN}',
+            text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("non-finite", result.stderr)
+
+    def test_scraper_pins_address_and_disables_redirects(self):
+        source = (ROOT / "adapters" / "browser" / "scrape.sh").read_text()
+        self.assertIn('--resolve "$HOST:443:$IP"', source)
+        self.assertIn("--max-redirs 0", source)
+        self.assertIn("--noproxy '*'", source)
+        self.assertIn("--max-time 15", source)
+        self.assertIn("--max-filesize 1048576", source)
+        self.assertNotIn("curl -sfL", source)
+
+
+if __name__ == "__main__":
+    unittest.main()
