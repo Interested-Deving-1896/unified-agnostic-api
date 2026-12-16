@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 """Offline adversarial tests for the browser URL/DNS policy."""
 import importlib.util
-import ipaddress
-import json
 from pathlib import Path
 import socket
 import subprocess
@@ -137,6 +135,21 @@ class BrowserUrlPolicyTests(unittest.TestCase):
         self.assertIn("--max-time 15", source)
         self.assertIn("--max-filesize 1048576", source)
         self.assertNotIn("curl -sfL", source)
+
+    def test_screenshot_adapter_fails_closed_without_launching_browser(self):
+        source = (ROOT / "adapters" / "browser" / "screenshot.sh").read_text()
+        self.assertIn("respond_error 503", source)
+        self.assertIn("disabled pending sandboxed browser execution", source)
+        self.assertNotIn("--no-sandbox", source)
+        self.assertNotIn("chromium", source.lower())
+        self.assertNotIn("tools/screenshot.js", source)
+
+    def test_automation_adapter_is_plan_only(self):
+        source = (ROOT / "adapters" / "browser" / "automate.sh").read_text()
+        self.assertIn('"executed": False', source)
+        self.assertIn('"execution_enabled": False', source)
+        self.assertNotIn("node ", source)
+        self.assertNotIn("tools/automate.js", source)
 
 
 if __name__ == "__main__":
