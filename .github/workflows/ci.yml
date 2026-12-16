@@ -87,6 +87,8 @@ jobs:
         run: find . -name '*.sh' -exec chmod +x {} \;
       - name: Test server containment boundary
         run: bash tests/test-server-containment.sh
+      - name: Test browser URL and DNS policy (offline fixtures only)
+        run: python3 tests/test_browser_url_policy.py
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
