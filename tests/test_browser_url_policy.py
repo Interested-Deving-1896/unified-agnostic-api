@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline adversarial tests for the browser URL/DNS policy."""
 import importlib.util
+import os
 from pathlib import Path
 import socket
 import subprocess
@@ -143,6 +144,14 @@ class BrowserUrlPolicyTests(unittest.TestCase):
         self.assertNotIn("--no-sandbox", source)
         self.assertNotIn("chromium", source.lower())
         self.assertNotIn("tools/screenshot.js", source)
+        env = os.environ.copy()
+        env.pop("UAA_AUTH", None)
+        result = subprocess.run(
+            ["bash", str(ROOT / "adapters" / "browser" / "screenshot.sh")],
+            text=True, capture_output=True, env=env, timeout=5,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("screenshot capture is disabled", result.stdout)
 
     def test_automation_adapter_is_plan_only(self):
         source = (ROOT / "adapters" / "browser" / "automate.sh").read_text()
@@ -150,6 +159,22 @@ class BrowserUrlPolicyTests(unittest.TestCase):
         self.assertIn('"execution_enabled": False', source)
         self.assertNotIn("node ", source)
         self.assertNotIn("tools/automate.js", source)
+        env = os.environ.copy()
+        env.pop("UAA_AUTH", None)
+        result = subprocess.run(
+            ["bash", str(ROOT / "adapters" / "browser" / "automate.sh")],
+            input=json.dumps({"url": "https://example.invalid/", "steps": [
+                {"action": "click", "selector": "#fixture"},
+                {"action": "evaluate", "selector": "body"}
+            ]}),
+            text=True, capture_output=True, env=env, timeout=5,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertFalse(payload["executed"])
+        self.assertFalse(payload["execution_enabled"])
+        self.assertEqual(payload["steps"], 2)
+        self.assertTrue(all(item["status"] == "dry-run" for item in payload["plan"]))
 
 
 if __name__ == "__main__":
