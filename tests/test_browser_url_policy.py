@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Offline adversarial tests for the browser URL/DNS policy."""
 import importlib.util
+import json
 import os
 from pathlib import Path
 import socket
