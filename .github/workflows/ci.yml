@@ -84,7 +84,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Make scripts executable
-        run: find . -name '*.sh' -exec chmod +x {} \\
+        run: find . -name '*.sh' -exec chmod +x {} \;
       - name: Test server containment boundary
         run: bash tests/test-server-containment.sh
       - name: Test browser URL and DNS policy (offline fixtures only)
@@ -92,7 +92,7 @@ jobs:
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
-          printf '%s\\n' "$out" | python3 -c 'import json, sys; d = json.load(sys.stdin); assert d.get("status") == "ok", f"bad status: {d}"'
+          printf '%s\n' "$out" | python3 -c 'import json, sys; d = json.load(sys.stdin); assert d.get("status") == "ok", f"bad status: {d}"'
           echo "health: ok"
       - name: Test system-info adapter
         run: |
