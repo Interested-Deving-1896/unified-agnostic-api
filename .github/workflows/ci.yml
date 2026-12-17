@@ -119,10 +119,27 @@ jobs:
           echo "$out" | python3 -c "import json,sys; d=json.load(sys.stdin); assert len(d['adapters'])>0, 'no adapters'"
           echo "list-adapters: ok"
 
+  shell2http-integration:
+    name: Real shell2http CGI integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - name: Install pinned shell2http
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          GOBIN="$RUNNER_TEMP/bin" go install github.com/msoap/shell2http@v1.18.0
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Verify real HTTP method, header, body, and CGI response
+        run: bash tests/test-shell2http-cgi-integration.sh
+
   ci-required:
     name: CI Required
     runs-on: ubuntu-latest
-    needs: [shellcheck, validate-config, adapter-tests]
+    needs: [shellcheck, validate-config, adapter-tests, shell2http-integration]
     if: always()
     steps:
       - name: Check results
