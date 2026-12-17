@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # server/start.sh — unified-agnostic-api HTTP server
 #
-# Starts the API server using shell2http (preferred), webhook, or CGI.
+# Starts the API server using shell2http (CGI request mode) or guarded CGI.
 # Supports multiple --routes files and toggle-based route filtering.
 #
 # Usage:
@@ -12,9 +12,9 @@
 # Environment:
 #   UAA_PORT     — listen port (default: 8080)
 #   UAA_HOST     — listen host (default: 127.0.0.1; loopback only)
-#   UAA_BACKEND  — http backend: shell2http | cgi | webhook (default: shell2http)
+#   UAA_BACKEND  — HTTP backend: shell2http | cgi (default: shell2http)
 #   UAA_LOG      — log level: debug | info | warn (default: info)
-#   UAA_AUTH     — bearer token; route-level HTTP enforcement is not yet verified
+#   UAA_AUTH     — bearer token required by protected routes
 #   UAA_TOGGLES  — path to toggles.yml (default: config/toggles.yml)
 
 set -euo pipefail
@@ -70,7 +70,7 @@ case "$UAA_HOST" in
     ;;
 esac
 
-export UAA_PORT UAA_HOST UAA_LOG REPO_ROOT
+export UAA_PORT UAA_HOST UAA_LOG UAA_BACKEND REPO_ROOT
 
 # Wire shared.sh toggle system — point at config/toggles.yml if it exists
 [[ -f "$UAA_TOGGLES_FILE" ]] && export UAA_TOGGLES_FILE || unset UAA_TOGGLES_FILE
@@ -96,12 +96,15 @@ info "  toggles  : $UAA_TOGGLES"
 case "$UAA_BACKEND" in
   shell2http)
     if ! command -v shell2http &>/dev/null; then
-      error "shell2http not found. Install: go install github.com/msoap/shell2http@latest"
+      error "shell2http not found. Install a reviewed shell2http build before enabling the HTTP server."
       exit 1
     fi
     mapfile -t ROUTE_ARGS < <(routes_to_shell2http_args "$MERGED_ROUTES")
     info "registering ${#ROUTE_ARGS[@]} route arg(s)"
-    exec shell2http -host "$UAA_HOST" -port "$UAA_PORT" -log "${ROUTE_ARGS[@]}"
+    # shell2http only exports CGI request metadata (REQUEST_METHOD,
+    # HTTP_AUTHORIZATION, and POST body on stdin) in -cgi mode. Use its CGI
+    # response handling as well so guarded adapters can emit Status/Content-Type.
+    exec env UAA_BACKEND=cgi shell2http -cgi -host "$UAA_HOST" -port "$UAA_PORT" -log "${ROUTE_ARGS[@]}"
     ;;
 
   cgi)
@@ -112,18 +115,12 @@ case "$UAA_BACKEND" in
     ;;
 
   webhook)
-    if ! command -v webhook &>/dev/null; then
-      error "webhook not found. Install: go install github.com/adnanh/webhook@latest"
-      exit 1
-    fi
-    HOOKS_FILE="/tmp/uaa-hooks-$$.json"
-    trap 'rm -f "$MERGED_ROUTES" "$HOOKS_FILE"' EXIT
-    routes_to_hooks_json "$MERGED_ROUTES" > "$HOOKS_FILE"
-    exec webhook -hooks "$HOOKS_FILE" -port "$UAA_PORT" -ip "$UAA_HOST" -verbose
+    error "webhook backend is disabled: method/auth forwarding is not verified"
+    exit 1
     ;;
 
   *)
-    error "unknown backend: $UAA_BACKEND (valid: shell2http | cgi | webhook)"
+    error "unknown backend: $UAA_BACKEND (valid: shell2http | cgi)"
     exit 1
     ;;
 esac

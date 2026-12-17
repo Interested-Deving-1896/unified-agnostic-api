@@ -21,7 +21,8 @@ trap 'rm -rf "$tmp"' EXIT
 python3 scripts/uaa-merge-routes.py config/toggles.yml "$tmp/filtered-routes.yml" config/routes.yml
 bash server/deploy-cgi.sh "$tmp/cgi" "$tmp/filtered-routes.yml"
 
-[[ -L "$tmp/cgi/health.sh" ]]
+[[ -f "$tmp/cgi/health.sh" && ! -L "$tmp/cgi/health.sh" ]]
+grep -q "route-dispatch.sh" "$tmp/cgi/health.sh"
 for name in screenshot.sh scrape.sh automate.sh; do
   if [[ -e "$tmp/cgi/$name" ]]; then
     echo "ERROR: disabled browser CGI route was deployed: $name" >&2

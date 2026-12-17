@@ -11,6 +11,10 @@ auth_check
 body="$(request_body)"
 [[ -z "$body" ]] && { respond_error 400 "empty request body"; exit 0; }
 
+# Bind the exact destination and canonical request body to FSA #1011 before writing.
+target="$(python3 -c 'import json,os,sys; print(os.path.realpath(json.loads(sys.argv[1]).get("path", "")))' "$body")"
+authorize_mutation "$target" "filesystem.write" "$body" "local-filesystem" || exit 0
+
 # Parse body via temp file to avoid shell interpolation issues
 tmp="$(mktemp)"
 echo "$body" > "$tmp"
