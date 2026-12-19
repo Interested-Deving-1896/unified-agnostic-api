@@ -28,7 +28,7 @@ security:
   inherit_git_platform_credentials: false
   inherit_shell_docker_browser_capabilities: false
   allow_remote_urls_from_provider_data: false
-  egress_egress_metadata_sensitive: true
+  egress_metadata_sensitive: true
   process_launch_enabled: false
   routes_registered: false
   live_connection_enabled: false
