@@ -12,3 +12,8 @@ toggles:
       - /api/browser/scrape
       - /api/browser/screenshot
       - /api/browser/automate
+
+  artex:
+    enabled: false
+    description: Design-only until a reviewed MCP stdio client, BDFS evidence contract, independent security review and fixture-only tests are complete
+    affects: []
