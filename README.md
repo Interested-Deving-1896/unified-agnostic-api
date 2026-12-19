@@ -227,3 +227,8 @@ No `accessibility-report.json` or dedicated `check-accessibility` workflow is cu
 <!-- AI:start:license -->
 No LICENSE file was detected in the repository when this README was generated. Add a license file and update this section to state the project's license.
 <!-- AI:end:license -->
+
+
+## ARTEX interoperability
+
+UAAPI's provider-neutral, read-only ARTEX adapter contract is documented in [ARTEX adapter contract](docs/artex-adapter-contract.md). ARTEX remains a separately operated offensive-security service; this contract does not enable a connection or expose scan/task execution.
