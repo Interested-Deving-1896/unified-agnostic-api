@@ -72,3 +72,41 @@ Do not enable the adapter until the ARTEX API contract is verified against a pin
 ## Licensing
 
 ARTEX reports `AGPL-3.0`. Keep ARTEX independently maintained and use a protocol adapter rather than copying ARTEX source into UAAPI. Preserve source/license provenance. Any future source reuse, distribution, or combined-work packaging requires a separate license review; this document is not a legal conclusion.
+
+
+## Verified ARTEX integration transport (2026-12-19)
+
+Repository inspection identified a supported ARTEX integration surface that supersedes the earlier assumption that no documented integration protocol was available: ARTEX ships `cmd/artex-mcp-server`, an MCP JSON-RPC 2.0 server over stdio. Its documented configuration is `ARTEX_URL` plus optional/recommended `ARTEX_TOKEN` (Bearer JWT); it refuses redirects, validates numeric task/finding identifiers, caps RPC input at 1 MiB and HTTP response bodies at 512 KiB, and applies a 30-second HTTP client timeout. The MCP server uses ARTEX's authenticated HTTP API internally.
+
+The verified tool inventory contains eight read-only tools:
+- `artex_health`
+- `artex_list_tasks`
+- `artex_get_task`
+- `artex_list_findings`
+- `artex_get_task_coverage`
+- `artex_get_task_frontier`
+- `artex_get_task_egress`
+- `artex_get_task_report`
+
+It also exposes two operator-action tools, which are explicitly out of scope and must not be registered, forwarded, or made reachable through the UAAPI read-only integration:
+- `artex_create_task`
+- `artex_start_finding_retest`
+
+The server source marks read-only tools with `readOnlyHint=true` and both operator actions with `readOnlyHint=false`. UAAPI must enforce an explicit allowlist of the eight read-only names rather than trusting tool annotations alone. The ARTEX MCP server does not expose target-scope changes or approval actions, but the UAAPI boundary must still deny unknown/future tools by default.
+
+### Implementation boundary
+
+The verified protocol is MCP stdio, not an HTTP endpoint that UAAPI can call directly. UAAPI's current adapter authoring contract is shell-script/HTTP-route oriented; no existing MCP client/runtime was found in its current repository tree. Therefore, do not implement a fake REST adapter, shell out to an unreviewed MCP client, or invent an HTTP/SSE transport. The next executable tranche requires a separately reviewed, least-privilege MCP stdio client/bridge in UAAPI with:
+- explicit process executable and immutable/version-pinned ARTEX server selection;
+- no task workspace, Docker socket, shell tool, browser, or arbitrary command inheritance;
+- only the eight read-only tools in the client allowlist;
+- bounded stdin/stdout framing, deadlines, response size, and process lifetime;
+- strict JSON-RPC response validation and sanitized errors;
+- default-off configuration and no credential forwarding from FSA/Git platforms;
+- offline fake-server tests proving the two operator-action tools and unknown tools are unreachable.
+
+The ARTEX server's `ARTEX_URL` accepts HTTP or HTTPS and `ARTEX_TOKEN` is an operator Bearer JWT. For any non-loopback deployment, require HTTPS and a dedicated ARTEX credential; never pass the token in command-line arguments or log it. The upstream MCP server's HTTP client timeout and body cap are useful upstream protections, not substitutes for UAAPI's own process/transport limits.
+
+### BDFS evidence contract status
+
+The inspected BDFS repository tree currently contains filesystem/Linux profile schemas and an LFS storage adapter, but no identifiable canonical security-assessment evidence schema or ARTEX-specific evidence contract. The intended architecture remains that BDFS should own the provider-neutral evidence/provenance/qualification/BUN mapping contract, but that contract must be located or designed and reviewed before UAAPI can claim conformance or emit BDFS-qualified evidence. Until then, UAAPI may expose only a clearly labelled, source-provenance-preserving ARTEX MCP result; it must not claim BDFS qualification.
