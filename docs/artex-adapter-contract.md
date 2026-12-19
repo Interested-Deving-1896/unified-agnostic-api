@@ -110,3 +110,12 @@ The ARTEX server's `ARTEX_URL` accepts HTTP or HTTPS and `ARTEX_TOKEN` is an ope
 ### BDFS evidence contract status
 
 The inspected BDFS repository tree currently contains filesystem/Linux profile schemas and an LFS storage adapter, but no identifiable canonical security-assessment evidence schema or ARTEX-specific evidence contract. The intended architecture remains that BDFS should own the provider-neutral evidence/provenance/qualification/BUN mapping contract, but that contract must be located or designed and reviewed before UAAPI can claim conformance or emit BDFS-qualified evidence. Until then, UAAPI may expose only a clearly labelled, source-provenance-preserving ARTEX MCP result; it must not claim BDFS qualification.
+
+
+## Current repository enforcement status
+
+The feature branch now includes `adapters/artex/manifest.yml` as policy metadata only. It pins the inspected ARTEX revision, records the exact eight-tool allowlist and two-tool denylist, and explicitly records that process launch, route registration, live connections, and Git-platform credential inheritance are disabled. It is not an executable adapter manifest and must not be interpreted as one.
+
+The `artex` feature toggle is explicitly disabled in `config/toggles.yml`. No ARTEX route is registered. `tests/test-artex-readonly-policy.sh` checks the default-off state, pinned revision, exact allow/deny sets, and absence of ARTEX routes; CI invokes that test. The test was exercised locally against synthetic policy/config fixtures. The repository's hosted CI has not run for this branch because its workflow is configured for main pushes and pull requests, and no pull request was opened under the current authorization/containment gate.
+
+This closes the policy-and-containment documentation tranche only. It does not provide an MCP client, invoke ARTEX, validate live task/finding payloads, or establish the missing BDFS evidence contract.
