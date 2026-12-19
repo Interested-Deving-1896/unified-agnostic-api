@@ -1,0 +1,34 @@
+# ARTEX integration policy — metadata only; no executable adapter is registered.
+name: artex
+version: 0.1.0
+status: design-only
+enabled: false
+transport: mcp-jsonrpc-stdio
+server:
+  executable: artex-mcp-server
+  repository: Interested-Deving-1896/ARTEX
+  revision: 2da648a86574281a769bf7016abb595cc202842f
+  license: AGPL-3.0
+default_policy: deny
+allowed_tools:
+  - artex_health
+  - artex_list_tasks
+  - artex_get_task
+  - artex_list_findings
+  - artex_get_task_coverage
+  - artex_get_task_frontier
+  - artex_get_task_egress
+  - artex_get_task_report
+denied_tools:
+  - artex_create_task
+  - artex_start_finding_retest
+security:
+  require_https_for_non_loopback: true
+  dedicated_artex_credential_only: true
+  inherit_git_platform_credentials: false
+  inherit_shell_docker_browser_capabilities: false
+  allow_remote_urls_from_provider_data: false
+  egress_egress_metadata_sensitive: true
+  process_launch_enabled: false
+  routes_registered: false
+  live_connection_enabled: false
