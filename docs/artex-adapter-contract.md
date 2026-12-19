@@ -24,9 +24,9 @@ The first adapter tranche is deliberately read-only:
 
 No scan/task creation, target discovery, retargeting, worker control, interception approval, scope mutation, shell execution, browser automation, Docker control, or remediation endpoint is part of this adapter.
 
-## Proposed contract shape
+## Contract ownership and mapping
 
-The following is a UAAPI-owned normalized envelope, not a claim about ARTEX's current wire schema:
+The canonical provider-neutral assessment evidence contract belongs to BDFS, which owns provenance, qualification, and BUN mapping. UAAPI must not create a competing canonical security-finding schema. Its ARTEX adapter is a provider-specific transport and mapping layer: it validates the ARTEX response, preserves source provenance, and maps fields into the versioned BDFS contract once that contract is available. Until then, the following sketch is illustrative only and must not be published as a stable UAAPI schema:
 
 ```json
 {
@@ -49,7 +49,7 @@ The following is a UAAPI-owned normalized envelope, not a claim about ARTEX's cu
 }
 ```
 
-The envelope is a local normalization target only. Implement it only after verifying the exact ARTEX API endpoint, authentication, pagination, and schema for the pinned release. Never invent endpoint paths or translate the normalized envelope into ARTEX write operations.
+The sketch is not a stable wire or persistence contract. Implement mapping only after verifying both the exact ARTEX API endpoint, authentication, pagination, and schema for the pinned release and the current BDFS evidence contract. Preserve ARTEX source values and provenance without claiming BDFS qualification. Never invent endpoint paths or translate the normalized evidence into ARTEX write operations.
 
 ## Security and privacy requirements
 
