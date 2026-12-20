@@ -210,6 +210,7 @@ The project draws on ideas and patterns from several existing tools and projects
 | Resource | Description |
 |---|---|
 | [Adapter Authoring Guide](docs/adapter-authoring.md) | Adapter script contract, helper functions, route registration, and local testing |
+| [ARTEX MCP client readiness](docs/artex-mcp-client-readiness.md) | MCP stdio architecture decision, security boundary, and offline acceptance criteria |
 | [Route manifest](config/routes.yml) | HTTP endpoint paths, methods, adapter scripts, and authentication settings |
 | [CLI](cli/uaa.sh) | Available command groups and command-line dispatch |
 | [Server launcher](server/start.sh) | Server options, backend selection, and environment variables |
