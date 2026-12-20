@@ -15,11 +15,11 @@ The maintained fork currently has no commit divergence from upstream. Store both
 
 UAAPI owns the generic, platform-agnostic adapter contract. ARTEX owns autonomous offensive-security execution. UAAPI must be an interoperability client, not a second ARTEX runtime or a way to invoke offensive actions indirectly.
 
-The first adapter tranche is deliberately read-only:
+A future first adapter tranche, if separately approved and implemented, would be deliberately read-only. The following are target capabilities, not current functionality or authorization to implement a live connection:
 - expose integration availability/configuration status without revealing secrets;
 - perform a bounded health check against a single operator-configured ARTEX origin;
-- normalize explicitly requested, schema-validated finding summaries into a provider-neutral evidence envelope;
-- retain source provenance, source severity/confidence, timestamps, report/task identifiers, and evidence references;
+- normalize explicitly requested, schema-validated finding summaries into the accepted BDFS evidence contract;
+- retain source provenance, source severity/confidence, timestamps, report/task identifiers, and opaque evidence references;
 - return `unknown` or a degraded error for missing or unverifiable data, never a false clean result.
 
 No scan/task creation, target discovery, retargeting, worker control, interception approval, scope mutation, shell execution, browser automation, Docker control, or remediation endpoint is part of this adapter.
@@ -126,3 +126,8 @@ This closes the policy-and-containment documentation tranche only. It does not p
 A BDFS feature branch now proposes `schemas/bdfs/security-assessment-evidence.schema.json` (Draft 2020-12, version `0.1.0-draft`) with synthetic positive/negative fixtures and a standard-library structural guard. This is a proposal only: it is not yet an accepted BDFS standard, does not establish BUN mapping, and does not qualify any evidence. The proposal requires independent BDFS maintainer/security review and a pinned full JSON Schema validator before adoption.
 
 UAAPI implementation remains blocked on that adoption decision and on the separately reviewed MCP stdio client boundary. Keep `artex.enabled: false`, process launch disabled, routes unregistered, and live connections disabled. Do not emit BDFS-qualified records from the draft schema. When the schema is accepted, implement the mapper against its exact version using synthetic MCP fixtures, preserve unknown values, redact sensitive egress/evidence, and retain `qualification.status=unqualified` until BDFS review explicitly qualifies a record.
+
+
+## MCP client readiness decision
+
+The current UAAPI runtime is Bash-script/HTTP-route oriented and has no existing MCP client or established subprocess-isolation layer. The implementation decision and required process, protocol, resource, and offline-test controls are documented in [ARTEX MCP client readiness](artex-mcp-client-readiness.md). No executable client, route, process launch, or live connection is present on this branch.
