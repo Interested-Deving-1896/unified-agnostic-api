@@ -119,3 +119,10 @@ The feature branch now includes `adapters/artex/manifest.yml` as policy metadata
 The `artex` feature toggle is explicitly disabled in `config/toggles.yml`. No ARTEX route is registered. `tests/test-artex-readonly-policy.sh` checks the default-off state, pinned revision, exact allow/deny sets, and absence of ARTEX routes; CI invokes that test. The test was exercised locally against synthetic policy/config fixtures. The repository's hosted CI has not run for this branch because its workflow is configured for main pushes and pull requests, and no pull request was opened under the current authorization/containment gate.
 
 This closes the policy-and-containment documentation tranche only. It does not provide an MCP client, invoke ARTEX, validate live task/finding payloads, or establish the missing BDFS evidence contract.
+
+
+## BDFS draft contract update (2026-12-19)
+
+A BDFS feature branch now proposes `schemas/bdfs/security-assessment-evidence.schema.json` (Draft 2020-12, version `0.1.0-draft`) with synthetic positive/negative fixtures and a standard-library structural guard. This is a proposal only: it is not yet an accepted BDFS standard, does not establish BUN mapping, and does not qualify any evidence. The proposal requires independent BDFS maintainer/security review and a pinned full JSON Schema validator before adoption.
+
+UAAPI implementation remains blocked on that adoption decision and on the separately reviewed MCP stdio client boundary. Keep `artex.enabled: false`, process launch disabled, routes unregistered, and live connections disabled. Do not emit BDFS-qualified records from the draft schema. When the schema is accepted, implement the mapper against its exact version using synthetic MCP fixtures, preserve unknown values, redact sensitive egress/evidence, and retain `qualification.status=unqualified` until BDFS review explicitly qualifies a record.
