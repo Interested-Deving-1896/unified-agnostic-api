@@ -1,0 +1,26 @@
+{
+  "contract_version": "1.0.0",
+  "id": "review.strategy.claude-pr-review",
+  "version": "0.1.0",
+  "role": "reviewer",
+  "runtime": {
+    "provider": "fixture",
+    "adapter": "offline-fixture",
+    "supported_contract_versions": [
+      "1.0.0"
+    ]
+  },
+  "capabilities": [
+    "review.static-analysis"
+  ],
+  "source": {
+    "repository": "https://github.com/example/agent",
+    "revision": "0123456789abcdef",
+    "license": "NOASSERTION",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "trust_state": "fixture_validated",
+  "limitations": [
+    "Synthetic fixture; not provider-qualified."
+  ]
+}
