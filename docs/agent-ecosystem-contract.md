@@ -2,9 +2,9 @@
 
 ## Purpose and boundaries
 
-This contract proposes the provider-neutral API boundary for AGI Super Team, Codex Orchestrator, DSH Council, MoAI ADK, AI Software Factory, Claude PR Review, Code Review Gate Skill, AI Hotbox, Rejudge, Pullboard and Council.
+This contract defines the provider-neutral UAAPI boundary for AGI Super Team, Codex Orchestrator, DSH Council, MoAI ADK, AI Software Factory, Claude PR Review, Code Review Gate Skill, AI Hotbox, Rejudge, Pullboard and Council.
 
-UAAPI owns transport, schemas, adapter discovery, authentication and provenance. The Agnostic Unified AI Agent Framework owns agent/team/skill composition and runtime coordination. FSA owns Git lifecycle, authorization, CI/review gates and PR/MR delivery. Upstream tools remain separately versioned providers. This is a proposal, not an implementation claim or permission to execute upstream code.
+UAAPI owns transport, schemas, adapter discovery, authentication and provenance. The Agnostic Unified AI Agent Framework owns agent/team/skill composition and runtime coordination. FSA owns Git lifecycle, authorization, CI/review gates and PR/MR delivery. Upstream tools remain separately versioned providers. No upstream code is installed or executed by this contract.
 
 ## Capability namespaces
 
@@ -18,9 +18,19 @@ UAAPI owns transport, schemas, adapter discovery, authentication and provenance.
 | factory | Intake, planning, dependency graph and staging status | AI Software Factory |
 | research | Isolated experiment metadata and reproducibility | AI Hotbox, sandbox only |
 
-## Common envelope
+## Initial versioned schemas
 
-A versioned request/response envelope should include contract version, request ID, provider, adapter name/version, operation, repository, exact commit SHA where applicable, provider source object ID/URI, request/retrieval timestamps, verification method, data and limitations. The verification state must be derived by the adapter from provider evidence, never trusted from a caller-supplied boolean.
+The first machine-readable contract set is under `schemas/agent-ecosystem/v1/`:
+
+- `agent-manifest.schema.json`: identity, role, runtime adapter, capabilities, tool policy, source/license/digest and qualification state.
+- `run-record.schema.json`: run lifecycle, exact repository revisions, scoped permissions, budget/timeouts, idempotency and source provenance.
+- `review-evidence.schema.json`: provider identity state, author/contributor relationship, execution-context class, exact-head binding, file coverage, structured findings and evidence provenance.
+
+These are initial schemas, not operational adapters. They deliberately distinguish unverified/unknown from verified states. Future additions should use new schema files or a compatible minor contract evolution; breaking semantics require a new major contract version. Schemas must be paired with positive and negative fixtures and offline validation before an adapter can qualify.
+
+## Common provenance envelope
+
+Every request/response and persisted record should include contract version, request ID, provider, adapter name/version, operation, repository, exact commit SHA where applicable, provider source object ID/URI, request/retrieval timestamps, verification method, data and limitations. Verification state must be derived by the adapter from provider evidence, never trusted from a caller-supplied boolean.
 
 ## Canonical resource models
 
@@ -58,9 +68,9 @@ A versioned request/response envelope should include contract version, request I
 
 ## Adapter lifecycle
 
-discovered → inventoried → fixture_validated → read_only_qualified → write_scoped_qualified → operational
+`discovered → inventoried → fixture_validated → read_only_qualified → write_scoped_qualified → operational`
 
-Every transition requires evidence and review. A source repository existing does not qualify its adapter. AI Hotbox remains isolated_research unless a separate safety review approves a narrower purpose.
+Every transition requires evidence and review. A source repository existing does not qualify its adapter. AI Hotbox remains `isolated_research` unless a separate safety review approves a narrower purpose.
 
 ## Conformance tests
 
@@ -74,5 +84,6 @@ Every transition requires evidence and review. A source repository existing does
 - Timeout, cancellation, duplicate request and replay/idempotency behavior.
 - No-secret-in-output and no-side-effect default tests.
 - Provider outage and partial evidence handling.
+- Positive and negative fixtures for every published JSON Schema.
 
-Status: contract proposal only. Routes, adapters and schemas still require implementation and fixture-backed tests.
+Status: initial schema files added on the draft contract branch; runtime routes, adapters, fixture suite and validation workflow remain to be implemented.
