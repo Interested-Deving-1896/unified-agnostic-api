@@ -8,6 +8,20 @@ Do not implement the ARTEX MCP stdio bridge as a Bash adapter or by interpolatin
 
 The ARTEX integration surface is MCP JSON-RPC over stdio. It is not a REST endpoint and must not be represented as one. A future implementation therefore needs a deliberately isolated process boundary and an explicit dependency/runtime decision. Until that decision and review are complete, retain policy metadata only, keep artex.enabled=false, register no routes, and launch no process.
 
+## Pinned ARTEX server protocol facts
+
+These facts were verified against the maintained ARTEX fork's pinned source revision `2da648a86574281a769bf7016abb595cc202842f` (the same revision recorded in the adapter manifest):
+
+- The server entry point is `cmd/artex-mcp-server/main.go`; its implementation uses Go's standard library for JSON-RPC framing and HTTP access rather than importing a separate MCP SDK.
+- The module declares Go `1.26.11`; the server identifies itself as `artex-mcp-server` version `0.1.0`.
+- The wire protocol is JSON-RPC 2.0 over newline-delimited stdio. The advertised MCP protocol version is `2024-11-05`.
+- The server handles `initialize`, `ping`, `tools/list`, and `tools/call`, plus `notifications/initialized` and `notifications/cancelled`. UAAPI must not expose arbitrary method forwarding.
+- Its source caps an incoming JSON-RPC line at 1 MiB and ARTEX HTTP response bodies at 512 KiB, uses a 30-second HTTP client timeout, and refuses redirects.
+- The server advertises ten tools: the eight read-only tools listed below plus `artex_create_task` and `artex_start_finding_retest`. The latter two are operator-action capabilities and remain denied by UAAPI policy regardless of provider annotations.
+- `artex_get_task_egress` is read-only but returns sandbox egress allowlist and proxy-decision information; UAAPI must treat this output as sensitive.
+
+These are upstream implementation bounds, not substitutes for UAAPI-side bounds. Pinning the ARTEX source revision does not by itself pin or approve a locally built executable; any packaged binary must have a reproducible build, verified digest/provenance, controlled update process, and independent review.
+
 ## Required implementation shape
 
 1. Runtime and dependency
