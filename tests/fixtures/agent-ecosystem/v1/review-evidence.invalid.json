@@ -1,0 +1,38 @@
+{
+  "contract_version": "1.0.0",
+  "review_id": "fixture-review-002",
+  "repository": "example/project",
+  "head_sha": "not-a-sha",
+  "reviewer": {
+    "provider_id": "",
+    "identity_state": "verified",
+    "author_relation": "self",
+    "contributor_relation": "overlap",
+    "execution_context": "automation"
+  },
+  "coverage": {
+    "changed_files": [
+      "src/a.py",
+      "src/b.py"
+    ],
+    "accounted_files": [
+      "src/a.py",
+      "src/a.py"
+    ]
+  },
+  "findings": [
+    {
+      "finding_id": "F-002",
+      "severity": "urgent",
+      "summary": "",
+      "evidence_state": "unknown"
+    }
+  ],
+  "disposition": "approved",
+  "provenance": {
+    "provider": "",
+    "source_object": "",
+    "retrieved_at": "bad",
+    "verification_method": ""
+  }
+}

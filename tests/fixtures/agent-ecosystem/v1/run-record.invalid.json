@@ -1,0 +1,25 @@
+{
+  "contract_version": "1.0.0",
+  "run_id": "fixture-run-002",
+  "engine_id": "engine",
+  "state": "running",
+  "created_at": "not-a-date",
+  "scope": {
+    "permissions": [
+      "contents:write",
+      "contents:write"
+    ],
+    "read_paths": [],
+    "write_paths": [
+      "**"
+    ],
+    "timeout_seconds": 0
+  },
+  "provenance": {
+    "provider": "fixture",
+    "adapter": "offline-fixture",
+    "source_object": "fixture://run/002",
+    "retrieved_at": "bad",
+    "verification_method": "caller-assertion"
+  }
+}

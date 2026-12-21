@@ -1,0 +1,41 @@
+{
+  "contract_version": "1.0.0",
+  "review_id": "fixture-review-001",
+  "repository": "example/project",
+  "head_sha": "abcdef0123456789",
+  "reviewer": {
+    "provider_id": "fixture-reviewer-1",
+    "identity_state": "unverified",
+    "author_relation": "unknown",
+    "contributor_relation": "unknown",
+    "execution_context": "fresh_session"
+  },
+  "coverage": {
+    "changed_files": [
+      "src/a.py"
+    ],
+    "accounted_files": [
+      "src/a.py"
+    ],
+    "unreviewed_files": []
+  },
+  "findings": [
+    {
+      "finding_id": "F-001",
+      "severity": "info",
+      "summary": "Synthetic fixture finding",
+      "evidence_state": "unverified",
+      "evidence": "No provider evidence supplied."
+    }
+  ],
+  "disposition": "advisory_only",
+  "provenance": {
+    "provider": "fixture",
+    "source_object": "fixture://review/001",
+    "retrieved_at": "2026-12-20T18:00:00Z",
+    "verification_method": "synthetic-fixture",
+    "limitations": [
+      "Not a real review or identity assertion."
+    ]
+  }
+}

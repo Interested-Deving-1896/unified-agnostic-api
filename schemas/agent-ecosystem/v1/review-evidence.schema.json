@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.uaapi.dev/agent-ecosystem/v1/review-evidence.schema.json",
+  "title": "UAAPI Review Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "review_id",
+    "repository",
+    "head_sha",
+    "reviewer",
+    "coverage",
+    "findings",
+    "disposition",
+    "provenance"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "1.0.0"
+    },
+    "review_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repository": {
+      "type": "string",
+      "minLength": 1
+    },
+    "head_sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{7,64}$"
+    },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_id",
+        "identity_state",
+        "author_relation",
+        "contributor_relation",
+        "execution_context"
+      ],
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identity_state": {
+          "enum": [
+            "provider_verified",
+            "unverified",
+            "ambiguous",
+            "anonymous_auditable"
+          ]
+        },
+        "author_relation": {
+          "enum": [
+            "same",
+            "different",
+            "unknown"
+          ]
+        },
+        "contributor_relation": {
+          "enum": [
+            "overlap",
+            "none",
+            "unknown"
+          ]
+        },
+        "execution_context": {
+          "enum": [
+            "same_session",
+            "fresh_session",
+            "different_model_family",
+            "human",
+            "automation"
+          ]
+        },
+        "model_family": {
+          "type": "string"
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changed_files",
+        "accounted_files"
+      ],
+      "properties": {
+        "changed_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "accounted_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "unreviewed_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "finding_id",
+          "severity",
+          "summary",
+          "evidence_state"
+        ],
+        "properties": {
+          "finding_id": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low",
+              "info"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_state": {
+            "enum": [
+              "reproduced",
+              "source_verified",
+              "unverified",
+              "refuted"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "recommendation": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "disposition": {
+      "enum": [
+        "sufficient_for_policy",
+        "insufficient",
+        "changes_requested",
+        "blocked",
+        "unknown",
+        "advisory_only"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "source_object",
+        "retrieved_at",
+        "verification_method"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string"
+        },
+        "source_object": {
+          "type": "string"
+        },
+        "retrieved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "verification_method": {
+          "type": "string"
+        },
+        "evidence_digest": {
+          "type": "string",
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
