@@ -1,0 +1,32 @@
+{
+  "contract_version": "1.0.0",
+  "run_id": "fixture-run-001",
+  "engine_id": "agnostic-review-strategy",
+  "state": "planned",
+  "created_at": "2026-12-20T18:00:00Z",
+  "repository": "https://github.com/example/project",
+  "base_sha": "0123456789abcdef",
+  "head_sha": "abcdef0123456789",
+  "scope": {
+    "permissions": [
+      "contents:read"
+    ],
+    "read_paths": [
+      "src/**"
+    ],
+    "write_paths": [],
+    "network": false,
+    "timeout_seconds": 120
+  },
+  "provenance": {
+    "provider": "fixture",
+    "adapter": "offline-fixture",
+    "source_object": "fixture://run/001",
+    "retrieved_at": "2026-12-20T18:00:00Z",
+    "verification_method": "synthetic-fixture",
+    "verified_claims": [],
+    "unverified_claims": [
+      "provider identity"
+    ]
+  }
+}
