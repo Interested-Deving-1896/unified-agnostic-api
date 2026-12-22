@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "adapter_id": "pi",
+  "upstream": {
+    "repository": "https://github.com/Interested-Deving-1896/pi",
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "tag": "qualification-placeholder",
+    "license": "MIT",
+    "package_versions": { "pi-ai": "1.11.0", "pi-agent-core": "1.11.0" }
+  },
+  "integration_mode": "agent-runtime",
+  "transport": "cli-json",
+  "capabilities": {
+    "streaming": true,
+    "tool_calls": true,
+    "durable_sessions": false,
+    "telemetry": true,
+    "mcp": false,
+    "codemode": false
+  },
+  "execution_policy": {
+    "enabled": false,
+    "sandbox_required": true,
+    "sandbox_profile": "incus-ephemeral-no-network",
+    "network": "disabled",
+    "filesystem": "scratch-only",
+    "process": "disabled",
+    "resource_limits": { "timeout_seconds": 120, "memory_mb": 1024, "output_bytes": 1048576 }
+  },
+  "credential_policy": {
+    "source": "none",
+    "secret_values_in_requests": false,
+    "secret_values_in_logs": false
+  },
+  "qualification": {
+    "status": "unqualified",
+    "network_tests": "not-run",
+    "credential_free_tests": "passed",
+    "provenance_manifest": false,
+    "notes": "Synthetic contract fixture only; commit and package pins are placeholders, not a qualified runtime."
+  }
+}
