@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://Interested-Deving-1896.github.io/unified-agnostic-api/schemas/agent-ecosystem/v1/pi-adapter-profile.schema.json",
+  "title": "Pi Adapter Profile",
+  "description": "Provider-neutral UAAPI profile for qualifying a pinned Pi package/runtime behind explicit capability and execution boundaries.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "adapter_id", "upstream", "integration_mode", "transport", "capabilities", "execution_policy", "credential_policy", "qualification"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "adapter_id": { "const": "pi" },
+    "upstream": {
+      "type": "object", "additionalProperties": false,
+      "required": ["repository", "commit", "license"],
+      "properties": {
+        "repository": { "const": "https://github.com/Interested-Deving-1896/pi" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "tag": { "type": "string", "minLength": 1 },
+        "license": { "const": "MIT" },
+        "package_versions": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "integration_mode": { "enum": ["model-api", "agent-runtime", "coding-agent"] },
+    "transport": { "enum": ["library", "cli-json", "rpc"] },
+    "capabilities": {
+      "type": "object", "additionalProperties": false,
+      "required": ["streaming", "tool_calls", "durable_sessions", "telemetry"],
+      "properties": {
+        "streaming": { "type": "boolean" },
+        "tool_calls": { "type": "boolean" },
+        "durable_sessions": { "type": "boolean" },
+        "telemetry": { "type": "boolean" },
+        "mcp": { "type": "boolean" },
+        "codemode": { "type": "boolean" }
+      }
+    },
+    "execution_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["enabled", "sandbox_required", "network", "filesystem", "process", "resource_limits"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "sandbox_required": { "const": true },
+        "sandbox_profile": { "type": "string", "minLength": 1 },
+        "network": { "enum": ["disabled", "allowlist"] },
+        "filesystem": { "enum": ["read-only", "scratch-only", "explicit-mounts"] },
+        "process": { "enum": ["disabled", "allowlist"] },
+        "resource_limits": {
+          "type": "object", "additionalProperties": false,
+          "required": ["timeout_seconds", "memory_mb", "output_bytes"],
+          "properties": {
+            "timeout_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+            "memory_mb": { "type": "integer", "minimum": 128 },
+            "output_bytes": { "type": "integer", "minimum": 1024 }
+          }
+        }
+      }
+    },
+    "credential_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source", "secret_values_in_requests", "secret_values_in_logs"],
+      "properties": {
+        "source": { "enum": ["none", "external-secret-provider", "local-credential-helper"] },
+        "secret_reference": { "type": "string", "minLength": 1 },
+        "secret_values_in_requests": { "const": false },
+        "secret_values_in_logs": { "const": false }
+      }
+    },
+    "qualification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "network_tests", "credential_free_tests", "provenance_manifest"],
+      "properties": {
+        "status": { "enum": ["unqualified", "mock-tested", "reviewed", "approved"] },
+        "network_tests": { "enum": ["not-run", "passed", "failed"] },
+        "credential_free_tests": { "enum": ["not-run", "passed", "failed"] },
+        "provenance_manifest": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "integration_mode": { "enum": ["agent-runtime", "coding-agent"] } }, "required": ["integration_mode"] },
+      "then": { "properties": { "execution_policy": { "properties": { "sandbox_profile": { "type": "string", "minLength": 1 } }, "required": ["sandbox_profile"] } } }
+    },
+    {
+      "if": { "properties": { "execution_policy": { "properties": { "enabled": { "const": true } }, "required": ["enabled"] } }, "required": ["execution_policy"] },
+      "then": { "properties": { "qualification": { "properties": { "status": { "enum": ["mock-tested", "reviewed", "approved"] } }, "required": ["status"] } } }
+    }
+  ]
+}

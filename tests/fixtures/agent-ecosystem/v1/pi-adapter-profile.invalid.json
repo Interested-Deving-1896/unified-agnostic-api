@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "adapter_id": "pi",
+  "upstream": {
+    "repository": "https://github.com/Interested-Deving-1896/pi",
+    "commit": "not-a-commit",
+    "license": "MIT"
+  },
+  "integration_mode": "coding-agent",
+  "transport": "cli-json",
+  "capabilities": { "streaming": true, "tool_calls": true, "durable_sessions": false, "telemetry": true },
+  "execution_policy": {
+    "enabled": true,
+    "sandbox_required": false,
+    "network": "allowlist",
+    "filesystem": "explicit-mounts",
+    "process": "allowlist",
+    "resource_limits": { "timeout_seconds": 0, "memory_mb": 64, "output_bytes": 0 }
+  },
+  "credential_policy": {
+    "source": "none",
+    "secret_values_in_requests": true,
+    "secret_values_in_logs": true
+  },
+  "qualification": {
+    "status": "unqualified",
+    "network_tests": "not-run",
+    "credential_free_tests": "not-run",
+    "provenance_manifest": false
+  }
+}
