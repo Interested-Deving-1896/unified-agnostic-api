@@ -13,6 +13,7 @@ CASES = {
     "agent-manifest": "agent-manifest.schema.json",
     "run-record": "run-record.schema.json",
     "review-evidence": "review-evidence.schema.json",
+    "pi-adapter-profile": "pi-adapter-profile.schema.json",
 }
 
 
