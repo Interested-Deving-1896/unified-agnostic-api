@@ -103,7 +103,7 @@ def compose(registry_path: Path, repo_root: Path) -> dict:
         if api.get("role") not in {"foundation", "domain", "extension"}:
             raise CompositionError(f"API {api_id}: unsupported role")
         version = api.get("contract_version")
-        if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(?:\\.[0-9]+){0,2}", version):
+        if not isinstance(version, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,2}", version):
             raise CompositionError(f"API {api_id}: invalid contract_version")
         if not isinstance(api.get("enabled"), bool):
             raise CompositionError(f"API {api_id}: enabled must be boolean")
