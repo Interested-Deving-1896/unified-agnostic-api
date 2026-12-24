@@ -35,3 +35,15 @@ their route manifests, adapters, authorization policy, secrets, deployment
 configuration and domain extensions. Consumers should pin UAAPI to an immutable
 commit or release and declare the supported composition contract version.
 Synchronization is review-based; this project does not overwrite consumer files.
+
+
+## Consumer conformance fixture
+
+The UAAPI composer is tested against the shared semantic fixture at
+`tests/fixtures/multi-api-conformance/`. The same registry, route manifest,
+non-executed adapter fixture, and expected output are present in the FSA consumer
+candidate. Both unit suites compare the complete composed result to
+`expected.yml`, covering output envelope, dotted contract version, uppercase
+method normalization, repository-root-relative script paths, and prefixed root
+routes. This fixture is an offline contract test; it does not activate a runtime or
+establish equivalence for path-resolution and symlink behavior.
