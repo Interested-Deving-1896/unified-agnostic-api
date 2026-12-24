@@ -121,3 +121,12 @@ def test_rejects_invalid_contract_versions(tmp_path, version):
     registry = setup(tmp_path, [entry])
     with pytest.raises(MODULE.CompositionError, match="invalid contract_version"):
         MODULE.compose(registry, tmp_path)
+
+
+
+def test_shared_uaapi_consumer_conformance_fixture():
+    fixture_root = Path(__file__).parent / "fixtures" / "multi-api-conformance"
+    repo_root = Path(__file__).parents[1]
+    actual = MODULE.compose(fixture_root / "registry.yml", repo_root)
+    expected = yaml.safe_load((fixture_root / "expected.yml").read_text(encoding="utf-8"))
+    assert actual == expected
