@@ -102,3 +102,22 @@ def test_plan_does_not_execute_adapter(tmp_path):
     registry = setup(tmp_path, [api()])
     MODULE.compose(registry, tmp_path)
     assert not marker.exists()
+
+
+
+@pytest.mark.parametrize("version", ["1", "1.0", "1.0.1"])
+def test_accepts_numeric_dotted_contract_versions(tmp_path, version):
+    entry = api()
+    entry["contract_version"] = version
+    registry = setup(tmp_path, [entry])
+    result = MODULE.compose(registry, tmp_path)
+    assert result["routes"][0]["api_contract_version"] == version
+
+
+@pytest.mark.parametrize("version", ["v1", "1.0.0.1", "", "1..2"])
+def test_rejects_invalid_contract_versions(tmp_path, version):
+    entry = api()
+    entry["contract_version"] = version
+    registry = setup(tmp_path, [entry])
+    with pytest.raises(MODULE.CompositionError, match="invalid contract_version"):
+        MODULE.compose(registry, tmp_path)
