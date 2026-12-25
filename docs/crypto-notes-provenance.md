@@ -23,3 +23,17 @@ Keep capabilities distinct: hashing, symmetric encryption, public-key encryption
 Require immutable source identity; branch names are descriptive only. Unknown/conflicting licensing means quarantine or link-only. Third-party vectors and standards excerpts retain their own rights metadata. Research claims remain untrusted until independently reviewed. Never infer production readiness from tests, benchmarks, Lean files or stated proofs. Never place secrets or private keys in research metadata.
 
 The source README states MIT/CC0 dual licensing but excludes third-party material. File-level licensing clearance is outstanding. This is a schema proposal, not cryptographic assurance or permission to execute source artifacts.
+
+## Proof and assurance claim model
+
+Represent assurance as a set of scoped claims, not a repository-level boolean. The source's `SOUNDNESS.md` distinguishes kernel-checked Lean theorems, paper arguments, tests, assumptions and trusted components. It describes machine-code proofs for four programs in two honest-majority Moulin forms on x86-64 and AArch64; that scope must not be generalized to every design or Rust crate. Rust refinement depends on translation tooling and stated laws, some of which are checked against code only by inspection. Crate timing is tested, not generally proved. Many protocol bounds are paper arguments.
+
+Each claim record should support:
+
+- `claim.id`, `claim.subject` (design, theorem, program, binary, protocol rule), and immutable artifact references;
+- `claim.evidence_kind` = `kernel_checked`, `paper_argument`, `test_observed`, `assumption`, or `trusted_component`;
+- `claim.statement`, `claim.scope`, `claim.target_architecture`, `claim.parameter_set`;
+- `claim.assumptions[]`, `claim.trusted_base[]`, `claim.premises[]`, `claim.exclusions[]`;
+- `claim.toolchain[]`, `claim.evidence_refs[]`, and independent review status.
+
+Do not use `verified=true` as a substitute for these fields. Unknown, unreviewed or untested is not pass. Preserve distinctions between cryptographic security reductions, refinement correspondence, binary/model results, test observations and side-channel measurements. Operational requirements such as nonce uniqueness, fresh randomness, approvals, rollback resistance, state erasure and committee binding are caller duties, not automatically established by a theorem about a model.
