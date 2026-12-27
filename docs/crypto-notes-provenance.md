@@ -37,3 +37,7 @@ Each claim record should support:
 - `claim.toolchain[]`, `claim.evidence_refs[]`, and independent review status.
 
 Do not use `verified=true` as a substitute for these fields. Unknown, unreviewed or untested is not pass. Preserve distinctions between cryptographic security reductions, refinement correspondence, binary/model results, test observations and side-channel measurements. Operational requirements such as nonce uniqueness, fresh randomness, approvals, rollback resistance, state erasure and committee binding are caller duties, not automatically established by a theorem about a model.
+
+## Canonical schema alignment
+
+The Framework owns the canonical JSON Schema v1.0.0: [`crypto-research-artifact.schema.json`](https://github.com/Interested-Deving-1896/Agnostic-Unified-AI-Agent-Framework/blob/main/schemas/crypto-research-artifact.schema.json). UAAPI field names and serialized records must conform to it. In particular, assurance entries are elements of `claims[]` with explicit `evidence_kind`, `scope`, assumptions, trusted base, premises, exclusions, evidence references and review status. The schema is structural validation, not an approval signal; do not add a repository-wide `verified` boolean or treat a structurally valid record as production assurance.
