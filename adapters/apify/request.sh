@@ -30,4 +30,17 @@ case "$ACTION" in
   actor_get|run_start|run_get|run_abort|dataset_get) ;;
   *) respond_error 404 "unknown Apify operation"; exit 0 ;;
 esac
-exec python3 "$REPO_ROOT/adapters/apify/client.py" "$ACTION"
+case "$ACTION" in
+  actor_get)
+    python3 -c 'import json,os; print(json.dumps({"actor_id":os.getenv("v_actor_id",""),"version":os.getenv("v_version","")}))' | python3 "$REPO_ROOT/adapters/apify/client.py" "$ACTION"
+    ;;
+  run_get)
+    python3 -c 'import json,os; print(json.dumps({"run_id":os.getenv("v_run_id","")}))' | python3 "$REPO_ROOT/adapters/apify/client.py" "$ACTION"
+    ;;
+  dataset_get)
+    python3 -c 'import json,os; d={"dataset_id":os.getenv("v_dataset_id","")}; d["limit"]=int(os.getenv("v_limit","100")); d["offset"]=int(os.getenv("v_offset","0")); print(json.dumps(d))' | python3 "$REPO_ROOT/adapters/apify/client.py" "$ACTION"
+    ;;
+  *)
+    exec python3 "$REPO_ROOT/adapters/apify/client.py" "$ACTION"
+    ;;
+esac
