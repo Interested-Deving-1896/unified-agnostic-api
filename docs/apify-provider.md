@@ -26,7 +26,7 @@ size limit. Provider error bodies and authorization headers are never returned.
 Set `APIFY_API_TOKEN` in the process environment using a secret manager or
 runtime secret injection. Never store it in the repository, fixtures, logs, or
 agent prompts. Set `UAA_AUTH` independently for UAAPI request authentication.
-The provider and execution toggles must be explicitly enabled by an operator after reviewing deployment authorization and network controls. Execution remains independently disabled until an approved workflow validates the supplied approval reference:
+The provider and execution toggles must be explicitly enabled by an operator after reviewing deployment authorization and network controls. Execution remains independently disabled until an operator enables the separate execution gate after reviewing an external approval control. The adapter records `approval_ref` and `purpose` but does not itself verify FSA approval:
 
 ```yaml
 toggles:
