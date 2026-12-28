@@ -17,6 +17,15 @@ fi
 auth_check
 
 ACTION="${APIFY_ACTION:-}"
+if [[ -z "$ACTION" ]]; then
+  case "${REQUEST_URI%%\?*}" in
+    */actors/get) ACTION="actor_get" ;;
+    */runs/start) ACTION="run_start" ;;
+    */runs/get) ACTION="run_get" ;;
+    */runs/abort) ACTION="run_abort" ;;
+    */datasets/get) ACTION="dataset_get" ;;
+  esac
+fi
 case "$ACTION" in
   actor_get|run_start|run_get|run_abort|dataset_get) ;;
   *) respond_error 404 "unknown Apify operation"; exit 0 ;;
