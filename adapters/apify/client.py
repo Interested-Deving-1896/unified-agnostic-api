@@ -87,6 +87,10 @@ def _request(method: str, path: str, payload=None):
 
 
 def _run(action: str, data: dict):
+    if os.environ.get("APIFY_PROVIDER_ENABLED") != "true":
+        raise AdapterError(503, "Apify provider is disabled")
+    if action in ("run_start", "run_abort") and os.environ.get("APIFY_EXECUTION_ENABLED") != "true":
+        raise AdapterError(503, "Apify execution is disabled")
     if action == "actor_get":
         actor_id = _actor(_required(data, "actor_id"))
         version = _version(_required(data, "version", 128))
