@@ -91,6 +91,12 @@ class ApifyAdapterTests(unittest.TestCase):
         self.assertEqual(result["run_id"], "run123")
         self.assertEqual(result["dataset_id"], "dataset123")
 
+    def test_run_start_rejects_unpinned_latest_version(self):
+        with self.assertRaises(client.AdapterError):
+            self.call_action("run_start", {"actor_id": "owner~actor", "version": "latest",
+                                           "approval_ref": "approval-fixture-003",
+                                           "purpose": "offline version-pin test", "input": {}})
+
     def test_execution_gate_is_required_even_with_provider_enabled(self):
         with patch.dict(os.environ, {"APIFY_API_TOKEN": "fixture-token",
                                      "APIFY_API_BASE_URL": self.base,
