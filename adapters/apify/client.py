@@ -51,7 +51,7 @@ def _actor(value: str) -> str:
 
 
 def _version(value: str) -> str:
-    if not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", value):
+    if not re.fullmatch(r"\d+\.\d+\.\d+", value):
         raise AdapterError(400, "version must be a pinned numeric x.y.z version")
     return value
 
