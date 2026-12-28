@@ -70,7 +70,9 @@ class ApifyAdapterTests(unittest.TestCase):
 
     def call_action(self, action, payload):
         with patch.dict(os.environ, {"APIFY_API_TOKEN": "fixture-token",
-                                     "APIFY_API_BASE_URL": self.base}):
+                                     "APIFY_API_BASE_URL": self.base,
+                                     "APIFY_PROVIDER_ENABLED": "true",
+                                     "APIFY_EXECUTION_ENABLED": "true"}):
             return client._run(action, payload)
 
     def test_actor_metadata_uses_pinned_version(self):
@@ -88,6 +90,15 @@ class ApifyAdapterTests(unittest.TestCase):
                                                 "purpose": "offline adapter test", "input": {"q": "fixture"}})
         self.assertEqual(result["run_id"], "run123")
         self.assertEqual(result["dataset_id"], "dataset123")
+
+    def test_execution_gate_is_required_even_with_provider_enabled(self):
+        with patch.dict(os.environ, {"APIFY_API_TOKEN": "fixture-token",
+                                     "APIFY_API_BASE_URL": self.base,
+                                     "APIFY_PROVIDER_ENABLED": "true",
+                                     "APIFY_EXECUTION_ENABLED": "false"}):
+            with self.assertRaises(client.AdapterError):
+                client._run("run_start", {"actor_id": "owner~actor", "version": "1.2.3",
+                                          "approval_ref": "approval-fixture", "purpose": "test"})
 
     def test_state_changing_calls_require_approval_provenance(self):
         with self.assertRaises(client.AdapterError):
@@ -110,7 +121,9 @@ class ApifyAdapterTests(unittest.TestCase):
     def test_invalid_actor_and_missing_token_fail_closed(self):
         with self.assertRaises(client.AdapterError):
             self.call_action("actor_get", {"actor_id": "../bad", "version": "1"})
-        with patch.dict(os.environ, {"APIFY_API_TOKEN": "", "APIFY_API_BASE_URL": self.base}):
+        with patch.dict(os.environ, {"APIFY_API_TOKEN": "", "APIFY_API_BASE_URL": self.base,
+                                     "APIFY_PROVIDER_ENABLED": "true",
+                                     "APIFY_EXECUTION_ENABLED": "true"}):
             with self.assertRaises(client.AdapterError):
                 client._run("actor_get", {"actor_id": "owner~actor", "version": "1"})
 
