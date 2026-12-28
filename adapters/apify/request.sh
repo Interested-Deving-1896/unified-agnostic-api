@@ -10,6 +10,7 @@ if ! toggle_enabled apify_provider; then
   respond_error 503 "Apify provider is disabled"
   exit 0
 fi
+export APIFY_PROVIDER_ENABLED=true
 if [[ -z "${UAA_AUTH:-}" ]]; then
   respond_error 503 "Apify routes require UAA_AUTH to be configured"
   exit 0
@@ -35,6 +36,7 @@ if [[ "$ACTION" == "run_start" || "$ACTION" == "run_abort" ]]; then
     respond_error 503 "Apify execution is disabled"
     exit 0
   fi
+  export APIFY_EXECUTION_ENABLED=true
 fi
 case "$ACTION" in
   actor_get)
