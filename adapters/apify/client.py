@@ -50,6 +50,12 @@ def _actor(value: str) -> str:
     return value
 
 
+def _version(value: str) -> str:
+    if not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", value):
+        raise AdapterError(400, "version must be a pinned numeric x.y.z version")
+    return value
+
+
 def _request(method: str, path: str, payload=None):
     token = os.environ.get("APIFY_API_TOKEN", "")
     if not token:
@@ -83,7 +89,7 @@ def _request(method: str, path: str, payload=None):
 def _run(action: str, data: dict):
     if action == "actor_get":
         actor_id = _actor(_required(data, "actor_id"))
-        version = _required(data, "version", 128)
+        version = _version(_required(data, "version", 128))
         q = urllib.parse.urlencode({"version": version})
         raw = _request("GET", f"/acts/{urllib.parse.quote(actor_id, safe='~') }?{q}")
         return {"provider": "apify", "actor_id": actor_id, "version": version,
