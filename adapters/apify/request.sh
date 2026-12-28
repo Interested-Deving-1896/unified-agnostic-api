@@ -30,6 +30,12 @@ case "$ACTION" in
   actor_get|run_start|run_get|run_abort|dataset_get) ;;
   *) respond_error 404 "unknown Apify operation"; exit 0 ;;
 esac
+if [[ "$ACTION" == "run_start" || "$ACTION" == "run_abort" ]]; then
+  if ! toggle_enabled apify_execution; then
+    respond_error 503 "Apify execution is disabled"
+    exit 0
+  fi
+fi
 case "$ACTION" in
   actor_get)
     python3 -c 'import json,os; print(json.dumps({"actor_id":os.getenv("v_actor_id",""),"version":os.getenv("v_version","")}))' | python3 "$REPO_ROOT/adapters/apify/client.py" "$ACTION"
