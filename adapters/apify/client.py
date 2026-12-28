@@ -101,7 +101,9 @@ def _run(action: str, data: dict):
 
     if action == "run_start":
         actor_id = _actor(_required(data, "actor_id"))
-        version = _required(data, "version", 128)
+        version = _version(_required(data, "version", 128))
+        approval_ref = _required(data, "approval_ref", 200)
+        purpose = _required(data, "purpose", 500)
         actor_input = data.get("input", {})
         if not isinstance(actor_input, dict):
             raise AdapterError(400, "input must be a JSON object")
