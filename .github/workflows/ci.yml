@@ -85,6 +85,8 @@ jobs:
       - uses: actions/checkout@v6
       - name: Make scripts executable
         run: find . -name '*.sh' -exec chmod +x {} \;
+      - name: Test Apify provider adapter (local mock only)
+        run: python3 tests/test-apify-adapter.py
       - name: Test server containment boundary
         run: bash tests/test-server-containment.sh
       - name: Test health adapter
