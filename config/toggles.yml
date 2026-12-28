@@ -12,3 +12,13 @@ toggles:
       - /api/browser/scrape
       - /api/browser/screenshot
       - /api/browser/automate
+
+  apify_provider:
+    enabled: false
+    description: Disabled until provider auth, explicit execution approval, spend/resource limits and policy review are complete
+    affects:
+      - /api/providers/apify/actors/get
+      - /api/providers/apify/runs/start
+      - /api/providers/apify/runs/get
+      - /api/providers/apify/runs/abort
+      - /api/providers/apify/datasets/get
