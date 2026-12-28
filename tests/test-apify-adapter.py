@@ -83,15 +83,21 @@ class ApifyAdapterTests(unittest.TestCase):
             self.call_action("actor_get", {"actor_id": "owner~actor", "version": "latest"})
 
     def test_start_run_returns_normalized_ids(self):
-        result = self.call_action("run_start", {"actor_id": "owner~actor",
-                                                "version": "1.2.3", "input": {"q": "fixture"}})
+        result = self.call_action("run_start", {"actor_id": "owner~actor", "version": "1.2.3",
+                                                "approval_ref": "approval-fixture-001",
+                                                "purpose": "offline adapter test", "input": {"q": "fixture"}})
         self.assertEqual(result["run_id"], "run123")
         self.assertEqual(result["dataset_id"], "dataset123")
+
+    def test_state_changing_calls_require_approval_provenance(self):
+        with self.assertRaises(client.AdapterError):
+            self.call_action("run_start", {"actor_id": "owner~actor", "version": "1.2.3", "input": {}})
 
     def test_get_run_and_abort(self):
         result = self.call_action("run_get", {"run_id": "run123"})
         self.assertEqual(result["status"], "SUCCEEDED")
-        aborted = self.call_action("run_abort", {"run_id": "run123"})
+        aborted = self.call_action("run_abort", {"run_id": "run123", "approval_ref": "approval-fixture-002",
+                                                "purpose": "offline cancellation test"})
         self.assertTrue(aborted["aborted"])
 
     def test_dataset_pagination_is_bounded(self):
