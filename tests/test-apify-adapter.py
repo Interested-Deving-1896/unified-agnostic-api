@@ -78,6 +78,10 @@ class ApifyAdapterTests(unittest.TestCase):
         self.assertEqual(result["version"], "1.2.3")
         self.assertEqual(result["actor"]["id"], "owner~actor")
 
+    def test_unpinned_latest_version_is_rejected(self):
+        with self.assertRaises(client.AdapterError):
+            self.call_action("actor_get", {"actor_id": "owner~actor", "version": "latest"})
+
     def test_start_run_returns_normalized_ids(self):
         result = self.call_action("run_start", {"actor_id": "owner~actor",
                                                 "version": "1.2.3", "input": {"q": "fixture"}})
