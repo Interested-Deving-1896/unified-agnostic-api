@@ -134,3 +134,30 @@ routes:
     script: adapters/ai/bom-scan.sh
     method: POST
     auth: true
+
+  # Apify provider routes; feature-gated and authenticated.
+  - path: /api/providers/apify/actors/get
+    script: adapters/apify/request.sh
+    method: GET
+    auth: true
+    toggle: apify_provider
+  - path: /api/providers/apify/runs/start
+    script: adapters/apify/request.sh
+    method: POST
+    auth: true
+    toggle: apify_provider
+  - path: /api/providers/apify/runs/get
+    script: adapters/apify/request.sh
+    method: GET
+    auth: true
+    toggle: apify_provider
+  - path: /api/providers/apify/runs/abort
+    script: adapters/apify/request.sh
+    method: POST
+    auth: true
+    toggle: apify_provider
+  - path: /api/providers/apify/datasets/get
+    script: adapters/apify/request.sh
+    method: GET
+    auth: true
+    toggle: apify_provider
