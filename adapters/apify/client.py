@@ -105,11 +105,14 @@ def _run(action: str, data: dict):
         raw = _request("POST", f"/acts/{urllib.parse.quote(actor_id, safe='~')}/runs?{q}", actor_input)
         run = raw.get("data", raw) if isinstance(raw, dict) else {}
         return {"provider": "apify", "actor_id": actor_id, "version": version,
+                "approval_ref": approval_ref, "purpose": purpose,
                 "run_id": run.get("id"), "status": run.get("status"),
                 "started_at": run.get("startedAt"), "dataset_id": run.get("defaultDatasetId")}
 
     if action in ("run_get", "run_abort"):
         run_id = _required(data, "run_id")
+        approval_ref = _required(data, "approval_ref", 200) if action == "run_abort" else ""
+        purpose = _required(data, "purpose", 500) if action == "run_abort" else ""
         if not ACTOR_ID.fullmatch(run_id):
             raise AdapterError(400, "invalid run_id")
         method = "DELETE" if action == "run_abort" else "GET"
@@ -119,6 +122,7 @@ def _run(action: str, data: dict):
                 "status": run.get("status"), "started_at": run.get("startedAt"),
                 "finished_at": run.get("finishedAt"),
                 "dataset_id": run.get("defaultDatasetId"),
+                "approval_ref": approval_ref or None, "purpose": purpose or None,
                 "aborted": action == "run_abort"}
 
     if action == "dataset_get":
