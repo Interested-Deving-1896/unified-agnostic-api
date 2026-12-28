@@ -12,13 +12,12 @@ calling the provider.
 | Method | Route | Action |
 |---|---|---|
 | GET | `/api/providers/apify/actors/get` | Actor metadata; requires `actor_id` and pinned `version` query parameters |
-| POST | `/api/providers/apify/runs/start` | Start a version-pinned Actor; JSON body: `actor_id`, `version`, optional object `input` |
+| POST | `/api/providers/apify/runs/start` | Start a version-pinned Actor; JSON body: `actor_id`, numeric pinned `version`, `approval_ref`, `purpose`, optional object `input` |
 | GET | `/api/providers/apify/runs/get` | Run status; requires `run_id` query parameter |
-| POST | `/api/providers/apify/runs/abort` | Abort a run; JSON body: `run_id` |
+| POST | `/api/providers/apify/runs/abort` | Abort a run; JSON body: `run_id`, `approval_ref`, `purpose` |
 | GET | `/api/providers/apify/datasets/get` | Dataset items; requires `dataset_id`, optional bounded `limit` and `offset` |
 
-The route layer maps the operation to the shared dispatcher using
-`APIFY_ACTION`. The adapter normalizes provider/run identifiers, status,
+The route layer maps the operation to the shared dispatcher using route-specific entrypoints. Read-only operations require the `apify_provider` toggle. Run start and abort additionally require the separate `apify_execution` toggle. Both toggles are disabled by default. State-changing requests must carry an `approval_ref` and `purpose`; these are audit provenance fields, not a substitute for an upstream FSA/workflow approval decision. The adapter normalizes provider/run identifiers, status,
 timestamps and dataset IDs. Dataset output is capped by the provider response
 size limit. Provider error bodies and authorization headers are never returned.
 
@@ -27,12 +26,13 @@ size limit. Provider error bodies and authorization headers are never returned.
 Set `APIFY_API_TOKEN` in the process environment using a secret manager or
 runtime secret injection. Never store it in the repository, fixtures, logs, or
 agent prompts. Set `UAA_AUTH` independently for UAAPI request authentication.
-The provider toggle must be explicitly enabled by an operator after reviewing
-the deployment's authorization and network controls:
+The provider and execution toggles must be explicitly enabled by an operator after reviewing deployment authorization and network controls. Execution remains independently disabled until an approved workflow validates the supplied approval reference:
 
 ```yaml
 toggles:
   apify_provider:
+    enabled: false
+  apify_execution:
     enabled: false
 ```
 
