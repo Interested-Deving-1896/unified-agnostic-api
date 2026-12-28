@@ -22,3 +22,10 @@ toggles:
       - /api/providers/apify/runs/get
       - /api/providers/apify/runs/abort
       - /api/providers/apify/datasets/get
+
+  apify_execution:
+    enabled: false
+    description: Separate operator-controlled gate for paid or state-changing Actor start/abort operations; requires scoped approval provenance
+    affects:
+      - /api/providers/apify/runs/start
+      - /api/providers/apify/runs/abort
