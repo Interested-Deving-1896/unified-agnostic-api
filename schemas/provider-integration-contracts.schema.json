@@ -1,0 +1,383 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/unified-agnostic-api/blob/main/schemas/provider-integration-contracts.schema.json",
+  "title": "UAAPI provider-neutral business, affiliate, fiscal, exchange and storage contracts",
+  "description": "Offline public-reference contracts. These records do not authorize legal filings, fundraising, payouts, trades, withdrawals, paid storage, publication or provider mutations.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/businessProvider"
+    },
+    {
+      "$ref": "#/$defs/affiliateProgram"
+    },
+    {
+      "$ref": "#/$defs/fiscalHost"
+    },
+    {
+      "$ref": "#/$defs/exchangeCapability"
+    },
+    {
+      "$ref": "#/$defs/storageProvider"
+    }
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uri",
+        "source_class",
+        "accessed_at"
+      ],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "source_class": {
+          "enum": [
+            "provider_documentation",
+            "official_registry",
+            "platform_documentation",
+            "protocol_specification",
+            "third_party_issue",
+            "historical_publication",
+            "other"
+          ]
+        },
+        "published_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "accessed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "businessProvider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_type",
+        "schema_version",
+        "provider_id",
+        "service_kind",
+        "jurisdictions",
+        "legal_entity_status",
+        "verification_status",
+        "source"
+      ],
+      "properties": {
+        "contract_type": {
+          "const": "business.provider-profile.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "provider_id": {
+          "type": "string"
+        },
+        "service_kind": {
+          "enum": [
+            "business_registration_assistance",
+            "incorporation_service",
+            "corporate_records",
+            "compliance_support",
+            "other"
+          ]
+        },
+        "jurisdictions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "legal_entity_status": {
+          "const": "separate_from_customer_legal_entity"
+        },
+        "verification_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "partially_verified",
+            "unknown"
+          ]
+        },
+        "official_registry_linkage": {
+          "enum": [
+            "documented",
+            "not_documented",
+            "unknown"
+          ]
+        },
+        "legal_advice_provided": {
+          "const": false
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    },
+    "affiliateProgram": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_type",
+        "schema_version",
+        "program_id",
+        "merchant",
+        "registry_source",
+        "terms_status",
+        "commercial_terms_verified",
+        "disclosure_required",
+        "source"
+      ],
+      "properties": {
+        "contract_type": {
+          "const": "affiliate.program-profile.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "program_id": {
+          "type": "string"
+        },
+        "merchant": {
+          "type": "string"
+        },
+        "registry_source": {
+          "type": "string",
+          "format": "uri"
+        },
+        "terms_status": {
+          "enum": [
+            "published",
+            "unpublished",
+            "unknown"
+          ]
+        },
+        "commercial_terms_verified": {
+          "type": "boolean"
+        },
+        "disclosure_required": {
+          "const": true
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    },
+    "fiscalHost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_type",
+        "schema_version",
+        "organization_id",
+        "entity_kind",
+        "relationship_to_platform",
+        "acceptance_status",
+        "fees_status",
+        "funds_operations_enabled",
+        "source"
+      ],
+      "properties": {
+        "contract_type": {
+          "const": "fiscal-host.profile.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "organization_id": {
+          "type": "string"
+        },
+        "entity_kind": {
+          "enum": [
+            "platform",
+            "fiscal_host",
+            "legal_entity",
+            "project",
+            "unknown"
+          ]
+        },
+        "relationship_to_platform": {
+          "enum": [
+            "same_entity",
+            "separate_entity",
+            "hosted_project",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "acceptance_status": {
+          "enum": [
+            "accepted",
+            "eligible_pending_review",
+            "not_accepted",
+            "unknown"
+          ]
+        },
+        "fees_status": {
+          "enum": [
+            "published",
+            "unverified",
+            "unknown"
+          ]
+        },
+        "funds_operations_enabled": {
+          "const": false
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    },
+    "exchangeCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_type",
+        "schema_version",
+        "provider_id",
+        "adapter_id",
+        "api_status",
+        "read_capability",
+        "write_capabilities",
+        "credentials_enabled",
+        "source"
+      ],
+      "properties": {
+        "contract_type": {
+          "const": "exchange.capability-profile.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "provider_id": {
+          "type": "string"
+        },
+        "adapter_id": {
+          "type": "string"
+        },
+        "api_status": {
+          "enum": [
+            "documented",
+            "historical_documentation_only",
+            "not_verified",
+            "unknown"
+          ]
+        },
+        "read_capability": {
+          "enum": [
+            "public_market_data",
+            "authenticated_account_read",
+            "not_verified",
+            "unknown",
+            "unavailable"
+          ]
+        },
+        "write_capabilities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "place_order",
+              "cancel_order",
+              "deposit",
+              "withdraw",
+              "transfer_funds"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "credentials_enabled": {
+          "const": false
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    },
+    "storageProvider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_type",
+        "schema_version",
+        "provider_id",
+        "layer_role",
+        "durability_model",
+        "read_state",
+        "write_state",
+        "publication_enabled",
+        "paid_deal_enabled",
+        "source"
+      ],
+      "properties": {
+        "contract_type": {
+          "const": "storage.provider-profile.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "provider_id": {
+          "type": "string"
+        },
+        "layer_role": {
+          "enum": [
+            "content_addressing",
+            "content_routing",
+            "pinning_service",
+            "storage_market",
+            "storage_node_implementation",
+            "gateway",
+            "unknown"
+          ]
+        },
+        "durability_model": {
+          "enum": [
+            "content_addressing_only",
+            "replicated_pinning",
+            "incentivized_storage_deal",
+            "local_node_storage",
+            "unknown"
+          ]
+        },
+        "read_state": {
+          "enum": [
+            "documented",
+            "not_verified",
+            "unknown"
+          ]
+        },
+        "write_state": {
+          "enum": [
+            "disabled",
+            "requires_separate_authorization",
+            "unknown"
+          ]
+        },
+        "publication_enabled": {
+          "const": false
+        },
+        "paid_deal_enabled": {
+          "const": false
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    }
+  }
+}
