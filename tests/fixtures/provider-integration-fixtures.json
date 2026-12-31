@@ -80,13 +80,6 @@
     "adapter_id": "ccxt",
     "api_status": "historical_documentation_only",
     "read_capability": "unknown",
-    "write_capabilities": [
-      "place_order",
-      "cancel_order",
-      "deposit",
-      "withdraw",
-      "transfer_funds"
-    ],
     "credentials_enabled": false,
     "source": {
       "uri": "https://github.com/ccxt/ccxt/issues/9159",
@@ -94,7 +87,14 @@
       "published_at": null,
       "updated_at": "2025-07-17T00:00:00Z",
       "accessed_at": "2026-12-30T00:00:00Z"
-    }
+    },
+    "denied_write_operations": [
+      "place_order",
+      "cancel_order",
+      "deposit",
+      "withdraw",
+      "transfer_funds"
+    ]
   },
   {
     "contract_type": "storage.provider-profile.v1",
