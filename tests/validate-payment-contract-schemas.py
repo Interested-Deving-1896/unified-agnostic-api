@@ -7,7 +7,7 @@ from jsonschema import Draft202012Validator
 ROOT = Path(__file__).resolve().parents[1]
 pairs = [
     ("schemas/payments/provider-contracts.schema.json", "tests/fixtures/payments/rtr-reference-fixtures.json", True),
-    ("schemas/provider-integration-contracts.schema.json", "tests/fixtures/provider-integration-fixtures.json", False),
+    ("schemas/provider-integration-contracts.schema.json", "tests/fixtures/provider-integration-fixtures.json", True),
 ]
 for schema_path, fixture_path, is_list in pairs:
     schema = json.loads((ROOT / schema_path).read_text(encoding="utf-8"))
