@@ -87,6 +87,16 @@ jobs:
         run: find . -name '*.sh' -exec chmod +x {} \;
       - name: Test Apify provider adapter (local mock only)
         run: python3 tests/test-apify-adapter.py
+      - name: Install pinned JSON Schema validator
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --disable-pip-version-check --no-input "jsonschema==4.23.0"
+      - name: Validate payment and provider schemas against fixtures
+        run: .venv/bin/python tests/validate-payment-contract-schemas.py
+      - name: Test payment rail reference contracts (offline only)
+        run: python3 tests/test-payment-rail-contracts.py
+      - name: Test provider integration contracts (offline only)
+        run: python3 tests/test-provider-integration-contracts.py
       - name: Test server containment boundary
         run: bash tests/test-server-containment.sh
       - name: Test health adapter
