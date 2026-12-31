@@ -254,7 +254,7 @@
         "adapter_id",
         "api_status",
         "read_capability",
-        "write_capabilities",
+        "denied_write_operations",
         "credentials_enabled",
         "source"
       ],
@@ -288,7 +288,13 @@
             "unavailable"
           ]
         },
-        "write_capabilities": {
+        "credentials_enabled": {
+          "const": false
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "denied_write_operations": {
           "type": "array",
           "items": {
             "enum": [
@@ -300,12 +306,6 @@
             ]
           },
           "uniqueItems": true
-        },
-        "credentials_enabled": {
-          "const": false
-        },
-        "source": {
-          "$ref": "#/$defs/source"
         }
       }
     },
