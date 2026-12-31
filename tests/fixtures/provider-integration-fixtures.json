@@ -1,0 +1,153 @@
+[
+  {
+    "contract_type": "business.provider-profile.v1",
+    "schema_version": "1.0.0",
+    "provider_id": "ownr",
+    "service_kind": "incorporation_service",
+    "jurisdictions": [
+      "CA-BC",
+      "CA-AB",
+      "CA-ON",
+      "CA-QC"
+    ],
+    "legal_entity_status": "separate_from_customer_legal_entity",
+    "verification_status": "partially_verified",
+    "official_registry_linkage": "not_documented",
+    "legal_advice_provided": false,
+    "source": {
+      "uri": "https://www.ownr.co/company/about",
+      "source_class": "provider_documentation",
+      "published_at": null,
+      "updated_at": null,
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  },
+  {
+    "contract_type": "affiliate.program-profile.v1",
+    "schema_version": "1.0.0",
+    "program_id": "ownr-affiliate",
+    "merchant": "Ownr",
+    "registry_source": "https://github.com/Affitor/open-affiliate/blob/main/programs%2Fownr.yaml",
+    "terms_status": "unknown",
+    "commercial_terms_verified": false,
+    "disclosure_required": true,
+    "source": {
+      "uri": "https://github.com/Affitor/open-affiliate/blob/main/programs%2Fownr.yaml",
+      "source_class": "third_party_issue",
+      "published_at": null,
+      "updated_at": null,
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  },
+  {
+    "contract_type": "fiscal-host.profile.v1",
+    "schema_version": "1.0.0",
+    "organization_id": "open-source-collective",
+    "entity_kind": "fiscal_host",
+    "relationship_to_platform": "separate_entity",
+    "acceptance_status": "unknown",
+    "fees_status": "unverified",
+    "funds_operations_enabled": false,
+    "source": {
+      "uri": "https://opencollective.com/",
+      "source_class": "platform_documentation",
+      "published_at": null,
+      "updated_at": null,
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  },
+  {
+    "contract_type": "fiscal-host.profile.v1",
+    "schema_version": "1.0.0",
+    "organization_id": "open-collective-platform",
+    "entity_kind": "platform",
+    "relationship_to_platform": "same_entity",
+    "acceptance_status": "unknown",
+    "fees_status": "unknown",
+    "funds_operations_enabled": false,
+    "source": {
+      "uri": "https://opencollective.com/",
+      "source_class": "platform_documentation",
+      "published_at": null,
+      "updated_at": null,
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  },
+  {
+    "contract_type": "exchange.capability-profile.v1",
+    "schema_version": "1.0.0",
+    "provider_id": "bitbuy",
+    "adapter_id": "ccxt",
+    "api_status": "historical_documentation_only",
+    "read_capability": "unknown",
+    "write_capabilities": [
+      "place_order",
+      "cancel_order",
+      "deposit",
+      "withdraw",
+      "transfer_funds"
+    ],
+    "credentials_enabled": false,
+    "source": {
+      "uri": "https://github.com/ccxt/ccxt/issues/9159",
+      "source_class": "third_party_issue",
+      "published_at": null,
+      "updated_at": "2025-07-17T00:00:00Z",
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  },
+  {
+    "contract_type": "storage.provider-profile.v1",
+    "schema_version": "1.0.0",
+    "provider_id": "ipfs",
+    "layer_role": "content_addressing",
+    "durability_model": "content_addressing_only",
+    "read_state": "documented",
+    "write_state": "requires_separate_authorization",
+    "publication_enabled": false,
+    "paid_deal_enabled": false,
+    "source": {
+      "uri": "https://docs.ipfs.tech/concepts/what-is-ipfs/",
+      "source_class": "protocol_specification",
+      "published_at": null,
+      "updated_at": null,
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  },
+  {
+    "contract_type": "storage.provider-profile.v1",
+    "schema_version": "1.0.0",
+    "provider_id": "filecoin",
+    "layer_role": "storage_market",
+    "durability_model": "incentivized_storage_deal",
+    "read_state": "documented",
+    "write_state": "requires_separate_authorization",
+    "publication_enabled": false,
+    "paid_deal_enabled": false,
+    "source": {
+      "uri": "https://docs.filecoin.io/",
+      "source_class": "protocol_specification",
+      "published_at": null,
+      "updated_at": null,
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  },
+  {
+    "contract_type": "storage.provider-profile.v1",
+    "schema_version": "1.0.0",
+    "provider_id": "lotus",
+    "layer_role": "storage_node_implementation",
+    "durability_model": "local_node_storage",
+    "read_state": "documented",
+    "write_state": "disabled",
+    "publication_enabled": false,
+    "paid_deal_enabled": false,
+    "source": {
+      "uri": "https://lotus.filecoin.io/",
+      "source_class": "protocol_specification",
+      "published_at": null,
+      "updated_at": null,
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  }
+]
