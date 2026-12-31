@@ -1,0 +1,366 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Interested-Deving-1896/unified-agnostic-api/blob/main/schemas/payments/provider-contracts.schema.json",
+  "title": "UAAPI provider-neutral payment rail reference contracts",
+  "description": "Offline reference metadata only. These contracts do not authorize account access, payment initiation, cancellation, settlement, or provider API calls.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/railProfile"
+    },
+    {
+      "$ref": "#/$defs/participantProfile"
+    },
+    {
+      "$ref": "#/$defs/transferCapability"
+    },
+    {
+      "$ref": "#/$defs/providerChannel"
+    }
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uri",
+        "authority",
+        "accessed_at"
+      ],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "authority": {
+          "enum": [
+            "payment_system_operator",
+            "regulator",
+            "provider_product_documentation",
+            "third_party_observation",
+            "other"
+          ]
+        },
+        "published_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "accessed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "railProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_type",
+        "schema_version",
+        "rail_id",
+        "jurisdiction",
+        "operator",
+        "status",
+        "transfer_properties",
+        "source"
+      ],
+      "properties": {
+        "contract_type": {
+          "const": "payments.rail-profile.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "rail_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jurisdiction": {
+          "type": "string",
+          "minLength": 2
+        },
+        "operator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "announced",
+            "pilot",
+            "live",
+            "suspended",
+            "retired",
+            "unknown"
+          ]
+        },
+        "transfer_properties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "availability",
+            "settlement_model",
+            "reversibility"
+          ],
+          "properties": {
+            "availability": {
+              "enum": [
+                "continuous",
+                "business_hours",
+                "scheduled",
+                "unknown"
+              ]
+            },
+            "settlement_model": {
+              "enum": [
+                "real_time_gross",
+                "deferred_net",
+                "other",
+                "unknown"
+              ]
+            },
+            "reversibility": {
+              "enum": [
+                "irrevocable_after_submission",
+                "conditional",
+                "reversible",
+                "unknown"
+              ]
+            },
+            "fees": {
+              "enum": [
+                "free",
+                "fee_may_apply",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    },
+    "participantProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_type",
+        "schema_version",
+        "participant_id",
+        "legal_name",
+        "rail_id",
+        "institution_number",
+        "settlement_role",
+        "status",
+        "source"
+      ],
+      "properties": {
+        "contract_type": {
+          "const": "payments.participant-profile.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "participant_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legal_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rail_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "institution_number": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{3}$"
+        },
+        "settlement_role": {
+          "enum": [
+            "direct_settlement_participant",
+            "indirect_settlement_participant",
+            "settlement_agent",
+            "other",
+            "unknown"
+          ]
+        },
+        "settlement_agent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "active",
+            "inactive",
+            "unknown"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    },
+    "transferCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_type",
+        "schema_version",
+        "provider_id",
+        "rail_id",
+        "direction",
+        "availability",
+        "eligible_account_types",
+        "limits_state",
+        "source"
+      ],
+      "properties": {
+        "contract_type": {
+          "const": "payments.transfer-capability.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rail_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "enum": [
+            "send",
+            "receive"
+          ]
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "unavailable",
+            "conditional",
+            "unknown"
+          ]
+        },
+        "eligible_account_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "excluded_account_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "limits_state": {
+          "enum": [
+            "published",
+            "not_published",
+            "unknown"
+          ]
+        },
+        "maximum_amount": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    },
+    "providerChannel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_type",
+        "schema_version",
+        "provider_id",
+        "channel_kind",
+        "documentation_status",
+        "permitted_operations",
+        "denied_operations",
+        "source"
+      ],
+      "properties": {
+        "contract_type": {
+          "const": "payments.provider-channel.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "channel_kind": {
+          "enum": [
+            "consumer_app",
+            "public_developer_api",
+            "partner_api",
+            "public_documentation",
+            "unknown"
+          ]
+        },
+        "documentation_status": {
+          "enum": [
+            "documented",
+            "undocumented",
+            "not_verified",
+            "unknown"
+          ]
+        },
+        "permitted_operations": {
+          "type": "array",
+          "items": {
+            "const": "read_public_product_documentation"
+          },
+          "uniqueItems": true
+        },
+        "denied_operations": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "read_customer_account_data",
+              "read_balances",
+              "read_transactions",
+              "collect_account_identifiers",
+              "link_customer_accounts",
+              "initiate_transfer",
+              "cancel_transfer",
+              "move_funds",
+              "manage_credentials"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        }
+      }
+    }
+  }
+}
