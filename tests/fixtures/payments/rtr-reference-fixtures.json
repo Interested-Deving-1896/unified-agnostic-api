@@ -1,0 +1,92 @@
+[
+  {
+    "contract_type": "payments.rail-profile.v1",
+    "schema_version": "1.0.0",
+    "rail_id": "canada.rtr",
+    "jurisdiction": "CA",
+    "operator": "Payments Canada",
+    "status": "live",
+    "transfer_properties": {
+      "availability": "continuous",
+      "settlement_model": "real_time_gross",
+      "reversibility": "irrevocable_after_submission",
+      "fees": "unknown"
+    },
+    "source": {
+      "uri": "https://www.payments.ca/systems-services/payment-systems/real-time-rail-payment-system",
+      "authority": "payment_system_operator",
+      "published_at": null,
+      "updated_at": null,
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  },
+  {
+    "contract_type": "payments.participant-profile.v1",
+    "schema_version": "1.0.0",
+    "participant_id": "koho-financial-inc",
+    "legal_name": "KOHO Financial Inc.",
+    "rail_id": "canada.rtr",
+    "institution_number": "706",
+    "settlement_role": "indirect_settlement_participant",
+    "settlement_agent": null,
+    "status": "active",
+    "source": {
+      "uri": "https://www.payments.ca/systems-services/payment-systems/real-time-rail-payment-system",
+      "authority": "payment_system_operator",
+      "published_at": null,
+      "updated_at": null,
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  },
+  {
+    "contract_type": "payments.transfer-capability.v1",
+    "schema_version": "1.0.0",
+    "provider_id": "koho",
+    "rail_id": "canada.rtr",
+    "direction": "send",
+    "availability": "conditional",
+    "eligible_account_types": [
+      "personal_account"
+    ],
+    "excluded_account_types": [
+      "joint_account"
+    ],
+    "limits_state": "unknown",
+    "maximum_amount": null,
+    "source": {
+      "uri": "https://help.koho.ca/en_us/what-are-real-time-rail-transfers-rknHE0s6Me",
+      "authority": "provider_product_documentation",
+      "published_at": null,
+      "updated_at": "2026-12-15T00:00:00Z",
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  },
+  {
+    "contract_type": "payments.provider-channel.v1",
+    "schema_version": "1.0.0",
+    "provider_id": "koho",
+    "channel_kind": "consumer_app",
+    "documentation_status": "not_verified",
+    "permitted_operations": [
+      "read_public_product_documentation"
+    ],
+    "denied_operations": [
+      "read_customer_account_data",
+      "read_balances",
+      "read_transactions",
+      "collect_account_identifiers",
+      "link_customer_accounts",
+      "initiate_transfer",
+      "cancel_transfer",
+      "move_funds",
+      "manage_credentials"
+    ],
+    "source": {
+      "uri": "https://github.com/kohofinancial",
+      "authority": "other",
+      "published_at": null,
+      "updated_at": null,
+      "accessed_at": "2026-12-30T00:00:00Z"
+    }
+  }
+]
