@@ -84,7 +84,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Make scripts executable
-        run: find . -name '*.sh' -exec chmod +x {} \\;
+        run: find . -name '*.sh' -exec chmod +x {} \;
       - name: Test Apify provider adapter (local mock only)
         run: python3 tests/test-apify-adapter.py
       - name: Test payment rail reference contracts (offline only)
@@ -94,7 +94,7 @@ jobs:
       - name: Test health adapter
         run: |
           out=$(bash adapters/meta/health.sh)
-          printf '%s\\n' "$out" | python3 -c 'import json, sys; d = json.load(sys.stdin); assert d.get("status") == "ok", f"bad status: {d}"'
+          printf '%s\n' "$out" | python3 -c 'import json, sys; d = json.load(sys.stdin); assert d.get("status") == "ok", f"bad status: {d}"'
           echo "health: ok"
       - name: Test system-info adapter
         run: |
