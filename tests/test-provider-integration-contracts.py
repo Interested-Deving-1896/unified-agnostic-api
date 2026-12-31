@@ -27,7 +27,7 @@ class ProviderIntegrationContractTests(unittest.TestCase):
         exchange=next(x for x in FIXTURES if x["contract_type"]=="exchange.capability-profile.v1")
         self.assertFalse(exchange["credentials_enabled"])
         self.assertEqual(exchange["api_status"],"historical_documentation_only")
-        self.assertEqual(set(exchange["write_capabilities"]),{"place_order","cancel_order","deposit","withdraw","transfer_funds"})
+        self.assertEqual(set(exchange["denied_write_operations"]),{"place_order","cancel_order","deposit","withdraw","transfer_funds"})
     def test_storage_publication_and_paid_deals_remain_disabled(self):
         for item in FIXTURES:
             if item["contract_type"]=="storage.provider-profile.v1":
